@@ -12,13 +12,13 @@ const TIME_PRESETS = {
     skyTop: 0x5c8ec4,
     skyHorizon: 0xf6c992,
     fogColor: 0xeed4b4,
-    fogDensity: 0.0115,
+    fogDensity: 0.0105,
     sunColor: 0xffd7a3,
-    sunIntensity: 2.3,
+    sunIntensity: 2.35,
     sunPos: [18, 13, 14],
     hemiSky: 0x9ec5f0,
     hemiGround: 0x7c6244,
-    hemiIntensity: 0.78,
+    hemiIntensity: 0.8,
     envIntensity: 0.65,
     nightFactor: 0.2,
   },
@@ -27,14 +27,14 @@ const TIME_PRESETS = {
     skyTop: 0x4c88c9,
     skyHorizon: 0xf4dec0,
     fogColor: 0xebd9be,
-    fogDensity: 0.0095,
+    fogDensity: 0.0085,
     sunColor: 0xfff0d4,
     sunIntensity: 2.85,
     sunPos: [16, 22, 14],
     hemiSky: 0xb6d6f5,
     hemiGround: 0x826c48,
-    hemiIntensity: 0.85,
-    envIntensity: 0.75,
+    hemiIntensity: 0.88,
+    envIntensity: 0.72,
     nightFactor: 0.0,
   },
   dusk: {
@@ -42,13 +42,13 @@ const TIME_PRESETS = {
     skyTop: 0x3b3d73,
     skyHorizon: 0xf08c55,
     fogColor: 0xd98a62,
-    fogDensity: 0.0125,
+    fogDensity: 0.0115,
     sunColor: 0xff9452,
     sunIntensity: 2.25,
     sunPos: [-20, 9.5, 10],
     hemiSky: 0xc97b63,
     hemiGround: 0x4f3528,
-    hemiIntensity: 0.65,
+    hemiIntensity: 0.68,
     envIntensity: 0.55,
     nightFactor: 0.75,
   },
@@ -57,20 +57,19 @@ const TIME_PRESETS = {
     skyTop: 0x101830,
     skyHorizon: 0x263859,
     fogColor: 0x1b2944,
-    fogDensity: 0.0145,
+    fogDensity: 0.0135,
     sunColor: 0x8fb4e8,
-    sunIntensity: 0.85,
+    sunIntensity: 0.9,
     sunPos: [-12, 18, -14],
     hemiSky: 0x334d7a,
     hemiGround: 0x1d1c24,
-    hemiIntensity: 0.45,
-    envIntensity: 0.28,
+    hemiIntensity: 0.48,
+    envIntensity: 0.3,
     nightFactor: 1.0,
   },
 };
 
 function createSugarcaneGeometry() {
-  // Single stalk + 4 curved drooping leaf blades merged into one BufferGeometry for crisp InstancedMesh!
   const positions = [];
   const normals = [];
   const colors = [];
@@ -86,12 +85,11 @@ function createSugarcaneGeometry() {
     }
   };
 
-  // Stalk: 5-sided tapered prism (height 1.75)
   const sides = 5;
-  const h = 1.72;
-  const rBot = 0.042;
-  const rTop = 0.024;
-  const stalkBotCol = new THREE.Color(0x6e8b38);
+  const h = 1.85;
+  const rBot = 0.044;
+  const rTop = 0.025;
+  const stalkBotCol = new THREE.Color(0x6b8936);
   const stalkTopCol = new THREE.Color(0x8bb042);
 
   for (let i = 0; i < sides; i++) {
@@ -105,18 +103,17 @@ function createSugarcaneGeometry() {
     pushTri(b0, t1, t0, stalkTopCol);
   }
 
-  // 5 arched drooping sugarcane leaves radiating from upper stalk
-  const leafCol1 = new THREE.Color(0x4c8a32);
+  const leafCol1 = new THREE.Color(0x4b8932);
   const leafCol2 = new THREE.Color(0x6fb040);
   for (let l = 0; l < 5; l++) {
     const ang = (l / 5) * Math.PI * 2 + 0.3;
-    const baseY = 1.05 + (l % 3) * 0.24;
+    const baseY = 1.1 + (l % 3) * 0.25;
     const dir = new THREE.Vector3(Math.cos(ang), 0, Math.sin(ang));
     const side = new THREE.Vector3(-Math.sin(ang), 0, Math.cos(ang)).multiplyScalar(0.055);
     const p0 = new THREE.Vector3(0, baseY, 0);
     const p1 = dir.clone().multiplyScalar(0.32).add(new THREE.Vector3(0, baseY + 0.28, 0));
     const p2 = dir.clone().multiplyScalar(0.68).add(new THREE.Vector3(0, baseY + 0.14, 0));
-    const p3 = dir.clone().multiplyScalar(0.95).add(new THREE.Vector3(0, baseY - 0.18, 0));
+    const p3 = dir.clone().multiplyScalar(0.96).add(new THREE.Vector3(0, baseY - 0.18, 0));
 
     pushTri(p0.clone().sub(side), p0.clone().add(side), p1.clone().add(side.clone().multiplyScalar(0.75)), leafCol1);
     pushTri(p0.clone().sub(side), p1.clone().add(side.clone().multiplyScalar(0.75)), p1.clone().sub(side.clone().multiplyScalar(0.75)), leafCol1);
@@ -140,7 +137,7 @@ export class SugarWorld3D {
     this.onLoadProgress = callbacks.onLoadProgress || (() => {});
 
     this.currentEra = 1;
-    this.timeMode = "afternoon"; // morning | afternoon | dusk | night | auto
+    this.timeMode = "afternoon";
     this.powerSave = false;
     this.selectedBuildingId = null;
     this.buildingLevels = {};
@@ -152,29 +149,40 @@ export class SugarWorld3D {
     this.fpsAccum = 0;
     this.currentFps = 60;
 
-    this.interactiveRoots = new Map(); // buildingId -> THREE.Group
-    this.bounceAnims = new Map(); // buildingId -> timer
+    this.interactiveRoots = new Map();
+    this.bounceAnims = new Map();
     this.smokeParticles = [];
     this.sparkleParticles = [];
     this.eraGroups = { 1: new THREE.Group(), 2: new THREE.Group(), 3: new THREE.Group() };
+    this.chimneyTips = { 1: [], 2: [], 3: [] };
+    this.treeRoots = [];
+
     this.trains = [];
     this.lightRailCart = null;
     this.lightRailCurve = null;
     this.oxPivot = null;
     this.oxMesh = null;
-    this.flywheelMesh = null;
+    this.oxParts = {};
+    this.oxGaitPhase = 0;
+    this.oxPrevWorldPos = new THREE.Vector3();
+    this.oxLastVelocity = new THREE.Vector3(0, 0, -1);
+
     this.hearthLight = null;
     this.waterMesh = null;
     this.caneUniforms = { uTime: { value: 0 } };
     this.clouds = [];
     this.emissiveMats = [];
     this.selectionRing = null;
+    this.eraTransition = null;
 
     this._initRenderer();
     this._initScene();
     this._initControls();
     this._initPostProcessing();
     this._initEvents();
+
+    // Expose audit & camera inspection hook for automated QA
+    window.__SUGAR_WORLD__ = this;
   }
 
   _initRenderer() {
@@ -205,22 +213,19 @@ export class SugarWorld3D {
 
   _initScene() {
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(0xebd9be, 0.0095);
+    this.scene.fog = new THREE.FogExp2(0xebd9be, 0.0085);
 
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
-    this.camera = new THREE.PerspectiveCamera(40, w / h, 0.3, 220);
-    // Framed for mobile portrait (390x844): shows full diorama + distant Alishan foothills & sky!
-    this.camera.position.set(17.2, 12.2, 22.8);
+    this.camera = new THREE.PerspectiveCamera(40, w / h, 0.3, 240);
+    this.camera.position.set(16.8, 12.6, 22.4);
 
-    // Sky Dome shader
+    // Sky Dome
     this.skyUniforms = {
       uTopColor: { value: new THREE.Color(0x4c88c9) },
       uHorizonColor: { value: new THREE.Color(0xf4dec0) },
       uSunDir: { value: new THREE.Vector3(16, 22, 14).normalize() },
-      uSunColor: { value: new THREE.Color(0xfff0d4) },
     };
-    const skyGeo = new THREE.SphereGeometry(130, 32, 20);
     const skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
       depthWrite: false,
@@ -237,24 +242,20 @@ export class SugarWorld3D {
         uniform vec3 uTopColor;
         uniform vec3 uHorizonColor;
         uniform vec3 uSunDir;
-        uniform vec3 uSunColor;
         varying vec3 vWorldPos;
         void main() {
-          vec3 dir = normalize(vWorldPos);
-          float h = clamp(dir.y * 1.35 + 0.08, 0.0, 1.0);
-          vec3 col = mix(uHorizonColor, uTopColor, pow(h, 0.65));
-          float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
-          col += uSunColor * pow(sunDot, 36.0) * 0.55;
-          col += uSunColor * pow(sunDot, 6.0) * 0.12;
+          vec3 d = normalize(vWorldPos);
+          float h = clamp(d.y * 1.45, 0.0, 1.0);
+          vec3 col = mix(uHorizonColor, uTopColor, pow(h, 0.58));
+          float sunDot = max(dot(d, normalize(uSunDir)), 0.0);
+          col += vec3(1.0, 0.92, 0.72) * pow(sunDot, 48.0) * 0.45;
           gl_FragColor = vec4(col, 1.0);
         }
       `,
     });
-    this.skyDome = new THREE.Mesh(skyGeo, skyMat);
-    this.scene.add(this.skyDome);
+    this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(125, 24, 16), skyMat));
 
-    // Lights
-    this.hemiLight = new THREE.HemisphereLight(0xb6d6f5, 0x826c48, 0.85);
+    this.hemiLight = new THREE.HemisphereLight(0xb6d6f5, 0x826c48, 0.88);
     this.scene.add(this.hemiLight);
 
     this.sunLight = new THREE.DirectionalLight(0xfff0d4, 2.85);
@@ -262,33 +263,24 @@ export class SugarWorld3D {
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.set(2048, 2048);
     this.sunLight.shadow.camera.near = 2;
-    this.sunLight.shadow.camera.far = 65;
-    const d = 17;
-    this.sunLight.shadow.camera.left = -d;
-    this.sunLight.shadow.camera.right = d;
-    this.sunLight.shadow.camera.top = d;
-    this.sunLight.shadow.camera.bottom = -d;
+    this.sunLight.shadow.camera.far = 75;
+    const sc = 22;
+    this.sunLight.shadow.camera.left = -sc;
+    this.sunLight.shadow.camera.right = sc;
+    this.sunLight.shadow.camera.top = sc;
+    this.sunLight.shadow.camera.bottom = -sc;
     this.sunLight.shadow.bias = -0.0005;
     this.sunLight.shadow.normalBias = 0.025;
     this.scene.add(this.sunLight);
 
-    // Subtle warm fill light from opposite side so shadowed faces stay readable
-    this.fillLight = new THREE.DirectionalLight(0xffd7b0, 0.45);
-    this.fillLight.position.set(-14, 10, -12);
-    this.scene.add(this.fillLight);
-
-    // Selection ground highlight ring
-    const ringGeo = new THREE.RingGeometry(1.75, 2.05, 36);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xe6a23c,
-      side: THREE.DoubleSide,
-      transparent: true,
-      opacity: 0.88,
-    });
-    this.selectionRing = new THREE.Mesh(ringGeo, ringMat);
-    this.selectionRing.rotation.x = -Math.PI / 2;
-    this.selectionRing.position.y = 0.09;
+    const ringGeo = new THREE.RingGeometry(2.6, 3.05, 36);
+    ringGeo.rotateX(-Math.PI / 2);
+    this.selectionRing = new THREE.Mesh(
+      ringGeo,
+      new THREE.MeshBasicMaterial({ color: 0xe8a838, transparent: true, opacity: 0.78, side: THREE.DoubleSide })
+    );
     this.selectionRing.visible = false;
+    this.selectionRing.position.y = 0.14;
     this.scene.add(this.selectionRing);
   }
 
@@ -296,14 +288,13 @@ export class SugarWorld3D {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.07;
-    this.controls.enablePan = false;
-    this.controls.minDistance = 10;
-    this.controls.maxDistance = 32;
-    this.controls.minPolarAngle = 0.32;
-    this.controls.maxPolarAngle = 1.18;
-    this.controls.target.set(0.4, 1.35, 0.2);
-    this.controls.rotateSpeed = 0.72;
-    this.controls.zoomSpeed = 0.85;
+    this.controls.enablePan = true;
+    this.controls.panSpeed = 0.65;
+    this.controls.maxPolarAngle = Math.PI * 0.45;
+    this.controls.minPolarAngle = 0.22;
+    this.controls.minDistance = 8.5;
+    this.controls.maxDistance = 42;
+    this.controls.target.set(0.0, 1.2, 0.2);
     this.controls.update();
   }
 
@@ -312,7 +303,7 @@ export class SugarWorld3D {
     const h = this.container.clientHeight || window.innerHeight;
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.24, 0.45, 0.88);
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.2, 0.45, 0.9);
     this.composer.addPass(this.bloomPass);
     this.composer.addPass(new OutputPass());
   }
@@ -320,9 +311,7 @@ export class SugarWorld3D {
   _initEvents() {
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
-    let downX = 0;
-    let downY = 0;
-    let downTime = 0;
+    let downX = 0, downY = 0, downTime = 0;
 
     const dom = this.renderer.domElement;
     dom.addEventListener("pointerdown", (e) => {
@@ -343,10 +332,8 @@ export class SugarWorld3D {
       this.raycaster.setFromCamera(this.pointer, this.camera);
       const activeGroup = this.eraGroups[this.currentEra];
       const targets = [];
-      for (const [id, grp] of this.interactiveRoots.entries()) {
-        if (grp.visible && grp.parent === activeGroup) {
-          targets.push(grp);
-        }
+      for (const [, grp] of this.interactiveRoots.entries()) {
+        if (grp.visible && grp.parent === activeGroup) targets.push(grp);
       }
       const hits = this.raycaster.intersectObjects(targets, true);
       if (hits.length > 0) {
@@ -362,7 +349,6 @@ export class SugarWorld3D {
         }
       }
 
-      // Tap anywhere on the sugarcane field or ground -> manual cane press!
       if (this.groundMesh) {
         const gHits = this.raycaster.intersectObject(this.groundMesh, false);
         if (gHits.length > 0) {
@@ -401,7 +387,7 @@ export class SugarWorld3D {
     this.scene.add(this.eraGroups[2]);
     this.scene.add(this.eraGroups[3]);
 
-    this.setEra(1);
+    this.setEra(1, false);
     this.setTimeOfDay("afternoon");
     this._startLoop();
   }
@@ -409,38 +395,41 @@ export class SugarWorld3D {
   _buildLandscape() {
     const tex = this.assets.textures;
 
-    // 1. Continuous Chia-Nan Plain terrain with gentle outer hills & flat central plaza
-    const geo = new THREE.PlaneGeometry(150, 150, 68, 68);
+    // 1. Chia-Nan Alluvial Plain terrain (completely flat r <= 23, gentle distant hills r > 25,
+    //    and shallow far-north agricultural irrigation ditch at z = -15.5!)
+    const geo = new THREE.PlaneGeometry(160, 160, 80, 80);
     geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position;
     const cols = [];
-    const cPlaza = new THREE.Color(0x9fb868);
-    const cPlain = new THREE.Color(0x7ca14d);
-    const cHill = new THREE.Color(0x557a44);
+    const cPlain = new THREE.Color(0x88a454);
+    const cDry = new THREE.Color(0x9ca466);
+    const cHill = new THREE.Color(0x577b46);
+    const cBank = new THREE.Color(0x7c694b);
 
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
       const z = pos.getZ(i);
       const r = Math.hypot(x, z);
       let y = 0;
-      if (r > 13.5) {
-        const t = Math.min(1, (r - 13.5) / 28);
-        const wave =
-          Math.sin(x * 0.085) * Math.cos(z * 0.075) * 2.2 +
-          Math.sin(x * 0.19 + z * 0.14) * 0.65;
-        y = t * t * (3.2 + Math.max(0, wave));
-      }
-      // Carve gentle irrigation canal along back-left (z ~ -10.5..-13)
-      const canalCenter = -11.5 + Math.sin(x * 0.12) * 1.4;
-      const distCanal = Math.abs(z - canalCenter);
-      if (distCanal < 2.3 && r < 36) {
-        const ct = 1 - distCanal / 2.3;
-        y -= ct * ct * 0.95;
-      }
-      pos.setY(i, y);
 
-      const c = cPlaza.clone().lerp(cPlain, Math.min(1, r / 20));
-      if (y > 1.8) c.lerp(cHill, Math.min(1, (y - 1.8) / 4));
+      // Gentle outer foothills far away
+      if (r > 26) {
+        const t = Math.min(1, (r - 26) / 42);
+        y += t * t * 7.5 * (0.55 + 0.45 * Math.sin(x * 0.08 + z * 0.06));
+      }
+
+      // Shallow, narrow agricultural irrigation ditch (嘉南平緩灌溉小水圳) far north at z = -15.5
+      const ditchCenterZ = -15.5 + Math.sin(x * 0.07) * 0.8;
+      const distDitch = Math.abs(z - ditchCenterZ);
+      if (distDitch < 1.8 && Math.abs(x) < 42) {
+        const k = Math.cos((distDitch / 1.8) * Math.PI * 0.5);
+        y -= k * 0.55;
+      }
+
+      pos.setY(i, y);
+      const c = cPlain.clone().lerp(cDry, Math.min(1, Math.max(0, 1 - r / 24)) * 0.35);
+      if (distDitch < 2.2 && Math.abs(x) < 42) c.lerp(cBank, 0.72);
+      if (y > 1.2) c.lerp(cHill, Math.min(1, (y - 1.2) / 4.0));
       cols.push(c.r, c.g, c.b);
     }
     geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
@@ -450,7 +439,6 @@ export class SugarWorld3D {
       vertexColors: true,
       map: tex.grass?.map || null,
       normalMap: tex.grass?.normalMap || null,
-      normalScale: new THREE.Vector2(0.45, 0.45),
       roughnessMap: tex.grass?.roughnessMap || null,
       roughness: 0.94,
       metalness: 0.0,
@@ -459,76 +447,136 @@ export class SugarWorld3D {
     this.groundMesh.receiveShadow = true;
     this.scene.add(this.groundMesh);
 
-    // 2. Warm packed-earth sugar mill courtyard & connecting dirt paths
+    // 2. Raised Compacted-Earth Sugar Mill Courtyard (夯土院埕: x in [-10.5, 10.5], z in [-7.6, 5.8], top y = 0.08!)
     const mudMat = new THREE.MeshStandardMaterial({
-      color: 0xd4bc96,
+      color: 0xbda176,
       map: tex.mud?.map || null,
       normalMap: tex.mud?.normalMap || null,
-      normalScale: new THREE.Vector2(0.55, 0.55),
-      roughness: 0.95,
+      roughnessMap: tex.mud?.roughnessMap || null,
+      roughness: 0.92,
+      metalness: 0.0,
     });
-    const courtyard = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.6, 0.06, 40), mudMat);
-    courtyard.position.set(0.8, 0.015, -0.3);
+    const courtyard = new THREE.Mesh(new THREE.BoxGeometry(21.0, 0.16, 13.4), mudMat);
+    courtyard.position.set(0.0, 0.0, -0.9);
     courtyard.receiveShadow = true;
     this.scene.add(courtyard);
 
-    // 3. Chia-Nan Irrigation Canal water plane
-    const waterGeo = new THREE.PlaneGeometry(76, 4.8, 32, 4);
+    // Stone retaining border curb around courtyard
+    const curbMat = new THREE.MeshStandardMaterial({ color: 0x8f887a, roughness: 0.92 });
+    const curbParts = [
+      [21.3, 0.18, 0.25, 0, 0.02, -7.65],
+      [21.3, 0.18, 0.25, 0, 0.02, 5.85],
+      [0.25, 0.18, 13.5, -10.55, 0.02, -0.9],
+      [0.25, 0.18, 13.5, 10.55, 0.02, -0.9],
+    ];
+    for (const [w, h, d, x, y, z] of curbParts) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), curbMat);
+      m.position.set(x, y, z);
+      m.receiveShadow = true;
+      this.scene.add(m);
+    }
+
+    // 3. Packed-Earth Oxcart Road (牛車土路) linking fields to courtyard entrance
+    const roadCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-14.5, 0.03, 7.2),
+      new THREE.Vector3(-7.2, 0.04, 6.6),
+      new THREE.Vector3(-1.2, 0.05, 6.4),
+      new THREE.Vector3(5.5, 0.03, 7.8),
+      new THREE.Vector3(14.0, 0.02, 11.5),
+    ]);
+    const roadPts = roadCurve.getPoints(48);
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0xb2956b, roughness: 0.95 });
+    for (let i = 0; i < roadPts.length - 1; i++) {
+      const p0 = roadPts[i], p1 = roadPts[i + 1];
+      const len = p0.distanceTo(p1);
+      const seg = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.04, len + 0.15), roadMat);
+      seg.position.copy(p0).lerp(p1, 0.5);
+      seg.lookAt(p1);
+      seg.receiveShadow = true;
+      this.scene.add(seg);
+    }
+
+    // 4. Far-North Shallow Irrigation Ditch Water + Stone Banks + Timber Footbridge (14m away from mill!)
+    const waterGeo = new THREE.PlaneGeometry(80, 2.0, 32, 2);
     waterGeo.rotateX(-Math.PI / 2);
     const waterMat = new THREE.MeshStandardMaterial({
-      color: 0x3b8698,
-      roughness: 0.16,
-      metalness: 0.25,
+      color: 0x4b878c,
+      roughness: 0.22,
+      metalness: 0.18,
       transparent: true,
-      opacity: 0.86,
+      opacity: 0.85,
     });
     this.waterMesh = new THREE.Mesh(waterGeo, waterMat);
-    this.waterMesh.position.set(0, -0.36, -11.5);
+    this.waterMesh.position.set(0, -0.22, -15.5);
     this.waterMesh.receiveShadow = true;
     this.scene.add(this.waterMesh);
 
-    // 4. Distant Alishan Mountain Range silhouettes ringing the horizon
-    const mtnMat = new THREE.MeshStandardMaterial({
-      color: 0x5c7c69,
-      roughness: 0.95,
-      flatShading: true,
-    });
+    // Small wooden farm footbridge crossing the irrigation ditch at x = 0, z = -15.5
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b472a, roughness: 0.88 });
+    const bridgeDeck = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, 3.2), woodMat);
+    bridgeDeck.position.set(0, 0.12, -15.5);
+    bridgeDeck.castShadow = true;
+    bridgeDeck.receiveShadow = true;
+    this.scene.add(bridgeDeck);
+    for (const bx of [-0.95, 0.95]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 3.1), woodMat);
+      rail.position.set(bx, 0.65, -15.5);
+      this.scene.add(rail);
+      for (const bz of [-16.8, -15.5, -14.2]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.72, 0.1), woodMat);
+        post.position.set(bx, 0.35, bz);
+        this.scene.add(post);
+      }
+    }
+
+    // 5. Distant Alishan Mountain Range silhouettes
+    const mtnMat = new THREE.MeshStandardMaterial({ color: 0x5c7c69, roughness: 0.95, flatShading: true });
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2 + 0.15;
-      const dist = 54 + (i % 3) * 8;
+      const dist = 58 + (i % 3) * 8;
       const h = 9 + (i % 4) * 3.8;
       const r = 13 + (i % 3) * 4.5;
       const peak = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), mtnMat);
-      peak.position.set(Math.cos(a) * dist, h * 0.36, Math.sin(a) * dist);
+      peak.position.set(Math.cos(a) * dist, h * 0.35, Math.sin(a) * dist);
       peak.rotation.y = i * 1.1;
       peak.scale.set(1.4, 1, 0.9);
       this.scene.add(peak);
     }
 
-    // 5. Real CC0 Tropical Trees (Palms, Banyan/Oaks, Acacias) around perimeter
+    // 6. Authentic Southern Taiwan Trees & Bamboo Windbreaks (ZERO jelly blobs, ZERO clipping!)
+    //    All placed strictly outside courtyard (|x| > 11.8 or z < -9.8 or z > 11.2)
     const treePlacements = [
-      { key: "palm_curved", pos: [-8.5, 0, -6.8], s: 2.2, r: 0.4 },
-      { key: "palm_tall", pos: [-6.8, 0, -8.2], s: 2.5, r: 1.7 },
-      { key: "palm_curved", pos: [8.8, 0, -6.5], s: 2.3, r: 2.4 },
-      { key: "oak_tree", pos: [10.4, 0, -3.2], s: 2.2, r: 0.8 },
-      { key: "acacia_tree", pos: [-10.8, 0, -1.2], s: 2.1, r: 1.3 },
-      { key: "palm_tall", pos: [9.6, 0, 5.8], s: 2.2, r: 3.1 },
-      { key: "oak_tree", pos: [-9.8, 0, 6.4], s: 2.0, r: 2.1 },
-      { key: "palm_curved", pos: [1.5, 0, -9.2], s: 2.1, r: 4.1 },
-      { key: "acacia_tree", pos: [-2.8, 0, -9.0], s: 1.9, r: 0.5 },
-      { key: "oak_tree", pos: [12.5, 0.3, -9.5], s: 2.5, r: 1.9 },
-      { key: "palm_tall", pos: [-12.6, 0.2, -7.8], s: 2.4, r: 2.9 },
+      // North bamboo windbreak (刺竹圍) behind courtyard, south of irrigation ditch
+      { key: "bamboo_cluster", pos: [-9.5, 0, -10.8], s: 1.05, r: 0.2 },
+      { key: "bamboo_cluster", pos: [-5.5, 0, -11.4], s: 1.12, r: 1.3 },
+      { key: "bamboo_cluster", pos: [5.8, 0, -11.2], s: 1.08, r: 2.4 },
+      { key: "bamboo_cluster", pos: [9.8, 0, -10.6], s: 1.05, r: 3.1 },
+      // Iconic Old Banyan Trees (臺灣老榕樹) at courtyard corners/roadside
+      { key: "tree_banyan", pos: [-12.6, 0, -9.2], s: 1.15, r: 0.6 },
+      { key: "tree_banyan", pos: [12.8, 0, -8.8], s: 1.1, r: 2.1 },
+      { key: "tree_banyan", pos: [13.2, 0, 8.2], s: 1.05, r: 4.0 },
+      // Mango Trees (南臺灣芒果樹)
+      { key: "tree_mango", pos: [-13.5, 0, 8.6], s: 1.1, r: 1.2 },
+      { key: "tree_mango", pos: [13.8, 0, -1.2], s: 1.05, r: 2.8 },
+      { key: "tree_mango", pos: [-1.2, 0, -11.8], s: 1.0, r: 0.4 },
+      // Tall Betel/Coconut Palms (檳榔/椰子樹 — after wiki_sugar_24.jpg)
+      { key: "tree_betel_palm", pos: [-11.8, 0, -5.2], s: 1.12, r: 0.8 },
+      { key: "tree_betel_palm", pos: [-12.2, 0, 5.4], s: 1.06, r: 2.3 },
+      { key: "tree_betel_palm", pos: [11.8, 0, 4.8], s: 1.1, r: 3.7 },
+      { key: "tree_betel_palm", pos: [12.4, 0, -4.6], s: 1.14, r: 1.5 },
+      { key: "tree_betel_palm", pos: [7.5, 0, 12.2], s: 1.08, r: 4.5 },
     ];
     for (const tp of treePlacements) {
       const src = this.assets.models[tp.key];
       if (!src) continue;
       const clone = src.scene.clone(true);
-      applyPBRAndShadows(clone, tex, { tintColor: 0x9aa47a });
-      clone.traverse((m) => { if (m.isMesh && m.material) { m.material.roughness = 0.94; m.material.envMapIntensity = 0.32; } });
+      applyPBRAndShadows(clone, tex);
       clone.position.set(...tp.pos);
       clone.scale.setScalar(tp.s);
       clone.rotation.y = tp.r;
+      clone.userData.treeKey = tp.key;
       this.scene.add(clone);
+      this.treeRoots.push(clone);
     }
   }
 
@@ -549,9 +597,9 @@ export class SugarWorld3D {
         cg.add(puff);
       }
       const ang = (i / 8) * Math.PI * 2;
-      const rad = 32 + (i % 3) * 10;
-      cg.position.set(Math.cos(ang) * rad, 19 + (i % 3) * 3, Math.sin(ang) * rad);
-      cg.userData = { angle: ang, radius: rad, speed: 0.012 + (i % 3) * 0.005 };
+      const rad = 34 + (i % 3) * 10;
+      cg.position.set(Math.cos(ang) * rad, 20 + (i % 3) * 3, Math.sin(ang) * rad);
+      cg.userData = { angle: ang, radius: rad, speed: 0.01 + (i % 3) * 0.004 };
       this.scene.add(cg);
       this.clouds.push(cg);
     }
@@ -566,51 +614,52 @@ export class SugarWorld3D {
       side: THREE.DoubleSide,
     });
 
-    // Inject organic wind-wave vertex shader sway!
     caneMat.onBeforeCompile = (shader) => {
       shader.uniforms.uTime = this.caneUniforms.uTime;
-      shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", "#include <common>\nuniform float uTime;")
-        .replace(
-          "#include <begin_vertex>",
-          `#include <begin_vertex>
-          vec4 wpCane = instanceMatrix * vec4(transformed, 1.0);
-          float hFactor = clamp(position.y / 1.7, 0.0, 1.0);
-          float sway = sin(uTime * 2.1 + wpCane.x * 0.55 + wpCane.z * 0.42) * 0.14 * hFactor * hFactor;
-          float swayZ = cos(uTime * 1.65 + wpCane.z * 0.6) * 0.08 * hFactor * hFactor;
-          transformed.x += sway;
-          transformed.z += swayZ;
-          `
-        );
+      shader.vertexShader = "uniform float uTime;\n" + shader.vertexShader;
+      shader.vertexShader = shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        `
+        #include <begin_vertex>
+        vec4 wPos = instanceMatrix * vec4(transformed, 1.0);
+        float sway = sin(uTime * 1.8 + wPos.x * 0.45 + wPos.z * 0.35) * 0.11 * max(0.0, position.y);
+        transformed.x += sway;
+        transformed.z += sway * 0.5;
+        `
+      );
     };
 
-    // Organize sugarcane into neat Taiwanese furrow plots on the front-left & far-left
+    const furrowMat = new THREE.MeshStandardMaterial({ color: 0x6f5538, roughness: 0.96 });
     const slots = [];
-    // Plot A: front-left furrows
-    for (let row = 0; row < 8; row++) {
-      for (let col = 0; col < 15; col++) {
-        const x = -9.6 + col * 0.58 + (row % 2) * 0.16;
-        const z = 4.2 + row * 0.62 + (col % 2) * 0.08;
-        if (Math.hypot(x + 4.4, z - 2.2) < 2.2) continue;
-        slots.push({ x, z, s: 0.86 + ((row * 7 + col * 3) % 5) * 0.07, ry: (row + col) * 1.3 });
+
+    // Helper: create furrowed raised soil ridge + sugarcane row
+    const addFieldPlot = (xStart, xCount, xStep, zStart, zCount, zStep) => {
+      for (let r = 0; r < zCount; r++) {
+        const z = zStart + r * zStep;
+        const ridgeLen = (xCount - 1) * xStep + 0.6;
+        const ridge = new THREE.Mesh(new THREE.BoxGeometry(ridgeLen, 0.12, 0.32), furrowMat);
+        ridge.position.set(xStart + (xCount - 1) * xStep * 0.5, 0.04, z);
+        ridge.receiveShadow = true;
+        this.scene.add(ridge);
+
+        for (let c = 0; c < xCount; c++) {
+          const x = xStart + c * xStep;
+          slots.push({
+            x: x + ((r * 7 + c * 3) % 5 - 2) * 0.04,
+            z: z + ((r * 5 + c * 11) % 3 - 1) * 0.04,
+            s: 0.88 + ((r + c) % 4) * 0.08,
+            ry: (r * 1.9 + c * 2.7) % (Math.PI * 2),
+          });
+        }
       }
-    }
-    // Plot B: far-left rows
-    for (let row = 0; row < 9; row++) {
-      for (let col = 0; col < 9; col++) {
-        const x = -11.4 + col * 0.56;
-        const z = -2.6 + row * 0.64;
-        slots.push({ x, z, s: 0.82 + ((row * 5 + col * 2) % 5) * 0.07, ry: (row * 2 + col) * 0.9 });
-      }
-    }
-    // Plot C: front-right patch
-    for (let row = 0; row < 5; row++) {
-      for (let col = 0; col < 9; col++) {
-        const x = 4.6 + col * 0.58;
-        const z = 6.2 + row * 0.62;
-        slots.push({ x, z, s: 0.84 + ((row + col) % 4) * 0.08, ry: col * 1.7 });
-      }
-    }
+    };
+
+    // West Cane Field (well outside courtyard x <= -13.2)
+    addFieldPlot(-21.0, 12, 0.68, -7.2, 12, 0.95);
+    // East Cane Field (well outside courtyard x >= 13.8)
+    addFieldPlot(14.0, 10, 0.68, -6.5, 11, 0.95);
+    // South-West Cane Field (well south of road & rail loop z >= 10.6)
+    addFieldPlot(-14.5, 16, 0.68, 10.6, 5, 0.95);
 
     this.caneSlots = slots;
     this.caneMesh = new THREE.InstancedMesh(caneGeo, caneMat, slots.length);
@@ -620,7 +669,7 @@ export class SugarWorld3D {
     const dummy = new THREE.Object3D();
     for (let i = 0; i < slots.length; i++) {
       const s = slots[i];
-      dummy.position.set(s.x, 0, s.z);
+      dummy.position.set(s.x, 0.08, s.z);
       dummy.rotation.set(0, s.ry, 0);
       dummy.scale.setScalar(s.s);
       dummy.updateMatrix();
@@ -642,6 +691,14 @@ export class SugarWorld3D {
     });
   }
 
+  _registerChimneyTips(era, root) {
+    root.traverse((o) => {
+      if (o.name && o.name.startsWith("chimney_tip")) {
+        this.chimneyTips[era].push(o);
+      }
+    });
+  }
+
   _attachBuilding(era, buildingId, modelKey, pos, rotY = 0, scale = 1.0) {
     const src = this.assets.models[modelKey];
     const wrapper = new THREE.Group();
@@ -649,12 +706,14 @@ export class SugarWorld3D {
     wrapper.rotation.y = rotY;
     wrapper.scale.setScalar(scale);
     wrapper.userData.buildingId = buildingId;
+    wrapper.userData.modelKey = modelKey;
     wrapper.userData.baseScale = scale;
 
     if (src) {
       const clone = src.scene.clone(true);
       applyPBRAndShadows(clone, this.assets.textures);
       this._registerEmissives(clone);
+      this._registerChimneyTips(era, clone);
       wrapper.add(clone);
     }
     this.eraGroups[era].add(wrapper);
@@ -664,69 +723,80 @@ export class SugarWorld3D {
 
   _buildEra1() {
     const tex = this.assets.textures;
+    const Y = 0.08; // Raised courtyard top
 
-    // 1. Stone Mill Tangbu (centerpiece)
-    const tangbu = this._attachBuilding(1, "stone_mill", "tangbu_mill", [-0.6, 0, -0.8], 0.35, 1.08);
+    // 1. Stone Mill Tangbu (center-left, posts at r = 4.55m -> x in [-6.35, 2.75], z in [-5.75, 3.35])
+    this._attachBuilding(1, "stone_mill", "tangbu_mill", [-1.8, Y, -1.2], 0.25, 0.96);
 
-    // Animated Water Buffalo (Quaternius CC0 Bull) tethered by wooden yoke walking around the stone mill!
-    if (this.assets.models.bull) {
+    // Articulated Water Buffalo walking CCW inside clear track (r = 2.85m, ZERO post/wall clipping!)
+    if (this.assets.models.water_buffalo) {
       this.oxPivot = new THREE.Group();
-      this.oxPivot.position.set(-0.6, 0, -0.8);
+      this.oxPivot.position.set(-1.8, Y + 0.14, -1.2); // On top of mill stone floor (0.14m)
 
-      const bull = this.assets.models.bull.scene.clone(true);
-      applyPBRAndShadows(bull, tex);
-      bull.scale.setScalar(0.95);
-      // Bull faces +Z in source GLB; place at radius 3.45 on +X, facing +Z (tangent CCW!)
-      bull.position.set(3.45, 0.06, 0);
-      bull.rotation.y = 0;
-      this.oxMesh = bull;
-      this.oxPivot.add(bull);
+      const ox = this.assets.models.water_buffalo.scene.clone(true);
+      applyPBRAndShadows(ox, tex);
+      ox.scale.setScalar(0.95);
+      // Place at (+2.75, 0, 0). When oxPivot.rotation.y INCREASES, (+R,0,0) moves toward -Z!
+      // ox local forward is +Z -> rotation.y = Math.PI makes ox face -Z (STRICTLY FORWARD!)
+      ox.position.set(2.75, 0.0, 0);
+      ox.rotation.y = Math.PI;
+      this.oxMesh = ox;
+      this.oxPivot.add(ox);
 
-      // Wooden pulling yoke beam (牽木) from center mill frame to bull's shoulders
-      const yokeMat = new THREE.MeshStandardMaterial({ color: 0x5c3b20, roughness: 0.88 });
-      const yoke = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 3.3, 8), yokeMat);
-      yoke.rotation.z = Math.PI / 2;
-      yoke.position.set(1.75, 1.25, 0);
-      yoke.castShadow = true;
-      this.oxPivot.add(yoke);
+      // Cache articulated limb pivots for true quadruped walking animation!
+      ox.traverse((n) => {
+        if (["body_root", "head_pivot", "tail_pivot", "leg_fl", "leg_fr", "leg_bl", "leg_br",
+             "leg_fl_knee", "leg_fr_knee", "leg_bl_knee", "leg_br_knee"].includes(n.name)) {
+          this.oxParts[n.name] = n;
+        }
+      });
+
+      // Wooden curved sweep beam (牛車桿) linking center roller shaft to buffalo's shoulder yoke!
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x5c3b20, roughness: 0.88 });
+      const sweepBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, 3.05, 8), woodMat);
+      sweepBeam.position.set(1.38, 1.88, -0.18);
+      sweepBeam.rotation.set(0.12, 0, Math.PI / 2 - 0.22);
+      sweepBeam.castShadow = true;
+      this.oxPivot.add(sweepBeam);
+
+      // Harness pole descending from sweep beam tip to buffalo shoulder yoke
+      const yokeDrop = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.042, 0.56, 6), woodMat);
+      yokeDrop.position.set(2.75, 1.48, -0.42);
+      this.oxPivot.add(yokeDrop);
 
       this.eraGroups[1].add(this.oxPivot);
     }
 
-    // 2. Five-Wok Kongming Cauldron House (right-back)
-    const kongming = this._attachBuilding(1, "kongming_pots", "kongming_house", [6.1, 0, -2.5], -0.48, 1.02);
-    // Warm flickering hearth fire PointLight
+    // 2. Five-Wok Kongming Cauldron House (back-right, well clear of tangbu_mill!)
+    this._attachBuilding(1, "kongming_pots", "kongming_house", [6.6, Y, -2.8], -0.32, 0.94);
     this.hearthLight = new THREE.PointLight(0xff6b22, 2.2, 8.5, 1.8);
-    this.hearthLight.position.set(5.2, 0.9, -1.6);
+    this.hearthLight.position.set(6.8, 0.95, -1.5);
     this.eraGroups[1].add(this.hearthLight);
 
-    // 3. Sugar-Drip Refining Shed (front-right)
-    this._attachBuilding(1, "sugar_funnel", "sugar_funnel_shed", [4.3, 0, 4.1], -0.68, 1.02);
+    // 3. Sugar-Drip Refining Shed (front-right, photo-accurate after wiki_sugar_27.jpg)
+    this._attachBuilding(1, "sugar_funnel", "sugar_funnel_shed", [6.4, Y, 3.1], -0.42, 0.94);
 
-    // 4. Cane Farmer & Wooden Ox Cart (front-left beside sugarcane furrows)
-    const cartWrap = this._attachBuilding(1, "cane_farmer", "cane_ox_cart", [-5.4, 0, 2.3], 0.58, 1.02);
+    // 4. Cane Farmer & Wooden Ox Cart (front-left beside oxcart road)
+    const cartWrap = this._attachBuilding(1, "cane_farmer", "cane_ox_cart", [-8.2, Y, 3.2], 0.52, 0.95);
     if (this.assets.models.farmer) {
       const farmer = this.assets.models.farmer.scene.clone(true);
       applyPBRAndShadows(farmer, tex);
-      farmer.scale.setScalar(1.05);
-      farmer.position.set(1.25, 0, 0.45);
+      farmer.scale.setScalar(1.0);
+      farmer.position.set(1.35, 0, 0.4);
       farmer.rotation.y = -0.8;
       cartWrap.add(farmer);
     }
     if (this.assets.models.signpost) {
       const sign = this.assets.models.signpost.scene.clone(true);
       applyPBRAndShadows(sign, tex);
-      sign.position.set(-1.6, 0, 4.6);
-      sign.scale.setScalar(0.85);
-      sign.rotation.y = 0.4;
+      sign.position.set(-2.2, Y, 5.1);
+      sign.scale.setScalar(0.82);
+      sign.rotation.y = 0.3;
       this.eraGroups[1].add(sign);
     }
-    // Keep reference to tangbu so unused var lint doesn't complain
-    void tangbu;
-    void kongming;
   }
 
-  _buildRailwayTrack(parent, curve, sleeperCount = 64) {
+  _buildRailwayTrack(parent, curve, sleeperCount = 64, closed = true) {
     const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x4b3423, roughness: 0.9 });
     const railMat = new THREE.MeshStandardMaterial({ color: 0x5c636b, roughness: 0.35, metalness: 0.85 });
     const sleeperGeo = new THREE.BoxGeometry(1.18, 0.08, 0.16);
@@ -739,61 +809,62 @@ export class SugarWorld3D {
     const up = new THREE.Vector3(0, 1, 0);
 
     for (let i = 0; i < sleeperCount; i++) {
-      const t = i / sleeperCount;
+      const t = closed ? i / sleeperCount : i / Math.max(1, sleeperCount - 1);
       const pt = curve.getPointAt(t);
       const tan = curve.getTangentAt(t).normalize();
       const right = new THREE.Vector3().crossVectors(tan, up).normalize();
 
-      dummy.position.copy(pt).add(new THREE.Vector3(0, 0.05, 0));
+      dummy.position.copy(pt).add(new THREE.Vector3(0, 0.06, 0));
       dummy.lookAt(pt.clone().add(tan));
       dummy.updateMatrix();
       sleeperInst.setMatrixAt(i, dummy.matrix);
 
-      leftPts.push(pt.clone().addScaledVector(right, -0.34).add(new THREE.Vector3(0, 0.11, 0)));
-      rightPts.push(pt.clone().addScaledVector(right, 0.34).add(new THREE.Vector3(0, 0.11, 0)));
+      leftPts.push(pt.clone().addScaledVector(right, -0.38).add(new THREE.Vector3(0, 0.12, 0)));
+      rightPts.push(pt.clone().addScaledVector(right, 0.38).add(new THREE.Vector3(0, 0.12, 0)));
     }
     sleeperInst.instanceMatrix.needsUpdate = true;
     parent.add(sleeperInst);
 
-    const leftCurve = new THREE.CatmullRomCurve3(leftPts, true);
-    const rightCurve = new THREE.CatmullRomCurve3(rightPts, true);
-    const leftRail = new THREE.Mesh(new THREE.TubeGeometry(leftCurve, sleeperCount * 2, 0.036, 5, true), railMat);
-    const rightRail = new THREE.Mesh(new THREE.TubeGeometry(rightCurve, sleeperCount * 2, 0.036, 5, true), railMat);
-    leftRail.castShadow = true;
-    rightRail.castShadow = true;
+    const leftCurve = new THREE.CatmullRomCurve3(leftPts, closed);
+    const rightCurve = new THREE.CatmullRomCurve3(rightPts, closed);
+    const segs = sleeperCount * 2;
+    const leftRail = new THREE.Mesh(new THREE.TubeGeometry(leftCurve, segs, 0.042, 6, closed), railMat);
+    const rightRail = new THREE.Mesh(new THREE.TubeGeometry(rightCurve, segs, 0.042, 6, closed), railMat);
     parent.add(leftRail, rightRail);
   }
 
   _buildEra2() {
     const tex = this.assets.textures;
-    // Red-brick improved sugar mill centerpiece
-    const imp = this._attachBuilding(2, "iron_mill", "improved_mill", [0.2, 0, -1.5], -0.18, 1.08);
-    // Also map steam_engine to improved_mill / boiler side
-    this.interactiveRoots.set("2:steam_engine", imp);
+    const Y = 0.08;
 
-    // Upgraded auxiliary buildings
-    this._attachBuilding(2, "kongming_pots", "kongming_house", [5.6, 0, -0.2], -0.85, 0.92);
-    this._attachBuilding(2, "sugar_funnel", "sugar_funnel_shed", [-5.2, 0, -1.6], 0.52, 0.96);
-    this._attachBuilding(2, "cane_farmer", "cane_ox_cart", [-4.8, 0, 3.8], 0.65, 1.0);
+    // 1. Main Red-Brick Improved Sugar Mill Hall + Tall Brick Smokestack
+    this._attachBuilding(2, "improved_mill", "improved_mill", [-0.6, Y, -3.1], 0.0, 0.9);
+    // 2. Steam Boiler & Centrifugal Shed (east wing)
+    this._attachBuilding(2, "steam_boiler", "steam_boiler_shed", [7.4, Y, -1.6], -0.22, 0.92);
+    // 3. Red-Brick Sugar Warehouse (west wing)
+    this._attachBuilding(2, "sugar_funnel", "improved_warehouse", [-7.6, Y, -1.6], 0.2, 0.92);
+    // 4. Cane Ox Cart at transfer dock
+    this._attachBuilding(2, "cane_farmer", "cane_ox_cart", [-7.8, Y, 3.6], 0.45, 0.92);
 
-    // 762mm Light-rail pushcart loop!
+    // 762mm Light-Rail Pushcart Loop cleanly clear of all Era 2 buildings!
     this.lightRailCurve = new THREE.CatmullRomCurve3(
       [
-        new THREE.Vector3(-4.2, 0, 4.6),
-        new THREE.Vector3(0.5, 0, 3.4),
-        new THREE.Vector3(4.8, 0, 4.8),
-        new THREE.Vector3(3.2, 0, 7.6),
-        new THREE.Vector3(-2.4, 0, 7.2),
+        new THREE.Vector3(-5.0, Y, 3.0),
+        new THREE.Vector3(0.5, Y, 2.5),
+        new THREE.Vector3(5.8, Y, 3.4),
+        new THREE.Vector3(5.2, Y, 7.6),
+        new THREE.Vector3(-1.2, Y, 8.0),
+        new THREE.Vector3(-5.4, Y, 6.4),
       ],
       true
     );
-    this._buildRailwayTrack(this.eraGroups[2], this.lightRailCurve, 44);
+    this._buildRailwayTrack(this.eraGroups[2], this.lightRailCurve, 52, true);
 
     if (this.assets.models.gondola) {
       const trolley = new THREE.Group();
       const gClone = this.assets.models.gondola.scene.clone(true);
       applyPBRAndShadows(gClone, tex);
-      gClone.scale.setScalar(0.85);
+      gClone.scale.setScalar(0.84);
       trolley.add(gClone);
       trolley.userData.buildingId = "light_rail";
       trolley.userData.baseScale = 1;
@@ -805,35 +876,54 @@ export class SugarWorld3D {
 
   _buildEra3() {
     const tex = this.assets.textures;
+    const Y = 0.08;
 
-    // Monumental Bridgehead Modern Sugar Factory
-    this._attachBuilding(3, "modern_factory", "modern_factory", [1.0, 0, -3.2], -0.15, 1.06);
+    // 1. Photo-accurate Modern Sugar Factory with Twin Banded Smokestacks (ntu_39643 & wiki_sugar_16)
+    this._attachBuilding(3, "modern_factory", "modern_factory", [1.0, Y, -4.1], 0.0, 0.88);
 
-    // Bridgehead Alcohol Distillery
-    this._attachBuilding(3, "alcohol_plant", "alcohol_plant", [-5.6, 0, -3.2], 0.25, 1.02);
+    // 2. Colonial Alcohol Distillery & Molasses Storage Tanks
+    this._attachBuilding(3, "alcohol_plant", "alcohol_plant", [-7.6, Y, -3.1], 0.16, 0.88);
 
-    // Wooden Sugar Railway Station (tapping opens five_point_train card!)
-    this._attachBuilding(3, "five_point_train", "sugar_station", [5.9, 0, 2.5], -0.62, 1.02);
+    // 3. Wooden Five-Point Railway Station beside the main running line
+    this._attachBuilding(3, "five_point_train", "sugar_station", [8.0, Y, 1.5], -0.28, 0.9);
 
-    // Cane depot cart
-    this._attachBuilding(3, "cane_farmer", "cane_ox_cart", [-5.4, 0, 3.6], 0.45, 0.96);
+    // 4. Cane Transfer Cart
+    this._attachBuilding(3, "cane_farmer", "cane_ox_cart", [-8.2, Y, 3.6], 0.42, 0.9);
 
-    // Full 762mm Curved Narrow-Gauge Sugar Railway Loop!
+    // Main 762mm Narrow-Gauge Five-Point Railway Loop (completely clear of all buildings!)
     this.railwayCurve = new THREE.CatmullRomCurve3(
       [
-        new THREE.Vector3(-6.8, 0, 0.8),
-        new THREE.Vector3(-2.5, 0, 2.0),
-        new THREE.Vector3(3.2, 0, 2.2),
-        new THREE.Vector3(7.4, 0, 4.8),
-        new THREE.Vector3(5.6, 0, 8.2),
-        new THREE.Vector3(-0.8, 0, 8.5),
-        new THREE.Vector3(-6.4, 0, 6.2),
+        new THREE.Vector3(-6.2, Y, 1.8),
+        new THREE.Vector3(-1.5, Y, 2.2),
+        new THREE.Vector3(3.8, Y, 2.6),
+        new THREE.Vector3(7.6, Y, 5.4),
+        new THREE.Vector3(4.8, Y, 8.8),
+        new THREE.Vector3(-1.6, Y, 9.0),
+        new THREE.Vector3(-6.6, Y, 6.8),
       ],
       true
     );
-    this._buildRailwayTrack(this.eraGroups[3], this.railwayCurve, 78);
+    this._buildRailwayTrack(this.eraGroups[3], this.railwayCurve, 82, true);
 
-    // Build 1 full steam train consist (Locomotive + 2 Cane Gondolas + 1 Molasses/Alcohol Tank Car)
+    // Parallel Marshaling Siding Track with parked cane gondolas (photo-accurate after ntu_39643 & wiki_sugar_01!)
+    const sidingCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-4.2, Y, 4.4),
+      new THREE.Vector3(-0.6, Y, 4.4),
+      new THREE.Vector3(3.0, Y, 4.5),
+    ]);
+    this._buildRailwayTrack(this.eraGroups[3], sidingCurve, 22, false);
+    if (this.assets.models.gondola) {
+      for (const sx of [-2.8, -0.5, 1.8]) {
+        const parked = this.assets.models.gondola.scene.clone(true);
+        applyPBRAndShadows(parked, tex);
+        parked.scale.setScalar(0.86);
+        parked.position.set(sx, Y + 0.14, 4.44);
+        parked.rotation.y = Math.PI / 2;
+        this.eraGroups[3].add(parked);
+      }
+    }
+
+    // Running Steam Train Consist (Locomotive + 2 Cane Gondolas + Molasses Tank Car)
     this.trains = [];
     const buildConsist = (startT, speed) => {
       const cars = [];
@@ -843,7 +933,7 @@ export class SugarWorld3D {
         if (!src) continue;
         const car = src.scene.clone(true);
         applyPBRAndShadows(car, tex);
-        car.scale.setScalar(i === 0 ? 1.05 : 0.95);
+        car.scale.setScalar(i === 0 ? 1.02 : 0.92);
         car.userData.buildingId = "five_point_train";
         this.eraGroups[3].add(car);
 
@@ -853,29 +943,52 @@ export class SugarWorld3D {
           headlamp.position.set(0, 0.85, 1.1);
           car.add(headlamp);
         }
-        cars.push({ mesh: car, offset: i * 0.046, isLoco: i === 0, headlamp });
+        cars.push({ mesh: car, offset: i * 0.048, isLoco: i === 0, headlamp });
       }
       this.trains.push({ t: startT, speed, cars });
     };
-    buildConsist(0.08, 0.055);
+    buildConsist(0.08, 0.052);
   }
 
   // ==================== PUBLIC API ====================
+  setEra(era, animate = false) {
+    const prevEra = this.currentEra;
+    const nextEra = Math.max(1, Math.min(3, Number(era) || 1));
+    this.currentEra = nextEra;
 
-  setEra(era) {
-    this.currentEra = Math.max(1, Math.min(3, Number(era) || 1));
-    this.eraGroups[1].visible = this.currentEra === 1;
-    this.eraGroups[2].visible = this.currentEra === 2;
-    this.eraGroups[3].visible = this.currentEra === 3;
+    this.eraGroups[1].visible = nextEra === 1;
+    this.eraGroups[2].visible = nextEra === 2;
+    this.eraGroups[3].visible = nextEra === 3;
     this.selectionRing.visible = false;
-    this.selectedBuildingId = null;
 
-    // Era-specific subtle camera & atmosphere framing
-    if (this.currentEra === 3 && this.timeMode === "afternoon") {
-      // Slightly wider view for the grand factory + railway loop
-      this.controls.target.set(0.5, 1.4, 1.2);
+    if (animate && prevEra !== nextEra) {
+      // Smooth Era Transition Animation: rise-in + celebratory steam/dust burst + gentle camera zoom sweep!
+      const grp = this.eraGroups[nextEra];
+      grp.position.y = -1.6;
+      grp.scale.set(0.92, 0.85, 0.92);
+      this.eraTransition = {
+        era: nextEra,
+        t: 0,
+        duration: 1.25,
+        startCamDist: this.camera.position.distanceTo(this.controls.target),
+      };
+      // Spawn rising construction steam/dust ring
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2;
+        this.spawnSmoke(new THREE.Vector3(Math.cos(a) * 5.2, 0.6, Math.sin(a) * 3.8), true);
+      }
     } else {
-      this.controls.target.set(0.4, 1.35, 0.2);
+      for (const e of [1, 2, 3]) {
+        this.eraGroups[e].position.y = 0;
+        this.eraGroups[e].scale.set(1, 1, 1);
+      }
+      this.eraTransition = null;
+    }
+
+    if (nextEra === 3 && this.timeMode === "afternoon") {
+      this._applyLightingPreset(TIME_PRESETS.dusk);
+    } else if (this.timeMode !== "auto") {
+      this._applyLightingPreset(TIME_PRESETS[this.timeMode] || TIME_PRESETS.afternoon);
     }
   }
 
@@ -889,55 +1002,55 @@ export class SugarWorld3D {
   _applyLightingPreset(p) {
     this.skyUniforms.uTopColor.value.setHex(p.skyTop);
     this.skyUniforms.uHorizonColor.value.setHex(p.skyHorizon);
-    this.skyUniforms.uSunColor.value.setHex(p.sunColor);
     this.skyUniforms.uSunDir.value.set(...p.sunPos).normalize();
-
     this.scene.fog.color.setHex(p.fogColor);
     this.scene.fog.density = p.fogDensity;
-
     this.sunLight.color.setHex(p.sunColor);
     this.sunLight.intensity = p.sunIntensity;
     this.sunLight.position.set(...p.sunPos);
-
     this.hemiLight.color.setHex(p.hemiSky);
     this.hemiLight.groundColor.setHex(p.hemiGround);
     this.hemiLight.intensity = p.hemiIntensity;
-
     if (this.scene.environment) {
       this.scene.environmentIntensity = p.envIntensity;
     }
-
-    // Boost warm lanterns, furnace embers & arched windows at dusk/night!
     for (const em of this.emissiveMats) {
       if (em.name === "pbr_ember_glow") {
-        em.mat.emissiveIntensity = em.base * (0.9 + p.nightFactor * 0.85);
+        em.mat.emissiveIntensity = em.base * (0.9 + p.nightFactor * 0.8);
       } else {
-        em.mat.emissiveIntensity = em.base * (0.35 + p.nightFactor * 1.65);
+        em.mat.emissiveIntensity = em.base * (0.35 + p.nightFactor * 1.5);
       }
     }
     if (this.hearthLight) {
-      this.hearthLight.intensity = 1.4 + p.nightFactor * 2.6;
+      this.hearthLight.intensity = 1.6 + p.nightFactor * 2.4;
     }
   }
 
   setPowerSave(enabled) {
-    this.powerSave = Boolean(enabled);
-    const maxDpr = this.powerSave ? 1.25 : 2;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+    this.powerSave = !!enabled;
+    this.renderer.setPixelRatio(this.powerSave ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.shadowMap.enabled = !this.powerSave;
   }
 
   resetCamera() {
-    this.camera.position.set(17.2, 12.2, 22.8);
-    this.controls.target.set(0.4, 1.35, 0.2);
+    this.camera.position.set(16.8, 12.6, 22.4);
+    this.controls.target.set(0.0, 1.2, 0.2);
     this.controls.update();
+  }
+
+  setCameraPose(pos, target) {
+    this.camera.position.set(pos[0], pos[1], pos[2]);
+    this.controls.target.set(target[0], target[1], target[2]);
+    this.controls.update();
+    this.scene.updateMatrixWorld(true);
   }
 
   selectBuilding(buildingId) {
     this.selectedBuildingId = buildingId;
     const grp = this.interactiveRoots.get(`${this.currentEra}:${buildingId}`);
     if (grp) {
-      this.selectionRing.position.set(grp.position.x, 0.09, grp.position.z);
+      this.selectionRing.position.x = grp.position.x;
+      this.selectionRing.position.z = grp.position.z;
       this.selectionRing.visible = true;
     } else {
       this.selectionRing.visible = false;
@@ -945,7 +1058,7 @@ export class SugarWorld3D {
   }
 
   pulseBuilding(buildingId) {
-    this.bounceAnims.set(`${this.currentEra}:${buildingId}`, 0.001);
+    this.bounceAnims.set(`${this.currentEra}:${buildingId}`, 0);
   }
 
   updateBuildingLevel(buildingId, level) {
@@ -955,58 +1068,133 @@ export class SugarWorld3D {
       this.pulseBuilding(buildingId);
       const grp = this.interactiveRoots.get(`${this.currentEra}:${buildingId}`);
       if (grp) {
-        this.spawnSparkles(grp.position.clone().add(new THREE.Vector3(0, 2.0, 0)), 12);
+        this.spawnSparkles(grp.position.clone().add(new THREE.Vector3(0, 2.2, 0)), 14);
       }
     }
   }
 
   spawnSmoke(pos, isSteam = false) {
     if (this.powerSave && this.smokeParticles.length > 26) return;
-    if (this.smokeParticles.length > 65) return;
-    const geo = new THREE.SphereGeometry(isSteam ? 0.16 : 0.22, 7, 6);
+    if (this.smokeParticles.length > 72) return;
     const mat = new THREE.MeshStandardMaterial({
-      color: isSteam ? 0xfbf8f2 : 0xded9d0,
-      roughness: 1.0,
+      color: isSteam ? 0xf6f3ee : 0x5c5752,
+      roughness: 0.96,
       transparent: true,
-      opacity: isSteam ? 0.58 : 0.65,
+      opacity: isSteam ? 0.56 : 0.62,
       depthWrite: false,
     });
-    const m = new THREE.Mesh(geo, mat);
-    m.position.copy(pos);
-    this.scene.add(m);
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(isSteam ? 0.24 : 0.34, 8, 6), mat);
+    mesh.position.copy(pos);
+    this.scene.add(mesh);
     this.smokeParticles.push({
-      mesh: m,
-      vel: new THREE.Vector3((Math.random() - 0.5) * 0.22 + 0.18, isSteam ? 0.95 : 1.25, (Math.random() - 0.5) * 0.18),
+      mesh,
+      vel: new THREE.Vector3(0.45 + Math.random() * 0.28, 1.35 + Math.random() * 0.45, -0.18 + (Math.random() - 0.5) * 0.25),
       age: 0,
-      maxAge: isSteam ? 2.1 : 3.2,
+      maxAge: 2.5 + Math.random() * 0.9,
     });
   }
 
   spawnSparkles(pos, count = 8) {
-    const n = this.powerSave ? Math.ceil(count / 2) : count;
-    const geo = new THREE.OctahedronGeometry(0.11, 0);
+    const n = this.powerSave ? Math.min(4, count) : count;
+    const mat = new THREE.MeshBasicMaterial({ color: 0xffd35c, transparent: true, opacity: 1 });
     for (let i = 0; i < n; i++) {
-      const mat = new THREE.MeshBasicMaterial({
-        color: i % 2 === 0 ? 0xffd35c : 0xfff3c4,
-        transparent: true,
-        opacity: 1,
-      });
-      const m = new THREE.Mesh(geo, mat);
-      m.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 0.6, Math.random() * 0.4, (Math.random() - 0.5) * 0.6));
+      const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), mat.clone());
+      m.position.copy(pos);
       this.scene.add(m);
       this.sparkleParticles.push({
         mesh: m,
-        vel: new THREE.Vector3((Math.random() - 0.5) * 1.8, 1.8 + Math.random() * 1.6, (Math.random() - 0.5) * 1.8),
+        vel: new THREE.Vector3((Math.random() - 0.5) * 2.6, 1.6 + Math.random() * 2.0, (Math.random() - 0.5) * 2.6),
         age: 0,
-        maxAge: 0.85 + Math.random() * 0.35,
+        maxAge: 0.65 + Math.random() * 0.35,
       });
     }
   }
 
-  // ==================== RENDER LOOP ====================
+  // ==================== AUDIT & PHYSICS VERIFICATION API ====================
+  getAuditReport() {
+    this.scene.updateMatrixWorld(true);
+    const era = this.currentEra;
+    const buildings = [];
+    for (const [key, grp] of this.interactiveRoots.entries()) {
+      if (!key.startsWith(`${era}:`)) continue;
+      const box = new THREE.Box3().setFromObject(grp);
+      buildings.push({
+        id: key,
+        min: [box.min.x, box.min.y, box.min.z],
+        max: [box.max.x, box.max.y, box.max.z],
+        box,
+      });
+    }
 
+    // Check pairwise building overlaps (XZ footprint overlap > 0.15m margin)
+    const overlaps = [];
+    for (let i = 0; i < buildings.length; i++) {
+      for (let j = i + 1; j < buildings.length; j++) {
+        const a = buildings[i].box, b = buildings[j].box;
+        const ox = Math.min(a.max.x, b.max.x) - Math.max(a.min.x, b.min.x);
+        const oz = Math.min(a.max.z, b.max.z) - Math.max(a.min.z, b.min.z);
+        const oy = Math.min(a.max.y, b.max.y) - Math.max(a.min.y, b.min.y);
+        if (ox > 0.15 && oz > 0.15 && oy > 0.15) {
+          overlaps.push({ a: buildings[i].id, b: buildings[j].id, ox: +ox.toFixed(2), oz: +oz.toFixed(2) });
+        }
+      }
+    }
+
+    // Check building vs tree overlaps
+    const treeOverlaps = [];
+    for (const t of this.treeRoots) {
+      const tb = new THREE.Box3().setFromObject(t);
+      for (const b of buildings) {
+        const ox = Math.min(tb.max.x, b.box.max.x) - Math.max(tb.min.x, b.box.min.x);
+        const oz = Math.min(tb.max.z, b.box.max.z) - Math.max(tb.min.z, b.box.min.z);
+        if (ox > 0.2 && oz > 0.2) {
+          treeOverlaps.push({ building: b.id, tree: t.userData.treeKey, ox: +ox.toFixed(2), oz: +oz.toFixed(2) });
+        }
+      }
+    }
+
+    // Check buffalo forward direction vs velocity dot product & gait animation
+    let buffaloAudit = null;
+    if (era === 1 && this.oxMesh) {
+      const fwd = new THREE.Vector3(0, 0, 1).transformDirection(this.oxMesh.matrixWorld).setY(0).normalize();
+      const vel = this.oxLastVelocity.clone().setY(0).normalize();
+      const dot = fwd.dot(vel);
+      const oxBox = new THREE.Box3().setFromObject(this.oxMesh);
+      buffaloAudit = {
+        forwardVsVelocityDot: +dot.toFixed(4),
+        walkingForward: dot > 0.95,
+        legFLRotX: +(this.oxParts.leg_fl?.rotation.x || 0).toFixed(3),
+        legFRRotX: +(this.oxParts.leg_fr?.rotation.x || 0).toFixed(3),
+        minY: +oxBox.min.y.toFixed(3),
+      };
+    }
+
+    // Check chimney tips world positions
+    const chimneys = (this.chimneyTips[era] || []).map((tip) => {
+      const v = new THREE.Vector3();
+      tip.getWorldPosition(v);
+      return { name: tip.name, pos: [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(2)] };
+    });
+
+    return {
+      era,
+      buildings: buildings.map(({ id, min, max }) => ({
+        id,
+        min: min.map((n) => +n.toFixed(2)),
+        max: max.map((n) => +n.toFixed(2)),
+      })),
+      buildingOverlaps: overlaps,
+      treeOverlaps,
+      buffaloAudit,
+      chimneys,
+    };
+  }
+
+  // ==================== RENDER LOOP ====================
   _startLoop() {
     let smokeTimer = 0;
+    const tmpVec = new THREE.Vector3();
+
     const animate = () => {
       this._rafId = requestAnimationFrame(animate);
       if (this.contextLost) return;
@@ -1015,7 +1203,6 @@ export class SugarWorld3D {
       this.elapsed += dt;
       this.caneUniforms.uTime.value = this.elapsed;
 
-      // Track FPS
       this.fpsFrames++;
       this.fpsAccum += dt;
       if (this.fpsAccum >= 1.0) {
@@ -1024,84 +1211,122 @@ export class SugarWorld3D {
         this.fpsAccum = 0;
       }
 
-      // Auto day/night cycle
       if (this.timeMode === "auto") {
-        const phase = (this.elapsed * 0.04) % 4;
-        const keys = ["morning", "afternoon", "dusk", "night"];
-        const idx = Math.floor(phase);
-        this._applyLightingPreset(TIME_PRESETS[keys[idx]]);
+        const cycle = (this.elapsed * 0.025) % 4;
+        const order = ["morning", "afternoon", "dusk", "night"];
+        this._applyLightingPreset(TIME_PRESETS[order[Math.floor(cycle)]]);
       }
 
-      // Clouds drift
+      // Era Transition Animation
+      if (this.eraTransition) {
+        const tr = this.eraTransition;
+        tr.t += dt;
+        const u = Math.min(1, tr.t / tr.duration);
+        const easeOut = 1 - Math.pow(1 - u, 3);
+        const grp = this.eraGroups[tr.era];
+        grp.position.y = -1.6 * (1 - easeOut);
+        const s = 0.92 + 0.08 * easeOut + Math.sin(u * Math.PI) * 0.025;
+        grp.scale.set(s, 0.85 + 0.15 * easeOut, s);
+        if (u >= 1) {
+          grp.position.y = 0;
+          grp.scale.set(1, 1, 1);
+          this.eraTransition = null;
+        }
+      }
+
+      // Drift clouds
       for (const c of this.clouds) {
         c.userData.angle += c.userData.speed * dt;
         c.position.x = Math.cos(c.userData.angle) * c.userData.radius;
         c.position.z = Math.sin(c.userData.angle) * c.userData.radius;
       }
 
-      // Water subtle shimmer
+      // Subtle irrigation ditch ripple
       if (this.waterMesh) {
-        this.waterMesh.position.y = -0.36 + Math.sin(this.elapsed * 1.5) * 0.02;
+        this.waterMesh.position.y = -0.22 + Math.sin(this.elapsed * 1.4) * 0.012;
       }
 
-      // Era 1: Animated Water Buffalo walking around stone mill!
+      // Era 1: Articulated Water Buffalo walking FORWARD with true 4-leg quadruped gait!
       if (this.currentEra === 1 && this.oxPivot && this.oxMesh) {
-        const speed = 0.42 + Math.min(0.45, (this.buildingLevels.stone_mill || 0) * 0.015);
-        this.oxPivot.rotation.y += speed * dt;
-        // Organic walk cycle bob, shoulder sway & gentle head pitch
-        const stride = this.elapsed * (4.8 + speed * 2.0);
-        this.oxMesh.position.y = 0.06 + Math.abs(Math.sin(stride)) * 0.075;
-        this.oxMesh.rotation.z = Math.sin(stride) * 0.055;
-        this.oxMesh.rotation.x = Math.cos(stride * 0.5) * 0.035;
+        this.oxMesh.getWorldPosition(this.oxPrevWorldPos);
+        this.oxPivot.rotation.y += dt * 0.36; // CCW orbit -> (+R,0,0) moves toward -Z
+        this.oxPivot.updateMatrixWorld(true);
+        this.oxMesh.getWorldPosition(tmpVec);
+        if (tmpVec.distanceToSquared(this.oxPrevWorldPos) > 1e-8) {
+          this.oxLastVelocity.subVectors(tmpVec, this.oxPrevWorldPos).normalize();
+        }
+
+        // 4-beat quadruped walking gait synced to ground speed
+        this.oxGaitPhase += dt * 4.6;
+        const p = this.oxGaitPhase;
+        const swingA = Math.sin(p) * 0.42;
+        const swingB = Math.sin(p + Math.PI) * 0.42;
+
+        if (this.oxParts.leg_fl) this.oxParts.leg_fl.rotation.x = swingA;
+        if (this.oxParts.leg_br) this.oxParts.leg_br.rotation.x = swingA * 0.92;
+        if (this.oxParts.leg_fr) this.oxParts.leg_fr.rotation.x = swingB;
+        if (this.oxParts.leg_bl) this.oxParts.leg_bl.rotation.x = swingB * 0.92;
+
+        // Knee bend during forward swing lift
+        if (this.oxParts.leg_fl_knee) this.oxParts.leg_fl_knee.rotation.x = Math.max(0, -Math.cos(p)) * 0.52;
+        if (this.oxParts.leg_br_knee) this.oxParts.leg_br_knee.rotation.x = Math.max(0, Math.cos(p)) * 0.42;
+        if (this.oxParts.leg_fr_knee) this.oxParts.leg_fr_knee.rotation.x = Math.max(0, -Math.cos(p + Math.PI)) * 0.52;
+        if (this.oxParts.leg_bl_knee) this.oxParts.leg_bl_knee.rotation.x = Math.max(0, Math.cos(p + Math.PI)) * 0.42;
+
+        // Gentle working body bob, head nod, and tail swish
+        if (this.oxParts.body_root) {
+          this.oxParts.body_root.position.y = 1.02 + Math.abs(Math.sin(p)) * 0.045;
+          this.oxParts.body_root.rotation.z = Math.sin(p) * 0.025;
+        }
+        if (this.oxParts.head_pivot) {
+          this.oxParts.head_pivot.rotation.x = 0.06 + Math.sin(p * 2) * 0.05;
+        }
+        if (this.oxParts.tail_pivot) {
+          this.oxParts.tail_pivot.rotation.z = Math.sin(this.elapsed * 3.1) * 0.22;
+        }
       }
 
-      // Era 1 hearth fire flicker
       if (this.currentEra === 1 && this.hearthLight) {
-        this.hearthLight.intensity = 1.8 + Math.sin(this.elapsed * 11.3) * 0.35 + Math.cos(this.elapsed * 7.1) * 0.2;
+        this.hearthLight.intensity = 2.0 + Math.sin(this.elapsed * 11) * 0.28 + Math.cos(this.elapsed * 17) * 0.16;
       }
 
-      // Era 2: Light-rail cane trolley rolling along 762mm track
+      // Era 2: 762mm pushcart loop
       if (this.currentEra === 2 && this.lightRailCart && this.lightRailCurve) {
-        this.lightRailCart.t = (this.lightRailCart.t + 0.075 * dt) % 1;
+        this.lightRailCart.t = (this.lightRailCart.t + dt * 0.065) % 1;
         const pt = this.lightRailCurve.getPointAt(this.lightRailCart.t);
-        const tan = this.lightRailCurve.getTangentAt(this.lightRailCart.t);
+        const nxt = this.lightRailCurve.getPointAt((this.lightRailCart.t + 0.01) % 1);
         this.lightRailCart.mesh.position.copy(pt).add(new THREE.Vector3(0, 0.14, 0));
-        this.lightRailCart.mesh.lookAt(pt.clone().add(tan));
+        this.lightRailCart.mesh.lookAt(nxt.x, nxt.y + 0.14, nxt.z);
       }
 
-      // Era 3: 5-Point Narrow-Gauge Steam Train running smoothly along curved railway!
+      // Era 3: Moving Five-Point Steam Train Consist
       if (this.currentEra === 3 && this.railwayCurve) {
         for (const tr of this.trains) {
-          tr.t = (tr.t + tr.speed * dt) % 1;
+          tr.t = (tr.t + dt * tr.speed) % 1;
           for (const car of tr.cars) {
             const ct = (tr.t - car.offset + 1) % 1;
             const pt = this.railwayCurve.getPointAt(ct);
-            const tan = this.railwayCurve.getTangentAt(ct);
+            const nxt = this.railwayCurve.getPointAt((ct + 0.008) % 1);
             car.mesh.position.copy(pt).add(new THREE.Vector3(0, 0.14, 0));
-            car.mesh.lookAt(pt.clone().add(tan));
+            car.mesh.lookAt(nxt.x, nxt.y + 0.14, nxt.z);
           }
         }
       }
 
-      // Smoke & steam emission
+      // EXACT Chimney-Tip Smoke Spawning (ZERO roof leakage!)
       smokeTimer += dt;
-      if (smokeTimer > (this.powerSave ? 0.55 : 0.28)) {
+      if (smokeTimer > (this.powerSave ? 0.52 : 0.26)) {
         smokeTimer = 0;
-        if (this.currentEra === 1) {
-          // Kongming chimney smoke + cauldron steam
-          this.spawnSmoke(new THREE.Vector3(7.3, 5.3, -3.0), false);
-          this.spawnSmoke(new THREE.Vector3(5.8, 1.8, -2.3), true);
-        } else if (this.currentEra === 2) {
-          this.spawnSmoke(new THREE.Vector3(3.0, 8.2, -2.4), false);
-          this.spawnSmoke(new THREE.Vector3(2.9, 2.3, -1.1), true);
-        } else if (this.currentEra === 3) {
-          // Towering modern factory chimney smoke
-          this.spawnSmoke(new THREE.Vector3(4.1, 11.4, -4.4), false);
-          // Moving locomotive steam puff!
-          if (this.trains[0]?.cars[0]) {
-            const locoPos = this.trains[0].cars[0].mesh.position.clone().add(new THREE.Vector3(0, 1.35, 0));
-            this.spawnSmoke(locoPos, true);
-          }
+        const tips = this.chimneyTips[this.currentEra] || [];
+        for (const tip of tips) {
+          tip.getWorldPosition(tmpVec);
+          this.spawnSmoke(tmpVec, this.currentEra === 1);
+        }
+        // Era 3 moving locomotive steam puff
+        if (this.currentEra === 3 && this.trains[0]?.cars[0]) {
+          const loco = this.trains[0].cars[0].mesh;
+          const locoPos = loco.position.clone().add(new THREE.Vector3(0, 1.45, 0));
+          this.spawnSmoke(locoPos, true);
         }
       }
 
@@ -1118,12 +1343,11 @@ export class SugarWorld3D {
         }
         p.mesh.position.addScaledVector(p.vel, dt);
         const progress = p.age / p.maxAge;
-        const sc = 1 + progress * 2.4;
-        p.mesh.scale.setScalar(sc);
-        p.mesh.material.opacity = (1 - progress) * 0.55;
+        p.mesh.scale.setScalar(1 + progress * 2.5);
+        p.mesh.material.opacity = (1 - progress) * 0.56;
       }
 
-      // Update sparkle particles
+      // Update sparkles
       for (let i = this.sparkleParticles.length - 1; i >= 0; i--) {
         const p = this.sparkleParticles[i];
         p.age += dt;
@@ -1140,28 +1364,25 @@ export class SugarWorld3D {
         p.mesh.material.opacity = 1 - p.age / p.maxAge;
       }
 
-      // Elastic upgrade bounce animation
+      // Elastic upgrade bounce
       for (const [key, timer] of this.bounceAnims.entries()) {
         const grp = this.interactiveRoots.get(key);
-        if (!grp) {
-          this.bounceAnims.delete(key);
-          continue;
-        }
-        const nt = timer + dt * 4.2;
+        if (!grp) { this.bounceAnims.delete(key); continue; }
+        const nt = timer + dt * 2.6;
         if (nt >= 1) {
           grp.scale.setScalar(grp.userData.baseScale || 1);
           this.bounceAnims.delete(key);
         } else {
-          const pop = 1 + Math.sin(nt * Math.PI) * 0.14 * (1 - nt * 0.4);
-          grp.scale.setScalar((grp.userData.baseScale || 1) * pop);
+          const s = (grp.userData.baseScale || 1) * (1 + Math.sin(nt * Math.PI) * 0.14 * (1 - nt));
+          grp.scale.setScalar(s);
           this.bounceAnims.set(key, nt);
         }
       }
 
-      // Selection ring pulse
       if (this.selectionRing.visible) {
-        const s = 1 + Math.sin(this.elapsed * 4.2) * 0.06;
-        this.selectionRing.scale.set(s, s, 1);
+        this.selectionRing.rotation.z = this.elapsed * 0.6;
+        const pulse = 1 + Math.sin(this.elapsed * 3.5) * 0.05;
+        this.selectionRing.scale.set(pulse, pulse, 1);
       }
 
       this.controls.update();
@@ -1178,11 +1399,11 @@ export class SugarWorld3D {
     return {
       fps: this.currentFps,
       era: this.currentEra,
-      timeMode: this.timeMode,
-      powerSave: this.powerSave,
-      contextLost: this.contextLost,
       drawCalls: this.renderer.info.render.calls,
       triangles: this.renderer.info.render.triangles,
+      geometries: this.renderer.info.memory.geometries,
+      textures: this.renderer.info.memory.textures,
+      smokeCount: this.smokeParticles.length,
     };
   }
 
