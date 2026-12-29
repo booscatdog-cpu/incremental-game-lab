@@ -83,6 +83,20 @@ function makeMats() {
     // Tree materials
     barkDark: new THREE.MeshStandardMaterial({ name: "mat_bark_dark", color: 0x523c28, roughness: 0.95, metalness: 0.0 }),
     barkGrey: new THREE.MeshStandardMaterial({ name: "mat_bark_grey", color: 0x6b5c49, roughness: 0.94, metalness: 0.0 }),
+    // Five-point steam locomotive & cane car materials (photo-accurate SL-346 / Heito)
+    locoBlack: new THREE.MeshStandardMaterial({ name: "mat_loco_black", color: 0x1e2126, roughness: 0.48, metalness: 0.72 }),
+    locoIronDark: new THREE.MeshStandardMaterial({ name: "mat_loco_iron_dark", color: 0x141619, roughness: 0.58, metalness: 0.68 }),
+    locoBrass: new THREE.MeshStandardMaterial({ name: "mat_loco_brass", color: 0xcfa03e, roughness: 0.28, metalness: 0.86 }),
+    locoRed: new THREE.MeshStandardMaterial({ name: "mat_loco_red", color: 0x8a261d, roughness: 0.62, metalness: 0.15 }),
+    wheelSteel: new THREE.MeshStandardMaterial({ name: "mat_wheel_steel", color: 0x9aa2aa, roughness: 0.28, metalness: 0.88 }),
+    coal: new THREE.MeshStandardMaterial({ name: "mat_coal", color: 0x191817, roughness: 0.94, metalness: 0.06 }),
+    carWoodRed: new THREE.MeshStandardMaterial({ name: "mat_car_wood_red", color: 0x6e3222, roughness: 0.84, metalness: 0.04 }),
+    caneDeep: new THREE.MeshStandardMaterial({ name: "mat_cane_deep", color: 0x3d6124, roughness: 0.78, metalness: 0.0 }),
+    caneMid: new THREE.MeshStandardMaterial({ name: "mat_cane_mid", color: 0x557f30, roughness: 0.74, metalness: 0.0 }),
+    caneFresh: new THREE.MeshStandardMaterial({ name: "mat_cane_fresh", color: 0x719a3f, roughness: 0.70, metalness: 0.0 }),
+    rope: new THREE.MeshStandardMaterial({ name: "mat_rope", color: 0x9e8458, roughness: 0.92, metalness: 0.0 }),
+    thatchShag: new THREE.MeshStandardMaterial({ name: "pbr_thatch", color: 0x9b8358, roughness: 0.97, metalness: 0.0, side: THREE.DoubleSide }),
+    thatchInner: new THREE.MeshStandardMaterial({ name: "mat_thatch_inner", color: 0x5a462d, roughness: 0.98, metalness: 0.0, side: THREE.DoubleSide }),
     palmBark: new THREE.MeshStandardMaterial({ name: "mat_palm_bark", color: 0x7d6850, roughness: 0.92, metalness: 0.0 }),
     leafDeep: new THREE.MeshStandardMaterial({ name: "mat_leaf_deep", color: 0x355c28, roughness: 0.85, metalness: 0.0 }),
     leafMid: new THREE.MeshStandardMaterial({ name: "mat_leaf_mid", color: 0x497632, roughness: 0.82, metalness: 0.0 }),
@@ -119,9 +133,9 @@ function buildTangbuMill(M) {
   const g = new THREE.Group();
   g.name = "tangbu_mill";
 
-  // Compacted circular earth & stone mill floor ring (r = 4.2m)
-  addMesh(g, new THREE.CylinderGeometry(4.15, 4.3, 0.14, 36), M.stone, [0, 0.07, 0]);
-  addMesh(g, new THREE.RingGeometry(1.95, 3.25, 36), M.thatchDark, [0, 0.145, 0], [-Math.PI / 2, 0, 0]);
+  // Compacted circular earth & stone mill floor ring (r = 4.35m)
+  addMesh(g, new THREE.CylinderGeometry(4.25, 4.42, 0.14, 36), M.stone, [0, 0.07, 0]);
+  addMesh(g, new THREE.RingGeometry(1.90, 3.28, 36), M.thatchDark, [0, 0.145, 0], [-Math.PI / 2, 0, 0]);
 
   // Center raised stone pedestal for the twin granite rollers
   addMesh(g, new THREE.CylinderGeometry(1.08, 1.18, 0.34, 20), M.stone, [0, 0.24, 0]);
@@ -140,62 +154,157 @@ function buildTangbuMill(M) {
   // Heavy timber gantry frame
   addMesh(g, new THREE.BoxGeometry(0.16, 2.22, 0.16), M.woodDark, [-0.96, 1.24, 0]);
   addMesh(g, new THREE.BoxGeometry(0.16, 2.22, 0.16), M.woodDark, [0.96, 1.24, 0]);
-  addMesh(g, new THREE.BoxGeometry(2.25, 0.18, 0.2), M.woodDark, [0, 2.22, 0]);
+  addMesh(g, new THREE.BoxGeometry(2.25, 0.18, 0.20), M.woodDark, [0, 2.22, 0]);
 
   // Bamboo cane-juice trough + collection vat
   addMesh(g, new THREE.CylinderGeometry(0.065, 0.075, 1.5, 8), M.bamboo, [0, 0.44, 0.85], [Math.PI / 2 - 0.12, 0, 0]);
   addMesh(g, new THREE.CylinderGeometry(0.35, 0.31, 0.5, 14), M.wood, [0, 0.35, 1.48]);
   addMesh(g, new THREE.CylinderGeometry(0.30, 0.30, 0.04, 14), M.syrup, [0, 0.57, 1.48]);
 
-  // 8 Perimeter Timber Support Posts at r = 3.92m, eaveY = 2.55m (buffalo walks cleanly at r = 2.62m!)
-  const postR = 3.92;
-  const eaveY = 2.55;
+  // Photo-accurate Low-Eaved Shaggy Conical Thatched Grass Dome (ntu_35293_tangbu.jpg & ntu_683820_tangbu_qiaotou.jpg)
+  const doorHalfAng = 0.84; // ~96 deg front archway opening toward +Z
+  const doorTopY = 2.28;
+  const baseY = 0.08;
+  const apexY = 5.75;
+
+  const domeRadiusAt = (u) => {
+    const baseR = 4.48;
+    const taper = Math.pow(1 - u, 0.84);
+    const bulge = 1 + 0.16 * Math.sin(u * Math.PI * 0.92);
+    return Math.max(0.10, baseR * taper * bulge);
+  };
+
+  const makeShaggyDomeGeo = (rOffset = 0, isInner = false) => {
+    const segU = 22;
+    const segT = 56;
+    const positions = [];
+    const uvs = [];
+    const indices = [];
+
+    const gridIdx = (iu, it) => iu * (segT + 1) + it;
+    for (let iu = 0; iu <= segU; iu++) {
+      const u = iu / segU;
+      const yBase = baseY + u * (apexY - baseY);
+      const rBase = domeRadiusAt(u) + rOffset;
+      const courseStep = isInner ? 0 : (Math.sin(iu * 2.7) * 0.045 * (1 - u * 0.65));
+
+      for (let it = 0; it <= segT; it++) {
+        const theta = -Math.PI + (it / segT) * Math.PI * 2;
+        const n1 = Math.sin(theta * 7 + iu * 1.7) * 0.095;
+        const n2 = Math.cos(theta * 13 - iu * 2.3) * 0.055;
+        const n3 = Math.sin(theta * 19 + iu * 3.1) * 0.032;
+        const disp = isInner ? 0 : (n1 + n2 + n3) * (1 - u * 0.72);
+        const yJitter = isInner ? 0 : Math.sin(theta * 11 + iu * 2.1) * 0.045 * (1 - u * 0.7);
+        const r = Math.max(0.06, rBase + courseStep + disp);
+        positions.push(Math.sin(theta) * r, yBase + yJitter, Math.cos(theta) * r);
+        uvs.push((it / segT) * 5.0, u * 3.2);
+      }
+    }
+
+    for (let iu = 0; iu < segU; iu++) {
+      const uMid = (iu + 0.5) / segU;
+      const yMid = baseY + uMid * (apexY - baseY);
+      for (let it = 0; it < segT; it++) {
+        const thetaMid = -Math.PI + ((it + 0.5) / segT) * Math.PI * 2;
+        if (Math.abs(thetaMid) < doorHalfAng && yMid < doorTopY) continue;
+        const a = gridIdx(iu, it);
+        const b = gridIdx(iu, it + 1);
+        const c = gridIdx(iu + 1, it + 1);
+        const d = gridIdx(iu + 1, it);
+        if (!isInner) indices.push(a, b, c, a, c, d);
+        else indices.push(a, c, b, a, d, c);
+      }
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    return geo;
+  };
+
+  addMesh(g, makeShaggyDomeGeo(0, false), M.thatchShag, [0, 0, 0], [0, 0, 0], [1, 1, 1], "tangbu_dome_outer");
+  addMesh(g, makeShaggyDomeGeo(-0.22, true), M.thatchInner, [0, 0, 0], [0, 0, 0], [1, 1, 1], "tangbu_dome_inner");
+
+  // Pinched conical thatch finial at top (matching ntu_35293_tangbu.jpg)
+  addMesh(g, new THREE.ConeGeometry(0.36, 0.95, 12), M.thatchShag, [0, apexY + 0.30, 0]);
+  addMesh(g, new THREE.CylinderGeometry(0.035, 0.08, 0.55, 8), M.bamboo, [0, apexY + 0.72, 0]);
+
+  // Irregular horizontal & diagonal exterior bamboo press-poles (竹壓條, ntu_683820_tangbu_qiaotou.jpg)
+  for (const uRing of [0.16, 0.34, 0.52, 0.70, 0.85]) {
+    const yRing = baseY + uRing * (apexY - baseY);
+    const rRing = domeRadiusAt(uRing) + 0.09;
+    const segs = 22;
+    for (let i = 0; i < segs; i++) {
+      const t0 = -Math.PI + (i / segs) * Math.PI * 2;
+      const t1 = -Math.PI + ((i + 1) / segs) * Math.PI * 2;
+      const tMid = (t0 + t1) * 0.5;
+      if (Math.abs(tMid) < doorHalfAng && yRing < doorTopY + 0.08) continue;
+      const p0 = new THREE.Vector3(Math.sin(t0) * rRing, yRing + Math.sin(i * 2.1) * 0.04, Math.cos(t0) * rRing);
+      const p1 = new THREE.Vector3(Math.sin(t1) * rRing, yRing + Math.sin((i + 1) * 2.1) * 0.04, Math.cos(t1) * rRing);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.035, p0.distanceTo(p1) * 1.04, 6), M.bamboo);
+      pole.position.copy(p0.clone().add(p1).multiplyScalar(0.5));
+      pole.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize());
+      g.add(pole);
+    }
+  }
+  for (let i = 0; i < 10; i++) {
+    const theta = -Math.PI + (i / 10) * Math.PI * 2;
+    if (Math.abs(theta) < doorHalfAng + 0.12) continue;
+    const pBot = new THREE.Vector3(Math.sin(theta) * (domeRadiusAt(0.10) + 0.11), baseY + 0.55, Math.cos(theta) * (domeRadiusAt(0.10) + 0.11));
+    const pTop = new THREE.Vector3(Math.sin(theta + 0.35) * (domeRadiusAt(0.78) + 0.10), baseY + 0.78 * (apexY - baseY), Math.cos(theta + 0.35) * (domeRadiusAt(0.78) + 0.10));
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, pBot.distanceTo(pTop), 6), M.bamboo);
+    pole.position.copy(pBot.clone().add(pTop).multiplyScalar(0.5));
+    pole.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pTop.clone().sub(pBot).normalize());
+    g.add(pole);
+  }
+
+  // Timber doorway frame posts & lintel flanking the front opening
+  const uDoor = (doorTopY - baseY) / (apexY - baseY);
+  const rDoorBot = domeRadiusAt(0.02) - 0.18;
+  const rDoorTop = domeRadiusAt(uDoor) - 0.06;
+  for (const sgn of [-1, 1]) {
+    const th = sgn * doorHalfAng;
+    const p0 = new THREE.Vector3(Math.sin(th) * rDoorBot, 0.10, Math.cos(th) * rDoorBot);
+    const p1 = new THREE.Vector3(Math.sin(th) * rDoorTop, doorTopY + 0.05, Math.cos(th) * rDoorTop);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, p0.distanceTo(p1), 8), M.woodDark);
+    post.position.copy(p0.clone().add(p1).multiplyScalar(0.5));
+    post.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize());
+    g.add(post);
+  }
+  for (let i = 0; i < 4; i++) {
+    const t0 = -doorHalfAng + (i / 4) * (doorHalfAng * 2);
+    const t1 = -doorHalfAng + ((i + 1) / 4) * (doorHalfAng * 2);
+    const p0 = new THREE.Vector3(Math.sin(t0) * rDoorTop, doorTopY + 0.02, Math.cos(t0) * rDoorTop);
+    const p1 = new THREE.Vector3(Math.sin(t1) * rDoorTop, doorTopY + 0.02, Math.cos(t1) * rDoorTop);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, p0.distanceTo(p1) * 1.04, 8), M.woodDark);
+    beam.position.copy(p0.clone().add(p1).multiplyScalar(0.5));
+    beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize());
+    g.add(beam);
+  }
+
+  // Interior structural posts tucked cleanly behind the buffalo path (r = 3.85m)
   for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-    const px = Math.cos(a) * postR;
-    const pz = Math.sin(a) * postR;
-    addMesh(g, new THREE.CylinderGeometry(0.09, 0.11, eaveY, 10), M.wood, [px, eaveY / 2 + 0.1, pz]);
-    const bx = Math.cos(a) * (postR - 0.22);
-    const bz = Math.sin(a) * (postR - 0.22);
-    addMesh(g, new THREE.CylinderGeometry(0.045, 0.045, 0.65, 6), M.bamboo, [bx, eaveY - 0.18, bz], [0, -a, 0.65]);
-  }
-  addMesh(g, new THREE.TorusGeometry(postR, 0.085, 8, 32), M.woodDark, [0, eaveY + 0.06, 0], [Math.PI / 2, 0, 0]);
-
-  // Photo-accurate Layered Conical Thatched Roof (ALL tiers textured with pbr_thatch!)
-  const tiers = [
-    { rBot: 4.38, rTop: 3.50, h: 0.78, y: 2.86, mat: M.thatch },
-    { rBot: 3.58, rTop: 2.65, h: 0.78, y: 3.56, mat: M.thatchDark },
-    { rBot: 2.72, rTop: 1.75, h: 0.78, y: 4.26, mat: M.thatch },
-    { rBot: 1.82, rTop: 0.85, h: 0.76, y: 4.94, mat: M.thatchDark },
-    { rBot: 0.92, rTop: 0.10, h: 0.72, y: 5.58, mat: M.thatch },
-  ];
-  for (const t of tiers) {
-    addMesh(g, new THREE.CylinderGeometry(t.rTop, t.rBot, t.h, 28, 1, false), t.mat, [0, t.y, 0]);
-    addMesh(g, new THREE.TorusGeometry((t.rBot + t.rTop) * 0.49, 0.04, 6, 28), M.bamboo, [0, t.y, 0], [Math.PI / 2, 0, 0]);
-  }
-  addMesh(g, new THREE.CylinderGeometry(0.045, 0.13, 0.5, 10), M.bamboo, [0, 6.1, 0]);
-
-  // Low woven bamboo windbreak along north arc ONLY
-  for (let i = 0; i < 12; i++) {
-    const a = -Math.PI * 0.82 + (i / 11) * Math.PI * 0.64;
-    const wx = Math.cos(a) * (postR + 0.04);
-    const wz = Math.sin(a) * (postR + 0.04);
-    addMesh(g, new THREE.BoxGeometry(0.62, 1.2, 0.08), M.bamboo, [wx, 0.72, wz], [0, -a + Math.PI / 2, 0]);
+    const th = -Math.PI + (i / 8) * Math.PI * 2;
+    if (Math.abs(th) < doorHalfAng + 0.08) continue;
+    addMesh(g, new THREE.CylinderGeometry(0.075, 0.095, 2.25, 7), M.wood, [Math.sin(th) * 3.85, 1.22, Math.cos(th) * 3.85]);
   }
 
-  // Freshly cut sugarcane bundle pile outside front-left
-  for (let i = 0; i < 7; i++) {
-    addMesh(g, new THREE.CylinderGeometry(0.05, 0.055, 1.35, 6), M.cane,
-      [-2.3 + (i % 4) * 0.16, 0.22 + Math.floor(i / 4) * 0.11, 3.85 + (i % 3) * 0.09],
-      [Math.PI / 2, 0.35 + (i % 2) * 0.1, 0]);
+  // Bundled freshly harvested sugarcane stacked neatly beside entrance
+  for (let i = 0; i < 9; i++) {
+    addMesh(
+      g,
+      new THREE.CylinderGeometry(0.04, 0.045, 1.55, 6),
+      i % 2 === 0 ? M.caneMid : M.caneFresh,
+      [-3.65 + (i % 3) * 0.10, 0.20 + Math.floor(i / 3) * 0.085, 3.05],
+      [0, 0.55, Math.PI / 2]
+    );
   }
 
   return g;
 }
 
-// ============================================================
-// 2. 臺灣水牛 (water_buffalo.glb) — Articulated rig facing +Z!
-//    Pivots: leg_fl, leg_fr, leg_bl, leg_br, head_pivot, tail_pivot
 // ============================================================
 function buildWaterBuffalo(M) {
   const g = new THREE.Group();
@@ -787,6 +896,237 @@ function buildBambooCluster(M) {
   return g;
 }
 
+
+// ============================================================
+// 16. BARE BAMBOO DOME SKELETON (竹骨架, background of ntu_35293_tangbu.jpg)
+// ============================================================
+function buildBambooDomeFrame(M) {
+  const g = new THREE.Group();
+  g.name = "bamboo_dome_frame";
+  const baseR = 2.05;
+  const apexY = 3.15;
+
+  for (let i = 0; i < 12; i++) {
+    const th = (i / 12) * Math.PI * 2;
+    const pts = [];
+    for (let s = 0; s <= 10; s++) {
+      const u = s / 10;
+      const r = Math.max(0.03, baseR * Math.pow(1 - u, 0.78) * (1 + 0.14 * Math.sin(u * Math.PI)));
+      pts.push(new THREE.Vector3(Math.sin(th) * r, u * apexY, Math.cos(th) * r));
+    }
+    addMesh(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 14, 0.028, 5, false), M.bamboo);
+  }
+  for (const u of [0.18, 0.42, 0.66, 0.85]) {
+    const r = baseR * Math.pow(1 - u, 0.78) * (1 + 0.14 * Math.sin(u * Math.PI));
+    addMesh(g, new THREE.TorusGeometry(r, 0.022, 5, 20), M.bamboo, [0, u * apexY, 0], [Math.PI / 2, 0, 0]);
+  }
+  addMesh(g, new THREE.CylinderGeometry(0.022, 0.04, 0.75, 6), M.bamboo, [0, apexY + 0.30, 0]);
+  return g;
+}
+
+// ============================================================
+// 17. PHOTO-ACCURATE 762mm FIVE-POINT STEAM LOCOMOTIVE (臺糖五分車蒸汽機關車)
+// ============================================================
+function buildFivePointLocomotive(M) {
+  const g = new THREE.Group();
+  g.name = "five_point_locomotive";
+
+  const GAUGE_HALF = 0.45;
+  const WHEEL_R = 0.34;
+
+  // Heavy main steel chassis frame rails + running boards
+  addMesh(g, new THREE.BoxGeometry(0.10, 0.30, 3.65), M.locoIronDark, [-0.36, 0.46, 0.0]);
+  addMesh(g, new THREE.BoxGeometry(0.10, 0.30, 3.65), M.locoIronDark, [0.36, 0.46, 0.0]);
+  addMesh(g, new THREE.BoxGeometry(1.46, 0.08, 3.72), M.locoBlack, [0, 0.68, 0.0]);
+
+  // Crimson front & rear buffer beams + link-and-pin couplers (連結器)
+  addMesh(g, new THREE.BoxGeometry(1.56, 0.26, 0.14), M.locoRed, [0, 0.56, 1.88]);
+  addMesh(g, new THREE.BoxGeometry(1.56, 0.26, 0.14), M.locoRed, [0, 0.56, -1.88]);
+  addMesh(g, new THREE.BoxGeometry(0.24, 0.14, 0.26), M.locoIronDark, [0, 0.52, 2.02]);
+  addMesh(g, new THREE.BoxGeometry(0.24, 0.14, 0.26), M.locoIronDark, [0, 0.52, -2.02]);
+  addMesh(g, new THREE.CylinderGeometry(0.035, 0.035, 0.22, 8), M.wheelSteel, [0, 0.54, 2.10]);
+  addMesh(g, new THREE.CylinderGeometry(0.035, 0.035, 0.22, 8), M.wheelSteel, [0, 0.54, -2.10]);
+
+  // Front angled iron cowcatcher / pilot (排障器)
+  for (let i = -3; i <= 3; i++) {
+    addMesh(g, new THREE.BoxGeometry(0.04, 0.42, 0.04), M.locoIronDark, [i * 0.17, 0.30, 1.98 - Math.abs(i) * 0.035], [0.46, 0, 0]);
+  }
+  addMesh(g, new THREE.BoxGeometry(1.26, 0.06, 0.08), M.locoIronDark, [0, 0.14, 2.06]);
+
+  // 3 Coupled Driving Wheelsets (動輪) at exact x = ±0.45m, bottom y = 0.0!
+  for (const wz of [-0.78, 0.0, 0.78]) {
+    addMesh(g, new THREE.CylinderGeometry(0.055, 0.055, GAUGE_HALF * 2 + 0.16, 10), M.locoIronDark, [0, WHEEL_R, wz], [0, 0, Math.PI / 2]);
+    for (const sgn of [-1, 1]) {
+      const wx = sgn * GAUGE_HALF;
+      addMesh(g, new THREE.CylinderGeometry(WHEEL_R, WHEEL_R, 0.085, 20), M.wheelSteel, [wx, WHEEL_R, wz], [0, 0, Math.PI / 2]);
+      addMesh(g, new THREE.CylinderGeometry(WHEEL_R + 0.035, WHEEL_R + 0.035, 0.025, 20), M.wheelSteel, [wx - sgn * 0.045, WHEEL_R, wz], [0, 0, Math.PI / 2]);
+      addMesh(g, new THREE.CylinderGeometry(WHEEL_R - 0.05, WHEEL_R - 0.05, 0.095, 16), M.locoRed, [wx, WHEEL_R, wz], [0, 0, Math.PI / 2]);
+      addMesh(g, new THREE.CylinderGeometry(0.11, 0.11, 0.12, 12), M.locoIronDark, [wx, WHEEL_R, wz], [0, 0, Math.PI / 2]);
+    }
+  }
+  for (const sgn of [-1, 1]) {
+    addMesh(g, new THREE.BoxGeometry(0.045, 0.08, 1.72), M.wheelSteel, [sgn * (GAUGE_HALF + 0.08), WHEEL_R - 0.08, 0.0]);
+  }
+
+  // Twin Side Steam Cylinders (汽缸) & Piston Rods
+  for (const sgn of [-1, 1]) {
+    addMesh(g, new THREE.CylinderGeometry(0.20, 0.20, 0.64, 14), M.locoBlack, [sgn * 0.64, 0.42, 1.28], [Math.PI / 2, 0, 0]);
+    addMesh(g, new THREE.CylinderGeometry(0.21, 0.21, 0.05, 14), M.locoBrass, [sgn * 0.64, 0.42, 1.60], [Math.PI / 2, 0, 0]);
+    addMesh(g, new THREE.CylinderGeometry(0.032, 0.032, 1.26, 8), M.wheelSteel, [sgn * 0.56, 0.40, 0.64], [Math.PI / 2, 0, 0]);
+  }
+
+  // Cylindrical Main Boiler (鍋爐) + Brass Boiler Bands
+  addMesh(g, new THREE.CylinderGeometry(0.45, 0.45, 1.85, 22), M.locoBlack, [0, 1.26, 0.25], [Math.PI / 2, 0, 0]);
+  for (const bz of [-0.35, 0.15, 0.65]) {
+    addMesh(g, new THREE.TorusGeometry(0.455, 0.018, 6, 22), M.locoBrass, [0, 1.26, bz]);
+  }
+
+  // Front Riveted Smokebox (煙箱) + Smokebox Door + Brass Headlamp
+  addMesh(g, new THREE.CylinderGeometry(0.48, 0.48, 0.68, 22), M.locoIronDark, [0, 1.26, 1.38], [Math.PI / 2, 0, 0]);
+  addMesh(g, new THREE.CylinderGeometry(0.36, 0.42, 0.10, 18), M.locoBlack, [0, 1.26, 1.74], [Math.PI / 2, 0, 0]);
+  addMesh(g, new THREE.CylinderGeometry(0.06, 0.06, 0.08, 10), M.locoBrass, [0, 1.26, 1.80], [Math.PI / 2, 0, 0]);
+  addMesh(g, new THREE.CylinderGeometry(0.14, 0.15, 0.24, 14), M.locoBrass, [0, 1.82, 1.56], [Math.PI / 2, 0, 0]);
+  addMesh(g, new THREE.CylinderGeometry(0.11, 0.11, 0.04, 14), M.windowWarm, [0, 1.82, 1.69], [Math.PI / 2, 0, 0]);
+
+  // Tall Flared Smokestack (煙囪) + Brass Rim + Exact Smoke Anchor
+  addMesh(g, new THREE.CylinderGeometry(0.14, 0.19, 0.88, 16), M.locoIronDark, [0, 2.08, 1.34]);
+  addMesh(g, new THREE.CylinderGeometry(0.22, 0.15, 0.22, 16), M.locoBlack, [0, 2.58, 1.34]);
+  addMesh(g, new THREE.TorusGeometry(0.21, 0.024, 6, 16), M.locoBrass, [0, 2.68, 1.34], [Math.PI / 2, 0, 0]);
+  addAnchor(g, "loco_chimney_tip", [0, 2.76, 1.34]);
+
+  // Steam Dome + Brass Safety Valves + Sand Dome
+  addMesh(g, new THREE.CylinderGeometry(0.22, 0.25, 0.42, 16), M.locoBlack, [0, 1.82, 0.15]);
+  addMesh(g, new THREE.SphereGeometry(0.22, 14, 10), M.locoBrass, [0, 2.02, 0.15]);
+  addMesh(g, new THREE.CylinderGeometry(0.035, 0.035, 0.24, 8), M.locoBrass, [-0.08, 2.18, 0.15]);
+  addMesh(g, new THREE.CylinderGeometry(0.035, 0.035, 0.24, 8), M.locoBrass, [0.08, 2.18, 0.15]);
+  addMesh(g, new THREE.CylinderGeometry(0.19, 0.21, 0.34, 14), M.locoBlack, [0, 1.78, 0.72]);
+  addMesh(g, new THREE.SphereGeometry(0.19, 12, 8), M.locoBlack, [0, 1.94, 0.72]);
+
+  // Side Water Tanks (側水櫃)
+  for (const sgn of [-1, 1]) {
+    addMesh(g, new THREE.BoxGeometry(0.30, 0.72, 1.48), M.locoBlack, [sgn * 0.58, 1.08, 0.22]);
+    addMesh(g, new THREE.BoxGeometry(0.03, 0.04, 1.42), M.locoBrass, [sgn * 0.73, 1.32, 0.22]);
+  }
+
+  // Engineer's Cab (駕駛室) with open side windows, warm firebox glow & curved roof
+  addMesh(g, new THREE.BoxGeometry(1.52, 0.62, 1.12), M.locoBlack, [0, 1.02, -0.82]);
+  for (const cx of [-0.70, 0.70]) {
+    for (const cz of [-1.32, -0.32]) {
+      addMesh(g, new THREE.BoxGeometry(0.10, 0.92, 0.10), M.locoBlack, [cx, 1.76, cz]);
+    }
+  }
+  addMesh(g, new THREE.BoxGeometry(1.48, 0.92, 0.10), M.locoBlack, [0, 1.76, -0.32]);
+  addMesh(g, new THREE.BoxGeometry(0.46, 0.36, 0.12), M.ember, [0, 1.18, -0.38]);
+  addMesh(g, new THREE.BoxGeometry(1.68, 0.09, 1.38), M.locoIronDark, [0, 2.26, -0.82]);
+  addMesh(g, new THREE.CylinderGeometry(0.03, 0.03, 0.28, 8), M.locoBrass, [0.22, 2.42, -0.52]);
+
+  // Rear Coal Bunker (煤水櫃) heaped with black coal
+  addMesh(g, new THREE.BoxGeometry(1.42, 0.68, 0.56), M.locoBlack, [0, 1.06, -1.58]);
+  for (let i = 0; i < 10; i++) {
+    const cx = ((i % 5) - 2) * 0.24;
+    const cz = -1.46 - Math.floor(i / 5) * 0.24;
+    addMesh(g, new THREE.DodecahedronGeometry(0.16, 0), M.coal, [cx, 1.44 + (i % 2) * 0.08, cz]);
+  }
+
+  return g;
+}
+
+// ============================================================
+// 18. PHOTO-ACCURATE 762mm FIVE-POINT CANE CAR (運蔗敞車, ntu_39643 & wiki_sugar_01)
+// ============================================================
+function buildFivePointCaneCar(M) {
+  const g = new THREE.Group();
+  g.name = "five_point_cane_car";
+
+  const GAUGE_HALF = 0.45;
+  const WHEEL_R = 0.24;
+
+  for (const wz of [-0.90, 0.90]) {
+    addMesh(g, new THREE.CylinderGeometry(0.045, 0.045, GAUGE_HALF * 2 + 0.16, 8), M.locoIronDark, [0, WHEEL_R, wz], [0, 0, Math.PI / 2]);
+    for (const sgn of [-1, 1]) {
+      const wx = sgn * GAUGE_HALF;
+      addMesh(g, new THREE.CylinderGeometry(WHEEL_R, WHEEL_R, 0.075, 16), M.wheelSteel, [wx, WHEEL_R, wz], [0, 0, Math.PI / 2]);
+      addMesh(g, new THREE.CylinderGeometry(WHEEL_R - 0.04, WHEEL_R - 0.04, 0.085, 12), M.locoIronDark, [wx, WHEEL_R, wz], [0, 0, Math.PI / 2]);
+      addMesh(g, new THREE.BoxGeometry(0.10, 0.16, 0.18), M.locoBlack, [sgn * (GAUGE_HALF + 0.10), WHEEL_R + 0.04, wz]);
+    }
+  }
+
+  addMesh(g, new THREE.BoxGeometry(1.12, 0.14, 2.95), M.locoIronDark, [0, 0.38, 0]);
+  addMesh(g, new THREE.BoxGeometry(1.48, 0.10, 3.04), M.carWoodRed, [0, 0.49, 0]);
+
+  addMesh(g, new THREE.BoxGeometry(0.22, 0.12, 0.26), M.locoIronDark, [0, 0.42, 1.60]);
+  addMesh(g, new THREE.BoxGeometry(0.22, 0.12, 0.26), M.locoIronDark, [0, 0.42, -1.60]);
+
+  for (const ez of [-1.46, 1.46]) {
+    for (const ex of [-0.58, 0, 0.58]) {
+      addMesh(g, new THREE.BoxGeometry(0.08, 0.78, 0.08), M.carWoodRed, [ex, 0.90, ez]);
+    }
+    for (const ey of [0.72, 0.96, 1.20]) {
+      addMesh(g, new THREE.BoxGeometry(1.44, 0.09, 0.06), M.carWoodRed, [0, ey, ez]);
+    }
+  }
+
+  for (const sx of [-0.71, 0.71]) {
+    for (const sz of [-1.10, -0.55, 0.0, 0.55, 1.10]) {
+      addMesh(g, new THREE.BoxGeometry(0.065, 0.72, 0.075), M.carWoodRed, [sx, 0.88, sz]);
+    }
+    addMesh(g, new THREE.BoxGeometry(0.05, 0.08, 2.92), M.carWoodRed, [sx, 1.18, 0]);
+  }
+
+  // Dense overflowing mountain of bundled sugarcane stalks (ZERO round blobs! Matches ntu_39643_cane_train.jpg)
+  const caneMats = [M.caneDeep, M.caneMid, M.caneFresh];
+  // 84 tightly packed layered sugarcane stalks piled high above the 1.20m wooden side frame up to y = 2.05m!
+  for (let layer = 0; layer < 7; layer++) {
+    const countInLayer = layer < 2 ? 14 : layer < 4 ? 13 : layer < 6 ? 10 : 7;
+    const yBase = 0.60 + layer * 0.21;
+    const xMax = Math.max(0.24, 0.68 - Math.max(0, layer - 2) * 0.105);
+    for (let j = 0; j < countInLayer; j++) {
+      const idx = layer * 17 + j;
+      const frac = countInLayer === 1 ? 0 : (j / (countInLayer - 1)) * 2 - 1;
+      const x = frac * xMax + Math.sin(idx * 2.9) * 0.045;
+      const y = yBase + Math.cos(idx * 2.1) * 0.04 + (1 - Math.abs(frac)) * 0.08;
+      const len = 2.75 + (idx % 4) * 0.16;
+      const zOff = Math.sin(idx * 3.7) * 0.11;
+      addMesh(
+        g,
+        new THREE.CylinderGeometry(0.052, 0.064, len, 6),
+        caneMats[idx % 3],
+        [x, y, zOff],
+        [Math.PI / 2 + Math.sin(idx * 1.7) * 0.055, Math.cos(idx * 2.3) * 0.09, 0]
+      );
+    }
+  }
+  // Thin arching sugarcane leaf blades fluttering along the top & sides of the pile
+  for (let i = 0; i < 28; i++) {
+    const cz = -1.25 + (i / 27) * 2.50;
+    const side = i % 2 === 0 ? 1 : -1;
+    const cx = side * (0.18 + (i % 4) * 0.15);
+    const cy = 1.62 + (i % 3) * 0.14;
+    addMesh(
+      g,
+      new THREE.BoxGeometry(0.04, 0.012, 0.68),
+      caneMats[(i + 1) % 3],
+      [cx, cy, cz],
+      [0.25 + (i % 3) * 0.15, side * (0.4 + (i % 5) * 0.18), side * 0.35]
+    );
+  }
+
+  for (const rz of [-0.78, 0.0, 0.78]) {
+    const pts = [
+      new THREE.Vector3(-0.72, 0.52, rz),
+      new THREE.Vector3(-0.82, 1.28, rz),
+      new THREE.Vector3(-0.48, 1.82, rz),
+      new THREE.Vector3(0.0, 1.94, rz),
+      new THREE.Vector3(0.48, 1.82, rz),
+      new THREE.Vector3(0.82, 1.28, rz),
+      new THREE.Vector3(0.72, 0.52, rz),
+    ];
+    addMesh(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.025, 5, false), M.rope);
+  }
+
+  return g;
+}
+
 const M = makeMats();
 const builders = [
   ["tangbu_mill.glb", buildTangbuMill],
@@ -804,6 +1144,9 @@ const builders = [
   ["tree_mango.glb", buildTreeMango],
   ["tree_betel_palm.glb", buildTreeBetelPalm],
   ["bamboo_cluster.glb", buildBambooCluster],
+  ["bamboo_dome_frame.glb", buildBambooDomeFrame],
+  ["five_point_locomotive.glb", buildFivePointLocomotive],
+  ["five_point_cane_car.glb", buildFivePointCaneCar],
 ];
 
 const exporter = new GLTFExporter();
@@ -817,4 +1160,4 @@ for (const [filename, fn] of builders) {
   fs.writeFileSync(outPath, glb);
   console.log(`Built ${filename} (${(glb.length / 1024).toFixed(1)} KB)`);
 }
-console.log("ALL 15 SPRINT-2 GLBs BUILT SUCCESSFULLY!");
+console.log("ALL 18 SPRINT-2B GLBs BUILT SUCCESSFULLY!");

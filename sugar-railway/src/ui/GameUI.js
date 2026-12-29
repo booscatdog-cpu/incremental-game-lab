@@ -2,6 +2,11 @@ import { GAME_CONTENT, ASSET_CREDITS, formatSources } from "../content/adapter.j
 import { formatNumber, formatDuration } from "../engine/index.js";
 
 const ERA_SEALS = { 1: "廍", 2: "改", 3: "鐵" };
+const ERA_PREVIEW_META = {
+  1: { years: "1880–1904", shortName: "舊式糖廍", unlockHint: "起始時代" },
+  2: { years: "1904–1915", shortName: "紅磚改良糖廍", unlockHint: "累計 5 萬銀元改組解鎖" },
+  3: { years: "1915–1939", shortName: "新式糖廠與五分車", unlockHint: "累計 500 萬銀元成立會社解鎖" },
+};
 const TIME_CYCLE = ["afternoon", "dusk", "night", "morning", "auto"];
 const TIME_LABELS = {
   afternoon: "午後",
@@ -60,6 +65,10 @@ export class GameUI {
             <span class="goal-eta" id="hud-goal-eta">進行中</span>
           </div>
         </div>
+        <div class="preview-banner" id="preview-banner" style="display:none">
+          <span id="preview-banner-text">場景預覽中</span>
+          <button class="preview-return-btn" id="btn-preview-return" type="button">返回目前時代</button>
+        </div>
         <div class="alert-row" id="hud-alerts"></div>
       </div>
 
@@ -83,6 +92,7 @@ export class GameUI {
           </div>
         </div>
         <div class="building-dock" id="building-dock"></div>
+        <div class="preview-dock" id="preview-dock" style="display:none"></div>
         <div class="tab-bar" id="tab-bar">
           <button class="tab-btn active" data-tab="world" type="button">沙盤</button>
           <button class="tab-btn" data-tab="upgrades" type="button">升級<span class="tab-badge" id="badge-upg" style="display:none"></span></button>
@@ -118,6 +128,12 @@ export class GameUI {
       goalEta: this.root.querySelector("#hud-goal-eta"),
       alerts: this.root.querySelector("#hud-alerts"),
       dock: this.root.querySelector("#building-dock"),
+      actionStrip: this.root.querySelector(".action-strip"),
+      goalBar: this.root.querySelector("#hud-goal-bar"),
+      previewBanner: this.root.querySelector("#preview-banner"),
+      previewBannerText: this.root.querySelector("#preview-banner-text"),
+      btnPreviewReturn: this.root.querySelector("#btn-preview-return"),
+      previewDock: this.root.querySelector("#preview-dock"),
       btnPress: this.root.querySelector("#btn-manual-press"),
       buyModeGroup: this.root.querySelector("#buy-mode-group"),
       tabBar: this.root.querySelector("#tab-bar"),
@@ -168,12 +184,20 @@ export class GameUI {
 
     this.el.btnEraView.addEventListener("click", () => {
       const cur = this.world.currentEra;
-      const next = cur >= 3 ? 1 : cur + 1;
-      this.viewEraOverride = next;
+      const next = (cur % 3) + 1;
+      const actualEra = this.lastSnap?.era || 1;
+      this.viewEraOverride = next === actualEra ? null : next;
       this.world.setEra(next, true);
-      this.el.btnEraView.textContent = next === 1 ? "時代一" : next === 2 ? "時代二" : "時代三";
       this._flashEraBanner(next);
-      if (this.lastSnap) this._renderDock(this.lastSnap);
+      if (this.lastSnap) this.update(this.lastSnap);
+    });
+
+    this.el.btnPreviewReturn.addEventListener("click", () => {
+      const actualEra = this.lastSnap?.era || 1;
+      this.viewEraOverride = null;
+      this.world.setEra(actualEra, true);
+      this._flashEraBanner(actualEra);
+      if (this.lastSnap) this.update(this.lastSnap);
     });
 
     this.el.btnCam.addEventListener("click", () => {
@@ -247,33 +271,79 @@ export class GameUI {
 
   update(snap) {
     this.lastSnap = snap;
-    const displayEra = this.viewEraOverride || snap.era;
-    if (this.world.currentEra !== displayEra && this.viewEraOverride === null) {
+    const isPreview = this.viewEraOverride !== null && this.viewEraOverride !== snap.era;
+    const displayEra = isPreview ? this.viewEraOverride : snap.era;
+    if (this.world.currentEra !== displayEra && !isPreview) {
       this.world.setEra(snap.era);
-      this.el.btnEraView.textContent = snap.era === 1 ? "時代一" : snap.era === 2 ? "時代二" : "時代三";
     }
+    const eraNumLabel = displayEra === 1 ? "時代一" : displayEra === 2 ? "時代二" : "時代三";
+    this.el.btnEraView.textContent = isPreview ? `預覽・${eraNumLabel}` : eraNumLabel;
+    this.el.btnEraView.classList.toggle("active", isPreview);
 
     // Sync building levels to 3D world
     for (const b of snap.buildings) {
       this.world.updateBuildingLevel(b.id, b.level);
     }
 
-    // Top HUD
-    this.el.seal.textContent = ERA_SEALS[snap.era] || "廍";
-    this.el.eraCaption.textContent = `${snap.eraInfo.years} · ${snap.eraInfo.text.shortName}`;
-    this.el.silver.textContent = `${snap.silverText} 銀元`;
-    this.el.rate.textContent = snap.silverRateText;
-
-    // Resource pills (2 era-relevant resources)
-    const pillIds = snap.era === 1 ? ["cane", "rawSugar"] : snap.era === 2 ? ["juice", "whiteSugar"] : ["whiteSugar", "alcohol"];
-    const pillsHtml = pillIds
-      .map((id) => {
-        const r = snap.resources.find((x) => x.id === id);
-        if (!r) return "";
-        return `<div class="res-pill"><div class="res-pill-label">${esc(r.text.name.split("（")[0])}</div><div class="res-pill-val">${esc(r.amountText)}</div></div>`;
-      })
-      .join("");
-    this.el.resPills.innerHTML = pillsHtml;
+    // Top HUD (strictly consistent with preview vs live era!)
+    if (isPreview) {
+      const pm = ERA_PREVIEW_META[displayEra] || ERA_PREVIEW_META[1];
+      this.el.seal.textContent = ERA_SEALS[displayEra] || "鐵";
+      this.el.eraCaption.textContent = `【場景預覽】${pm.years} · ${pm.shortName}`;
+      this.el.silver.textContent = `實際進度：第 ${snap.era} 時代`;
+      this.el.rate.textContent = `${snap.silverText} 銀元`;
+      this.el.resPills.innerHTML = `<div class="res-pill preview-pill"><div class="res-pill-label">狀態</div><div class="res-pill-val">預覽中</div></div>`;
+      this.el.goalBar.style.display = "none";
+      this.el.previewBanner.style.display = "flex";
+      this.el.previewBannerText.textContent = `預覽第 ${displayEra} 時代場景（${pm.unlockHint}）`;
+      this.el.actionStrip.style.display = "none";
+      this.el.dock.style.display = "none";
+      this.el.previewDock.style.display = "flex";
+      const previewBuildings = snap.buildings.filter((b) => b.era === displayEra).slice(0, 4);
+      const pKey = `preview:${displayEra}:${snap.era}`;
+      if (this._dockEraKey !== pKey) {
+        this._dockEraKey = pKey;
+        this.el.previewDock.innerHTML = `
+          <div class="preview-dock-cards">
+            ${previewBuildings.map((b) => `
+              <button class="b-card preview-locked" data-bid="${b.id}" type="button">
+                <div class="b-card-name">${esc(b.text.name)}</div>
+                <div class="b-card-lv">第 ${displayEra} 時代</div>
+                <div class="b-card-cost preview-lock-tag">尚未解鎖</div>
+              </button>`).join("")}
+          </div>
+          <button class="btn-return-live" id="btn-dock-return-live" type="button">返回第 ${snap.era} 時代繼續經營</button>
+        `;
+        this.el.previewDock.querySelectorAll(".b-card").forEach((btn) => {
+          btn.addEventListener("click", () => this.openBuildingCard(btn.dataset.bid));
+        });
+        this.el.previewDock.querySelector("#btn-dock-return-live")?.addEventListener("click", () => {
+          this.viewEraOverride = null;
+          this.world.setEra(snap.era, true);
+          this._flashEraBanner(snap.era);
+          if (this.lastSnap) this.update(this.lastSnap);
+        });
+      }
+    } else {
+      this.el.seal.textContent = ERA_SEALS[snap.era] || "廍";
+      this.el.eraCaption.textContent = `${snap.eraInfo.years} · ${snap.eraInfo.text.shortName}`;
+      this.el.silver.textContent = `${snap.silverText} 銀元`;
+      this.el.rate.textContent = snap.silverRateText;
+      const pillIds = snap.era === 1 ? ["cane", "rawSugar"] : snap.era === 2 ? ["juice", "whiteSugar"] : ["whiteSugar", "alcohol"];
+      const pillsHtml = pillIds
+        .map((id) => {
+          const r = snap.resources.find((x) => x.id === id);
+          if (!r) return "";
+          return `<div class="res-pill"><div class="res-pill-label">${esc(r.text.name.split("（")[0])}</div><div class="res-pill-val">${esc(r.amountText)}</div></div>`;
+        })
+        .join("");
+      this.el.resPills.innerHTML = pillsHtml;
+      this.el.goalBar.style.display = "";
+      this.el.previewBanner.style.display = "none";
+      this.el.actionStrip.style.display = "";
+      this.el.dock.style.display = "";
+      this.el.previewDock.style.display = "none";
+    }
 
     // Next Goal
     if (snap.nextGoal) {

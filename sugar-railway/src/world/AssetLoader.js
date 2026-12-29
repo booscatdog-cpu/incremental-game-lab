@@ -22,10 +22,11 @@ const MODEL_FILES = {
   tree_mango: "models/tree_mango.glb",
   tree_betel_palm: "models/tree_betel_palm.glb",
   bamboo_cluster: "models/bamboo_cluster.glb",
+  bamboo_dome_frame: "models/bamboo_dome_frame.glb",
+  locomotive: "models/five_point_locomotive.glb",
+  gondola: "models/five_point_cane_car.glb",
   // CC0 Quaternius / Kenney GLBs
   farmer: "models/low-poly-farmer-character.glb",
-  locomotive: "models/steam-locomotive-train.glb",
-  gondola: "models/gondola-rail-car.glb",
   tank_car: "models/rail-tank-car.glb",
   signpost: "models/wooden-signpost.glb",
 };
@@ -131,7 +132,7 @@ export function applyPBRAndShadows(root, textures, options = {}) {
   const { tintColor = null, receiveShadow = true, castShadow = true } = options;
 
   const mapByName = {
-    pbr_thatch: { set: "thatch", color: 0xebd4a2, rough: 0.92, normalScale: 0.85 },
+    pbr_thatch: { set: "thatch", color: 0xcab68a, rough: 0.96, normalScale: 1.0, doubleSide: true },
     pbr_brick: { set: "brick", color: 0xd8a898, rough: 0.88, normalScale: 0.9 },
     pbr_clay_tiles: { set: "clay_tiles", color: 0xd99b88, rough: 0.82, normalScale: 0.95 },
     pbr_bamboo: { set: "bamboo", color: 0xe6d39c, rough: 0.78, normalScale: 0.7 },
@@ -160,6 +161,7 @@ export function applyPBRAndShadows(root, textures, options = {}) {
         cloned.color.setHex(spec.color);
         cloned.roughness = spec.rough;
         if (spec.metal !== undefined) cloned.metalness = spec.metal;
+        if (spec.doubleSide) cloned.side = THREE.DoubleSide;
       } else if (tintColor !== null && cloned.color) {
         cloned.color.multiply(new THREE.Color(tintColor));
       }

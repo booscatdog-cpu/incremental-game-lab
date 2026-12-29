@@ -724,13 +724,23 @@ export class SugarWorld3D {
     const tex = this.assets.textures;
     const Y = 0.08; // Raised courtyard top
 
-    // 1. Stone Mill Tangbu (center-left, posts at r = 4.55m -> x in [-6.35, 2.75], z in [-5.75, 3.35])
-    this._attachBuilding(1, "stone_mill", "tangbu_mill", [-2.2, Y, -1.2], 0.25, 0.95);
+    // 1. Photo-Accurate Low-Eaved Shaggy Thatched Tangbu (cutaway entrance aimed directly at default camera!)
+    this._attachBuilding(1, "stone_mill", "tangbu_mill", [-2.2, Y, -1.2], 0.62, 0.95);
+    // Background bare bamboo dome skeleton (matching ntu_35293_tangbu.jpg)
+    if (this.assets.models.bamboo_dome_frame) {
+      const skel = this.assets.models.bamboo_dome_frame.scene.clone(true);
+      applyPBRAndShadows(skel, tex);
+      skel.position.set(-7.5, Y, -4.5);
+      skel.rotation.y = 0.4;
+      skel.scale.setScalar(0.95);
+      this.eraGroups[1].add(skel);
+    }
 
     // Articulated Water Buffalo walking CCW inside clear track (r = 2.85m, ZERO post/wall clipping!)
     if (this.assets.models.water_buffalo) {
       this.oxPivot = new THREE.Group();
       this.oxPivot.position.set(-2.2, Y + 0.14, -1.2); // On top of mill stone floor (0.14m)
+      this.oxPivot.rotation.y = -0.95; // Start right in front of the sunlit cutaway doorway!
 
       const ox = this.assets.models.water_buffalo.scene.clone(true);
       applyPBRAndShadows(ox, tex);
@@ -796,16 +806,55 @@ export class SugarWorld3D {
   }
 
   _buildRailwayTrack(parent, curve, sleeperCount = 64, closed = true) {
-    const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x4b3423, roughness: 0.9 });
-    const railMat = new THREE.MeshStandardMaterial({ color: 0x5c636b, roughness: 0.35, metalness: 0.85 });
-    const sleeperGeo = new THREE.BoxGeometry(1.18, 0.08, 0.16);
+    const up = new THREE.Vector3(0, 1, 0);
+    const GAUGE_HALF = 0.45;
+    const BALLAST_H = 0.14;
+    const SLEEPER_Y = 0.185;
+    const RAIL_Y = 0.265; // rail top ~ 0.315 above curve Y
 
+    // 1. Raised Crushed-Stone Ballast Embankment (道碴路基)
+    const bSegs = sleeperCount * 2;
+    const bPos = [];
+    const bIdx = [];
+    const halfBot = 0.98;
+    const halfTop = 0.72;
+    for (let i = 0; i <= bSegs; i++) {
+      const t = closed ? (i % bSegs) / bSegs : i / bSegs;
+      const pt = curve.getPointAt(t);
+      const tan = curve.getTangentAt(t).normalize();
+      const right = new THREE.Vector3().crossVectors(tan, up).normalize();
+      const pBL = pt.clone().addScaledVector(right, -halfBot);
+      const pTL = pt.clone().addScaledVector(right, -halfTop).add(new THREE.Vector3(0, BALLAST_H, 0));
+      const pTR = pt.clone().addScaledVector(right, halfTop).add(new THREE.Vector3(0, BALLAST_H, 0));
+      const pBR = pt.clone().addScaledVector(right, halfBot);
+      bPos.push(pBL.x, pBL.y, pBL.z, pTL.x, pTL.y, pTL.z, pTR.x, pTR.y, pTR.z, pBR.x, pBR.y, pBR.z);
+    }
+    for (let i = 0; i < bSegs; i++) {
+      const a = i * 4;
+      const b = (i + 1) * 4;
+      for (let s = 0; s < 3; s++) {
+        bIdx.push(a + s, b + s, b + s + 1, a + s, b + s + 1, a + s + 1);
+      }
+    }
+    const ballastGeo = new THREE.BufferGeometry();
+    ballastGeo.setAttribute("position", new THREE.Float32BufferAttribute(bPos, 3));
+    ballastGeo.setIndex(bIdx);
+    ballastGeo.computeVertexNormals();
+    const ballastMat = new THREE.MeshStandardMaterial({ color: 0x7b746a, roughness: 0.96, metalness: 0.02 });
+    const ballastMesh = new THREE.Mesh(ballastGeo, ballastMat);
+    ballastMesh.receiveShadow = true;
+    parent.add(ballastMesh);
+
+    // 2. Dark Creosoted Wooden Sleepers (枕木)
+    const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x3b281a, roughness: 0.92 });
+    const sleeperGeo = new THREE.BoxGeometry(1.46, 0.09, 0.20);
     const sleeperInst = new THREE.InstancedMesh(sleeperGeo, sleeperMat, sleeperCount);
     sleeperInst.receiveShadow = true;
+    sleeperInst.castShadow = true;
+
     const dummy = new THREE.Object3D();
     const leftPts = [];
     const rightPts = [];
-    const up = new THREE.Vector3(0, 1, 0);
 
     for (let i = 0; i < sleeperCount; i++) {
       const t = closed ? i / sleeperCount : i / Math.max(1, sleeperCount - 1);
@@ -813,23 +862,28 @@ export class SugarWorld3D {
       const tan = curve.getTangentAt(t).normalize();
       const right = new THREE.Vector3().crossVectors(tan, up).normalize();
 
-      dummy.position.copy(pt).add(new THREE.Vector3(0, 0.06, 0));
-      dummy.lookAt(pt.clone().add(tan));
+      dummy.position.copy(pt).add(new THREE.Vector3(0, SLEEPER_Y, 0));
+      dummy.lookAt(pt.clone().add(tan).add(new THREE.Vector3(0, SLEEPER_Y, 0)));
       dummy.updateMatrix();
       sleeperInst.setMatrixAt(i, dummy.matrix);
 
-      leftPts.push(pt.clone().addScaledVector(right, -0.38).add(new THREE.Vector3(0, 0.12, 0)));
-      rightPts.push(pt.clone().addScaledVector(right, 0.38).add(new THREE.Vector3(0, 0.12, 0)));
+      leftPts.push(pt.clone().addScaledVector(right, -GAUGE_HALF).add(new THREE.Vector3(0, RAIL_Y, 0)));
+      rightPts.push(pt.clone().addScaledVector(right, GAUGE_HALF).add(new THREE.Vector3(0, RAIL_Y, 0)));
     }
     sleeperInst.instanceMatrix.needsUpdate = true;
     parent.add(sleeperInst);
 
+    // 3. Gleaming Twin Steel Rails (762mm 窄軌雙鋼軌)
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x9aa4ae, roughness: 0.28, metalness: 0.86 });
     const leftCurve = new THREE.CatmullRomCurve3(leftPts, closed);
     const rightCurve = new THREE.CatmullRomCurve3(rightPts, closed);
     const segs = sleeperCount * 2;
-    const leftRail = new THREE.Mesh(new THREE.TubeGeometry(leftCurve, segs, 0.042, 6, closed), railMat);
-    const rightRail = new THREE.Mesh(new THREE.TubeGeometry(rightCurve, segs, 0.042, 6, closed), railMat);
+    const leftRail = new THREE.Mesh(new THREE.TubeGeometry(leftCurve, segs, 0.052, 6, closed), railMat);
+    const rightRail = new THREE.Mesh(new THREE.TubeGeometry(rightCurve, segs, 0.052, 6, closed), railMat);
+    leftRail.castShadow = true;
+    rightRail.castShadow = true;
     parent.add(leftRail, rightRail);
+    return RAIL_Y + 0.05; // exact railTopOffset = 0.315
   }
 
   _buildEra2() {
@@ -863,7 +917,7 @@ export class SugarWorld3D {
       const trolley = new THREE.Group();
       const gClone = this.assets.models.gondola.scene.clone(true);
       applyPBRAndShadows(gClone, tex);
-      gClone.scale.setScalar(0.84);
+      gClone.scale.setScalar(0.76);
       trolley.add(gClone);
       trolley.userData.buildingId = "light_rail";
       trolley.userData.baseScale = 1;
@@ -889,64 +943,81 @@ export class SugarWorld3D {
     // 4. Cane Transfer Cart
     this._attachBuilding(3, "cane_farmer", "cane_ox_cart", [-8.2, Y, 3.6], 0.42, 0.9);
 
-    // Main 762mm Narrow-Gauge Five-Point Railway Loop (completely clear of all buildings!)
+    // Main 762mm Narrow-Gauge Five-Point Railway Loop (prominent in default camera & clear of all buildings!)
     this.railwayCurve = new THREE.CatmullRomCurve3(
       [
-        new THREE.Vector3(-6.2, Y, 1.8),
-        new THREE.Vector3(-1.5, Y, 2.2),
-        new THREE.Vector3(3.8, Y, 2.6),
-        new THREE.Vector3(7.6, Y, 5.4),
-        new THREE.Vector3(4.8, Y, 8.8),
-        new THREE.Vector3(-1.6, Y, 9.0),
-        new THREE.Vector3(-6.6, Y, 6.8),
+        new THREE.Vector3(-6.4, Y, 1.8),
+        new THREE.Vector3(-1.2, Y, 2.2),
+        new THREE.Vector3(4.2, Y, 2.7),
+        new THREE.Vector3(8.2, Y, 5.8),
+        new THREE.Vector3(5.0, Y, 9.4),
+        new THREE.Vector3(-1.8, Y, 9.5),
+        new THREE.Vector3(-6.8, Y, 7.0),
       ],
       true
     );
-    this._buildRailwayTrack(this.eraGroups[3], this.railwayCurve, 82, true);
+    this.railTopOffset = this._buildRailwayTrack(this.eraGroups[3], this.railwayCurve, 88, true);
+    const mainLen = this.railwayCurve.getLength();
 
-    // Parallel Marshaling Siding Track with parked cane gondolas (photo-accurate after ntu_39643 & wiki_sugar_01!)
+    // Parallel Marshaling Siding Track with parked overflowing cane cars (ntu_39643 & wiki_sugar_01!)
     const sidingCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-4.2, Y, 4.4),
-      new THREE.Vector3(-0.6, Y, 4.4),
-      new THREE.Vector3(3.0, Y, 4.5),
+      new THREE.Vector3(-4.8, Y, 5.0),
+      new THREE.Vector3(-0.8, Y, 5.0),
+      new THREE.Vector3(3.2, Y, 5.1),
     ]);
-    this._buildRailwayTrack(this.eraGroups[3], sidingCurve, 22, false);
+    this._buildRailwayTrack(this.eraGroups[3], sidingCurve, 24, false);
     if (this.assets.models.gondola) {
-      for (const sx of [-2.8, -0.5, 1.8]) {
+      for (const st of [0.22, 0.68]) {
         const parked = this.assets.models.gondola.scene.clone(true);
         applyPBRAndShadows(parked, tex);
-        parked.scale.setScalar(0.86);
-        parked.position.set(sx, Y + 0.14, 4.44);
-        parked.rotation.y = Math.PI / 2;
+        parked.scale.setScalar(0.95);
+        const pt = sidingCurve.getPointAt(st);
+        const nxt = sidingCurve.getPointAt(Math.min(1, st + 0.02));
+        parked.position.set(pt.x, pt.y + this.railTopOffset, pt.z);
+        parked.lookAt(nxt.x, nxt.y + this.railTopOffset, nxt.z);
         this.eraGroups[3].add(parked);
       }
     }
 
-    // Running Steam Train Consist (Locomotive + 2 Cane Gondolas + Molasses Tank Car)
+    // Running Five-Point Steam Train Consist (Black Steam Locomotive + 3 Overflowing Cane Cars!)
     this.trains = [];
     const buildConsist = (startT, speed) => {
       const cars = [];
-      const keys = ["locomotive", "gondola", "gondola", "tank_car"];
-      for (let i = 0; i < keys.length; i++) {
-        const src = this.assets.models[keys[i]];
+      const specs = [
+        { key: "locomotive", scale: 1.0, distBehind: 0.0 },
+        { key: "gondola", scale: 1.0, distBehind: 3.72 },
+        { key: "gondola", scale: 1.0, distBehind: 7.05 },
+        { key: "gondola", scale: 1.0, distBehind: 10.38 },
+      ];
+      for (let i = 0; i < specs.length; i++) {
+        const sp = specs[i];
+        const src = this.assets.models[sp.key];
         if (!src) continue;
         const car = src.scene.clone(true);
         applyPBRAndShadows(car, tex);
-        car.scale.setScalar(i === 0 ? 1.02 : 0.92);
+        car.scale.setScalar(sp.scale);
         car.userData.buildingId = "five_point_train";
         this.eraGroups[3].add(car);
 
         let headlamp = null;
+        let chimneyTip = null;
         if (i === 0) {
-          headlamp = new THREE.PointLight(0xffd27d, 1.6, 7, 1.8);
-          headlamp.position.set(0, 0.85, 1.1);
+          headlamp = new THREE.PointLight(0xffd27d, 1.8, 8.5, 1.8);
+          headlamp.position.set(0, 1.82, 1.75);
           car.add(headlamp);
+          chimneyTip = car.getObjectByName("loco_chimney_tip") || null;
         }
-        cars.push({ mesh: car, offset: i * 0.048, isLoco: i === 0, headlamp });
+        cars.push({
+          mesh: car,
+          offset: sp.distBehind / mainLen,
+          isLoco: i === 0,
+          headlamp,
+          chimneyTip,
+        });
       }
       this.trains.push({ t: startT, speed, cars });
     };
-    buildConsist(0.08, 0.052);
+    buildConsist(0.14, 0.044);
   }
 
   // ==================== PUBLIC API ====================
@@ -963,12 +1034,12 @@ export class SugarWorld3D {
     if (animate && prevEra !== nextEra) {
       // Smooth Era Transition Animation: rise-in + celebratory steam/dust burst + gentle camera zoom sweep!
       const grp = this.eraGroups[nextEra];
-      grp.position.y = -1.6;
-      grp.scale.set(0.92, 0.85, 0.92);
+      grp.position.y = -0.22;
+      grp.scale.set(0.98, 0.96, 0.98);
       this.eraTransition = {
         era: nextEra,
         t: 0,
-        duration: 1.25,
+        duration: 0.35,
         startCamDist: this.camera.position.distanceTo(this.controls.target),
       };
       // Celebratory golden sparkle burst on era transition
@@ -1032,8 +1103,8 @@ export class SugarWorld3D {
   }
 
   resetCamera() {
-    this.camera.position.set(17.5, 13.8, 25.0);
-    this.controls.target.set(0.0, 1.3, -0.4);
+    this.camera.position.set(16.2, 13.0, 24.8);
+    this.controls.target.set(0.0, 1.2, 0.8);
     this.controls.update();
   }
 
@@ -1072,7 +1143,7 @@ export class SugarWorld3D {
     }
   }
 
-  spawnSmoke(pos, isSteam = false) {
+  spawnSmoke(pos, isSteam = false, extraVel = null) {
     if (this.powerSave && this.smokeParticles.length > 26) return;
     if (this.smokeParticles.length > 72) return;
     const mat = new THREE.MeshStandardMaterial({
@@ -1087,7 +1158,9 @@ export class SugarWorld3D {
     this.scene.add(mesh);
     this.smokeParticles.push({
       mesh,
-      vel: new THREE.Vector3(0.45 + Math.random() * 0.28, 1.35 + Math.random() * 0.45, -0.18 + (Math.random() - 0.5) * 0.25),
+      vel: extraVel
+        ? new THREE.Vector3(extraVel.x + (Math.random() - 0.5) * 0.22, 1.05 + Math.random() * 0.35, extraVel.z + (Math.random() - 0.5) * 0.22)
+        : new THREE.Vector3(0.45 + Math.random() * 0.28, 1.35 + Math.random() * 0.45, -0.18 + (Math.random() - 0.5) * 0.25),
       age: 0,
       maxAge: 2.5 + Math.random() * 0.9,
     });
@@ -1223,9 +1296,9 @@ export class SugarWorld3D {
         const u = Math.min(1, tr.t / tr.duration);
         const easeOut = 1 - Math.pow(1 - u, 3);
         const grp = this.eraGroups[tr.era];
-        grp.position.y = -1.6 * (1 - easeOut);
-        const s = 0.92 + 0.08 * easeOut + Math.sin(u * Math.PI) * 0.025;
-        grp.scale.set(s, 0.85 + 0.15 * easeOut, s);
+        grp.position.y = -0.22 * (1 - easeOut);
+        const s = 0.98 + 0.02 * easeOut;
+        grp.scale.set(s, 0.96 + 0.04 * easeOut, s);
         if (u >= 1) {
           grp.position.y = 0;
           grp.scale.set(1, 1, 1);
@@ -1294,20 +1367,21 @@ export class SugarWorld3D {
         this.lightRailCart.t = (this.lightRailCart.t + dt * 0.065) % 1;
         const pt = this.lightRailCurve.getPointAt(this.lightRailCart.t);
         const nxt = this.lightRailCurve.getPointAt((this.lightRailCart.t + 0.01) % 1);
-        this.lightRailCart.mesh.position.copy(pt).add(new THREE.Vector3(0, 0.14, 0));
-        this.lightRailCart.mesh.lookAt(nxt.x, nxt.y + 0.14, nxt.z);
+        this.lightRailCart.mesh.position.copy(pt).add(new THREE.Vector3(0, 0.315, 0));
+        this.lightRailCart.mesh.lookAt(nxt.x, nxt.y + 0.315, nxt.z);
       }
 
-      // Era 3: Moving Five-Point Steam Train Consist
+      // Era 3: Moving Five-Point Steam Train Consist (wheels flush on steel rails!)
       if (this.currentEra === 3 && this.railwayCurve) {
+        const railY = this.railTopOffset || 0.315;
         for (const tr of this.trains) {
           tr.t = (tr.t + dt * tr.speed) % 1;
           for (const car of tr.cars) {
             const ct = (tr.t - car.offset + 1) % 1;
             const pt = this.railwayCurve.getPointAt(ct);
             const nxt = this.railwayCurve.getPointAt((ct + 0.008) % 1);
-            car.mesh.position.copy(pt).add(new THREE.Vector3(0, 0.14, 0));
-            car.mesh.lookAt(nxt.x, nxt.y + 0.14, nxt.z);
+            car.mesh.position.set(pt.x, pt.y + railY, pt.z);
+            car.mesh.lookAt(nxt.x, nxt.y + railY, nxt.z);
           }
         }
       }
@@ -1321,11 +1395,19 @@ export class SugarWorld3D {
           tip.getWorldPosition(tmpVec);
           this.spawnSmoke(tmpVec, this.currentEra === 1);
         }
-        // Era 3 moving locomotive steam puff
+        // Era 3 moving locomotive trailing smoke & steam from exact smokestack mouth
         if (this.currentEra === 3 && this.trains[0]?.cars[0]) {
-          const loco = this.trains[0].cars[0].mesh;
-          const locoPos = loco.position.clone().add(new THREE.Vector3(0, 1.45, 0));
-          this.spawnSmoke(locoPos, true);
+          const locoCar = this.trains[0].cars[0];
+          const loco = locoCar.mesh;
+          const tipPos = new THREE.Vector3();
+          if (locoCar.chimneyTip) {
+            locoCar.chimneyTip.getWorldPosition(tipPos);
+          } else {
+            tipPos.copy(loco.position).add(new THREE.Vector3(0, 2.72, 0));
+          }
+          const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(loco.quaternion).normalize();
+          const trailVel = forward.multiplyScalar(-1.65);
+          this.spawnSmoke(tipPos, false, trailVel);
         }
       }
 
