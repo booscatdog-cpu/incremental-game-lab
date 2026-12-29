@@ -1,4 +1,4 @@
-import { GAME_CONTENT, ASSET_CREDITS } from "../content/adapter.js";
+import { GAME_CONTENT, ASSET_CREDITS, formatSources } from "../content/adapter.js";
 import { formatNumber, formatDuration } from "../engine/index.js";
 
 const ERA_SEALS = { 1: "廍", 2: "改", 3: "鐵" };
@@ -598,7 +598,7 @@ export class GameUI {
             <span class="tag-pill">${esc(c.type)}</span>
           </div>
           <div class="info-text">${esc(c.shortHistory)}</div>
-          <div class="info-source">來源：${esc((c.sources || []).join("；"))}</div>
+          <div class="info-source">來源：${esc(formatSources(c.sources))}</div>
         </div>
       `
         )

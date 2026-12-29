@@ -26,6 +26,25 @@ const UPG_ID_MAP = {
   upg_yenshui_passenger_line: "upg_yenshui_passenger_line",
 };
 
+function formatSources(sources) {
+  if (!sources) return "";
+  if (typeof sources === "string") return sources;
+  if (!Array.isArray(sources)) return String(sources.label || sources.title || sources.ref || "");
+  return sources
+    .map((s) => {
+      if (typeof s === "string") return s;
+      if (s && typeof s === "object") {
+        const parts = [s.title || s.name || s.label || s.ref, s.author, s.year].filter(Boolean);
+        return parts.join(" · ") || s.url || "";
+      }
+      return "";
+    })
+    .filter(Boolean)
+    .join("；");
+}
+
+export { formatSources };
+
 export function buildMergedGameData() {
   const buildingsPatch = {};
   for (const card of contentRaw.cards.generators || []) {
@@ -37,7 +56,7 @@ export function buildMergedGameData() {
       strategyTip: card.strategicPurpose,
       buyTiming: card.recommendedTiming,
       historyFact: card.historicalTrivia,
-      source: Array.isArray(card.sources) ? card.sources.join("；") : (card.sources || ""),
+      source: formatSources(card.sources),
     };
   }
 
@@ -50,7 +69,7 @@ export function buildMergedGameData() {
       strategyTip: card.strategicPurpose,
       buyTiming: card.recommendedTiming,
       historyFact: card.historicalTrivia,
-      source: Array.isArray(card.sources) ? card.sources.join("；") : (card.sources || ""),
+      source: formatSources(card.sources),
     };
   }
 
