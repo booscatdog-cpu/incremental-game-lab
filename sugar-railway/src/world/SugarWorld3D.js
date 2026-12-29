@@ -218,7 +218,7 @@ export class SugarWorld3D {
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
     this.camera = new THREE.PerspectiveCamera(40, w / h, 0.3, 240);
-    this.camera.position.set(16.8, 12.6, 22.4);
+    this.camera.position.set(17.5, 13.8, 25.0);
 
     // Sky Dome
     this.skyUniforms = {
@@ -294,7 +294,7 @@ export class SugarWorld3D {
     this.controls.minPolarAngle = 0.22;
     this.controls.minDistance = 8.5;
     this.controls.maxDistance = 42;
-    this.controls.target.set(0.0, 1.2, 0.2);
+    this.controls.target.set(0.0, 1.3, -0.4);
     this.controls.update();
   }
 
@@ -547,24 +547,23 @@ export class SugarWorld3D {
     //    All placed strictly outside courtyard (|x| > 11.8 or z < -9.8 or z > 11.2)
     const treePlacements = [
       // North bamboo windbreak (刺竹圍) behind courtyard, south of irrigation ditch
-      { key: "bamboo_cluster", pos: [-9.5, 0, -10.8], s: 1.05, r: 0.2 },
-      { key: "bamboo_cluster", pos: [-5.5, 0, -11.4], s: 1.12, r: 1.3 },
-      { key: "bamboo_cluster", pos: [5.8, 0, -11.2], s: 1.08, r: 2.4 },
-      { key: "bamboo_cluster", pos: [9.8, 0, -10.6], s: 1.05, r: 3.1 },
-      // Iconic Old Banyan Trees (臺灣老榕樹) at courtyard corners/roadside
-      { key: "tree_banyan", pos: [-12.6, 0, -9.2], s: 1.15, r: 0.6 },
-      { key: "tree_banyan", pos: [12.8, 0, -8.8], s: 1.1, r: 2.1 },
-      { key: "tree_banyan", pos: [13.2, 0, 8.2], s: 1.05, r: 4.0 },
+      { key: "bamboo_cluster", pos: [-9.8, 0, -12.4], s: 1.05, r: 0.2 },
+      { key: "bamboo_cluster", pos: [-5.5, 0, -12.8], s: 1.1, r: 1.3 },
+      { key: "bamboo_cluster", pos: [5.5, 0, -12.8], s: 1.08, r: 2.4 },
+      { key: "bamboo_cluster", pos: [10.0, 0, -12.4], s: 1.05, r: 3.1 },
+      // Old Banyan Trees (臺灣老榕樹) cleanly outside courtyard
+      { key: "tree_banyan", pos: [-14.8, 0, -10.8], s: 1.15, r: 0.6 },
+      { key: "tree_banyan", pos: [15.2, 0, -10.2], s: 1.1, r: 2.1 },
+      { key: "tree_banyan", pos: [15.8, 0, 8.8], s: 1.05, r: 4.0 },
       // Mango Trees (南臺灣芒果樹)
-      { key: "tree_mango", pos: [-13.5, 0, 8.6], s: 1.1, r: 1.2 },
-      { key: "tree_mango", pos: [13.8, 0, -1.2], s: 1.05, r: 2.8 },
-      { key: "tree_mango", pos: [-1.2, 0, -11.8], s: 1.0, r: 0.4 },
-      // Tall Betel/Coconut Palms (檳榔/椰子樹 — after wiki_sugar_24.jpg)
-      { key: "tree_betel_palm", pos: [-11.8, 0, -5.2], s: 1.12, r: 0.8 },
-      { key: "tree_betel_palm", pos: [-12.2, 0, 5.4], s: 1.06, r: 2.3 },
-      { key: "tree_betel_palm", pos: [11.8, 0, 4.8], s: 1.1, r: 3.7 },
-      { key: "tree_betel_palm", pos: [12.4, 0, -4.6], s: 1.14, r: 1.5 },
-      { key: "tree_betel_palm", pos: [7.5, 0, 12.2], s: 1.08, r: 4.5 },
+      { key: "tree_mango", pos: [-15.2, 0, 9.2], s: 1.1, r: 1.2 },
+      { key: "tree_mango", pos: [15.5, 0, -1.2], s: 1.05, r: 2.8 },
+      { key: "tree_mango", pos: [-0.8, 0, -12.8], s: 1.0, r: 0.4 },
+      // Tall Betel/Coconut Palms (clear of default camera sightline!)
+      { key: "tree_betel_palm", pos: [-13.8, 0, -5.8], s: 1.12, r: 0.8 },
+      { key: "tree_betel_palm", pos: [-14.2, 0, 5.2], s: 1.06, r: 2.3 },
+      { key: "tree_betel_palm", pos: [14.2, 0, 4.6], s: 1.1, r: 3.7 },
+      { key: "tree_betel_palm", pos: [14.6, 0, -5.0], s: 1.14, r: 1.5 },
     ];
     for (const tp of treePlacements) {
       const src = this.assets.models[tp.key];
@@ -726,19 +725,19 @@ export class SugarWorld3D {
     const Y = 0.08; // Raised courtyard top
 
     // 1. Stone Mill Tangbu (center-left, posts at r = 4.55m -> x in [-6.35, 2.75], z in [-5.75, 3.35])
-    this._attachBuilding(1, "stone_mill", "tangbu_mill", [-1.8, Y, -1.2], 0.25, 0.96);
+    this._attachBuilding(1, "stone_mill", "tangbu_mill", [-2.2, Y, -1.2], 0.25, 0.95);
 
     // Articulated Water Buffalo walking CCW inside clear track (r = 2.85m, ZERO post/wall clipping!)
     if (this.assets.models.water_buffalo) {
       this.oxPivot = new THREE.Group();
-      this.oxPivot.position.set(-1.8, Y + 0.14, -1.2); // On top of mill stone floor (0.14m)
+      this.oxPivot.position.set(-2.2, Y + 0.14, -1.2); // On top of mill stone floor (0.14m)
 
       const ox = this.assets.models.water_buffalo.scene.clone(true);
       applyPBRAndShadows(ox, tex);
       ox.scale.setScalar(0.95);
       // Place at (+2.75, 0, 0). When oxPivot.rotation.y INCREASES, (+R,0,0) moves toward -Z!
       // ox local forward is +Z -> rotation.y = Math.PI makes ox face -Z (STRICTLY FORWARD!)
-      ox.position.set(2.75, 0.0, 0);
+      ox.position.set(2.58, 0.0, 0);
       ox.rotation.y = Math.PI;
       this.oxMesh = ox;
       this.oxPivot.add(ox);
@@ -768,16 +767,16 @@ export class SugarWorld3D {
     }
 
     // 2. Five-Wok Kongming Cauldron House (back-right, well clear of tangbu_mill!)
-    this._attachBuilding(1, "kongming_pots", "kongming_house", [6.6, Y, -2.8], -0.32, 0.94);
+    this._attachBuilding(1, "kongming_pots", "kongming_house", [6.8, Y, -3.1], -0.28, 0.92);
     this.hearthLight = new THREE.PointLight(0xff6b22, 2.2, 8.5, 1.8);
     this.hearthLight.position.set(6.8, 0.95, -1.5);
     this.eraGroups[1].add(this.hearthLight);
 
     // 3. Sugar-Drip Refining Shed (front-right, photo-accurate after wiki_sugar_27.jpg)
-    this._attachBuilding(1, "sugar_funnel", "sugar_funnel_shed", [6.4, Y, 3.1], -0.42, 0.94);
+    this._attachBuilding(1, "sugar_funnel", "sugar_funnel_shed", [6.6, Y, 3.3], -0.38, 0.92);
 
     // 4. Cane Farmer & Wooden Ox Cart (front-left beside oxcart road)
-    const cartWrap = this._attachBuilding(1, "cane_farmer", "cane_ox_cart", [-8.2, Y, 3.2], 0.52, 0.95);
+    const cartWrap = this._attachBuilding(1, "cane_farmer", "cane_ox_cart", [-8.8, Y, 3.6], 0.45, 0.92);
     if (this.assets.models.farmer) {
       const farmer = this.assets.models.farmer.scene.clone(true);
       applyPBRAndShadows(farmer, tex);
@@ -1033,8 +1032,8 @@ export class SugarWorld3D {
   }
 
   resetCamera() {
-    this.camera.position.set(16.8, 12.6, 22.4);
-    this.controls.target.set(0.0, 1.2, 0.2);
+    this.camera.position.set(17.5, 13.8, 25.0);
+    this.controls.target.set(0.0, 1.3, -0.4);
     this.controls.update();
   }
 

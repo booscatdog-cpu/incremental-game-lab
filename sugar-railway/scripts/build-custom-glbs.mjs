@@ -42,7 +42,7 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
 function makeMats() {
   return {
     thatch: new THREE.MeshStandardMaterial({ name: "pbr_thatch", color: 0xc9a96e, roughness: 0.94, metalness: 0.0 }),
-    thatchDark: new THREE.MeshStandardMaterial({ name: "pbr_thatch_dark", color: 0xa4844e, roughness: 0.96, metalness: 0.0 }),
+    thatchDark: new THREE.MeshStandardMaterial({ name: "pbr_thatch", color: 0xb5955d, roughness: 0.95, metalness: 0.0 }),
     bamboo: new THREE.MeshStandardMaterial({ name: "pbr_bamboo", color: 0x8e7c44, roughness: 0.78, metalness: 0.0 }),
     bambooGreen: new THREE.MeshStandardMaterial({ name: "mat_bamboo_green", color: 0x5c7f3b, roughness: 0.72, metalness: 0.0 }),
     wood: new THREE.MeshStandardMaterial({ name: "mat_wood", color: 0x6e4728, roughness: 0.86, metalness: 0.0 }),
@@ -119,82 +119,74 @@ function buildTangbuMill(M) {
   const g = new THREE.Group();
   g.name = "tangbu_mill";
 
-  // Compacted circular earth & stone mill floor ring (r = 4.9m)
-  addMesh(g, new THREE.CylinderGeometry(4.85, 5.0, 0.14, 36), M.stone, [0, 0.07, 0]);
-  // Inner recessed beaten-earth buffalo track ring
-  addMesh(g, new THREE.RingGeometry(2.15, 3.55, 36), M.thatchDark, [0, 0.145, 0], [-Math.PI / 2, 0, 0]);
+  // Compacted circular earth & stone mill floor ring (r = 4.2m)
+  addMesh(g, new THREE.CylinderGeometry(4.15, 4.3, 0.14, 36), M.stone, [0, 0.07, 0]);
+  addMesh(g, new THREE.RingGeometry(1.95, 3.25, 36), M.thatchDark, [0, 0.145, 0], [-Math.PI / 2, 0, 0]);
 
   // Center raised stone pedestal for the twin granite rollers
-  addMesh(g, new THREE.CylinderGeometry(1.18, 1.3, 0.34, 20), M.stone, [0, 0.24, 0]);
+  addMesh(g, new THREE.CylinderGeometry(1.08, 1.18, 0.34, 20), M.stone, [0, 0.24, 0]);
 
-  // Twin vertical granite rollers (雙輪花崗岩石車) meshing side by side
-  addMesh(g, new THREE.CylinderGeometry(0.42, 0.44, 1.18, 18), M.granite, [-0.43, 0.96, 0], [0, 0, 0], [1, 1, 1], "stone_roller_active");
-  addMesh(g, new THREE.CylinderGeometry(0.42, 0.44, 1.18, 18), M.granite, [0.43, 0.96, 0], [0, 0, 0], [1, 1, 1], "stone_roller_passive");
-  // Wooden top gear crowns (木齒輪)
+  // Twin vertical granite rollers (雙輪花崗岩石車)
+  addMesh(g, new THREE.CylinderGeometry(0.39, 0.41, 1.15, 18), M.granite, [-0.40, 0.94, 0]);
+  addMesh(g, new THREE.CylinderGeometry(0.39, 0.41, 1.15, 18), M.granite, [0.40, 0.94, 0]);
   for (let i = 0; i < 10; i++) {
     const a = (i / 10) * Math.PI * 2;
-    addMesh(g, new THREE.BoxGeometry(0.09, 0.16, 0.12), M.woodDark, [-0.43 + Math.cos(a) * 0.36, 1.62, Math.sin(a) * 0.36], [0, -a, 0]);
-    addMesh(g, new THREE.BoxGeometry(0.09, 0.16, 0.12), M.woodDark, [0.43 + Math.cos(a + 0.3) * 0.36, 1.62, Math.sin(a + 0.3) * 0.36], [0, -(a + 0.3), 0]);
+    addMesh(g, new THREE.BoxGeometry(0.08, 0.15, 0.11), M.woodDark, [-0.40 + Math.cos(a) * 0.33, 1.58, Math.sin(a) * 0.33], [0, -a, 0]);
+    addMesh(g, new THREE.BoxGeometry(0.08, 0.15, 0.11), M.woodDark, [0.40 + Math.cos(a + 0.3) * 0.33, 1.58, Math.sin(a + 0.3) * 0.33], [0, -(a + 0.3), 0]);
   }
-  // Vertical wooden drive shaft rising from active roller to crossbeam
-  addMesh(g, new THREE.CylinderGeometry(0.11, 0.12, 1.1, 10), M.wood, [-0.43, 2.05, 0]);
-  addMesh(g, new THREE.CylinderGeometry(0.09, 0.1, 0.7, 10), M.wood, [0.43, 1.9, 0]);
+  addMesh(g, new THREE.CylinderGeometry(0.10, 0.11, 1.05, 10), M.wood, [-0.40, 2.02, 0]);
+  addMesh(g, new THREE.CylinderGeometry(0.08, 0.09, 0.65, 10), M.wood, [0.40, 1.86, 0]);
 
-  // Heavy timber gantry frame (車架立柱與橫樑) straddling rollers (x = +-1.05, z = 0)
-  addMesh(g, new THREE.BoxGeometry(0.18, 2.25, 0.18), M.woodDark, [-1.05, 1.25, 0]);
-  addMesh(g, new THREE.BoxGeometry(0.18, 2.25, 0.18), M.woodDark, [1.05, 1.25, 0]);
-  addMesh(g, new THREE.BoxGeometry(2.45, 0.2, 0.22), M.woodDark, [0, 2.25, 0]);
+  // Heavy timber gantry frame
+  addMesh(g, new THREE.BoxGeometry(0.16, 2.22, 0.16), M.woodDark, [-0.96, 1.24, 0]);
+  addMesh(g, new THREE.BoxGeometry(0.16, 2.22, 0.16), M.woodDark, [0.96, 1.24, 0]);
+  addMesh(g, new THREE.BoxGeometry(2.25, 0.18, 0.2), M.woodDark, [0, 2.22, 0]);
 
-  // Bamboo cane-juice trough (竹筧) draining into buried collection vat (蔗汁桶)
-  addMesh(g, new THREE.CylinderGeometry(0.07, 0.08, 1.7, 8), M.bamboo, [0, 0.44, 0.95], [Math.PI / 2 - 0.12, 0, 0]);
-  addMesh(g, new THREE.CylinderGeometry(0.38, 0.34, 0.52, 14), M.wood, [0, 0.35, 1.65]);
-  addMesh(g, new THREE.CylinderGeometry(0.33, 0.33, 0.04, 14), M.syrup, [0, 0.58, 1.65]);
+  // Bamboo cane-juice trough + collection vat
+  addMesh(g, new THREE.CylinderGeometry(0.065, 0.075, 1.5, 8), M.bamboo, [0, 0.44, 0.85], [Math.PI / 2 - 0.12, 0, 0]);
+  addMesh(g, new THREE.CylinderGeometry(0.35, 0.31, 0.5, 14), M.wood, [0, 0.35, 1.48]);
+  addMesh(g, new THREE.CylinderGeometry(0.30, 0.30, 0.04, 14), M.syrup, [0, 0.57, 1.48]);
 
-  // 8 Perimeter Timber Support Posts at r = 4.55m (well outside the buffalo track r = 2.85m!)
-  const postR = 4.55;
-  const eaveY = 2.38;
+  // 8 Perimeter Timber Support Posts at r = 3.92m, eaveY = 2.55m (buffalo walks cleanly at r = 2.62m!)
+  const postR = 3.92;
+  const eaveY = 2.55;
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
     const px = Math.cos(a) * postR;
     const pz = Math.sin(a) * postR;
-    addMesh(g, new THREE.CylinderGeometry(0.1, 0.12, eaveY, 10), M.wood, [px, eaveY / 2 + 0.1, pz]);
-    // Diagonal bamboo knee-braces supporting ring beam
-    const bx = Math.cos(a) * (postR - 0.25);
-    const bz = Math.sin(a) * (postR - 0.25);
-    addMesh(g, new THREE.CylinderGeometry(0.05, 0.05, 0.7, 6), M.bamboo, [bx, eaveY - 0.2, bz], [0, -a, 0.65]);
+    addMesh(g, new THREE.CylinderGeometry(0.09, 0.11, eaveY, 10), M.wood, [px, eaveY / 2 + 0.1, pz]);
+    const bx = Math.cos(a) * (postR - 0.22);
+    const bz = Math.sin(a) * (postR - 0.22);
+    addMesh(g, new THREE.CylinderGeometry(0.045, 0.045, 0.65, 6), M.bamboo, [bx, eaveY - 0.18, bz], [0, -a, 0.65]);
   }
-  // Ring beam tying posts together
-  addMesh(g, new THREE.TorusGeometry(postR, 0.09, 8, 32), M.woodDark, [0, eaveY + 0.08, 0], [Math.PI / 2, 0, 0]);
+  addMesh(g, new THREE.TorusGeometry(postR, 0.085, 8, 32), M.woodDark, [0, eaveY + 0.06, 0], [Math.PI / 2, 0, 0]);
 
-  // Photo-accurate Layered Conical Thatched Roof (照 ntu_35293 & wiki_sugar_26 圓錐茅草層疊屋頂!)
-  // Open below y = 2.35 so the interior mill and walking buffalo are clearly visible!
+  // Photo-accurate Layered Conical Thatched Roof (ALL tiers textured with pbr_thatch!)
   const tiers = [
-    { rBot: 5.15, rTop: 4.15, h: 0.85, y: 2.65, mat: M.thatch },
-    { rBot: 4.25, rTop: 3.15, h: 0.88, y: 3.42, mat: M.thatchDark },
-    { rBot: 3.25, rTop: 2.05, h: 0.88, y: 4.20, mat: M.thatch },
-    { rBot: 2.15, rTop: 0.95, h: 0.85, y: 4.96, mat: M.thatchDark },
-    { rBot: 1.05, rTop: 0.12, h: 0.78, y: 5.66, mat: M.thatch },
+    { rBot: 4.38, rTop: 3.50, h: 0.78, y: 2.86, mat: M.thatch },
+    { rBot: 3.58, rTop: 2.65, h: 0.78, y: 3.56, mat: M.thatchDark },
+    { rBot: 2.72, rTop: 1.75, h: 0.78, y: 4.26, mat: M.thatch },
+    { rBot: 1.82, rTop: 0.85, h: 0.76, y: 4.94, mat: M.thatchDark },
+    { rBot: 0.92, rTop: 0.10, h: 0.72, y: 5.58, mat: M.thatch },
   ];
   for (const t of tiers) {
     addMesh(g, new THREE.CylinderGeometry(t.rTop, t.rBot, t.h, 28, 1, false), t.mat, [0, t.y, 0]);
-    // Horizontal bamboo binding hoop (竹箍) visible on historical photos!
-    addMesh(g, new THREE.TorusGeometry((t.rBot + t.rTop) * 0.49, 0.045, 6, 28), M.bamboo, [0, t.y, 0], [Math.PI / 2, 0, 0]);
+    addMesh(g, new THREE.TorusGeometry((t.rBot + t.rTop) * 0.49, 0.04, 6, 28), M.bamboo, [0, t.y, 0], [Math.PI / 2, 0, 0]);
   }
-  // Top finial spire (草尖) just like ntu_35293_tangbu.jpg
-  addMesh(g, new THREE.CylinderGeometry(0.05, 0.14, 0.55, 10), M.bamboo, [0, 6.22, 0]);
+  addMesh(g, new THREE.CylinderGeometry(0.045, 0.13, 0.5, 10), M.bamboo, [0, 6.1, 0]);
 
-  // Low bamboo woven windbreak wall along the back-north arc ONLY (leaving front 220 deg open for viewing)
-  for (let i = 0; i < 14; i++) {
-    const a = -Math.PI * 0.85 + (i / 13) * Math.PI * 0.7;
-    const wx = Math.cos(a) * (postR + 0.05);
-    const wz = Math.sin(a) * (postR + 0.05);
-    addMesh(g, new THREE.BoxGeometry(0.68, 1.35, 0.1), M.bamboo, [wx, 0.78, wz], [0, -a + Math.PI / 2, 0]);
+  // Low woven bamboo windbreak along north arc ONLY
+  for (let i = 0; i < 12; i++) {
+    const a = -Math.PI * 0.82 + (i / 11) * Math.PI * 0.64;
+    const wx = Math.cos(a) * (postR + 0.04);
+    const wz = Math.sin(a) * (postR + 0.04);
+    addMesh(g, new THREE.BoxGeometry(0.62, 1.2, 0.08), M.bamboo, [wx, 0.72, wz], [0, -a + Math.PI / 2, 0]);
   }
 
-  // Freshly cut sugarcane bundle pile outside front entrance (just like ntu_35293!)
+  // Freshly cut sugarcane bundle pile outside front-left
   for (let i = 0; i < 7; i++) {
-    addMesh(g, new THREE.CylinderGeometry(0.055, 0.06, 1.5, 6), M.cane,
-      [-2.8 + (i % 4) * 0.18, 0.22 + Math.floor(i / 4) * 0.12, 4.55 + (i % 3) * 0.1],
+    addMesh(g, new THREE.CylinderGeometry(0.05, 0.055, 1.35, 6), M.cane,
+      [-2.3 + (i % 4) * 0.16, 0.22 + Math.floor(i / 4) * 0.11, 3.85 + (i % 3) * 0.09],
       [Math.PI / 2, 0.35 + (i % 2) * 0.1, 0]);
   }
 
@@ -649,149 +641,146 @@ function buildSugarStation(M) {
 // 12. AUTHENTIC SOUTHERN TAIWAN TREES (ZERO JELLY BLOBS!)
 // ============================================================
 
-// 臺灣老榕樹 (tree_banyan.glb): Buttressed trunk, spreading boughs, hanging aerial roots, layered canopy!
+// Organic displaced leafy tuft geometry helper (NO smooth balloons or flat pancakes!)
+function makeLeafTuftGeo(radius, seed = 1) {
+  const geo = new THREE.IcosahedronGeometry(radius, 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const n = Math.sin(x * 4.3 + seed * 3.1) * Math.cos(y * 5.1 + seed * 1.7) * Math.sin(z * 4.7 + seed * 2.3);
+    const k = 1.0 + n * 0.26;
+    pos.setXYZ(i, x * k, y * k * 0.72, z * k);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// 臺灣老榕樹 (tree_banyan.glb): Flared trunk, spreading boughs, aerial roots, organic jagged foliage tufts!
 function buildTreeBanyan(M) {
   const g = new THREE.Group();
   g.name = "tree_banyan";
-
-  // Flared buttress trunk
-  addMesh(g, new THREE.CylinderGeometry(0.42, 0.78, 2.4, 10), M.barkGrey, [0, 1.15, 0]);
-  // 5 spreading primary boughs
-  const boughs = [
-    { ang: 0.2, tilt: 0.75, len: 2.6, y: 2.1, r: 0.22 },
-    { ang: 1.45, tilt: 0.82, len: 2.4, y: 2.2, r: 0.20 },
-    { ang: 2.7, tilt: 0.72, len: 2.7, y: 2.0, r: 0.22 },
-    { ang: 3.95, tilt: 0.8, len: 2.5, y: 2.25, r: 0.20 },
-    { ang: 5.2, tilt: 0.7, len: 2.3, y: 2.15, r: 0.19 },
-  ];
+  addMesh(g, new THREE.CylinderGeometry(0.38, 0.72, 2.3, 10), M.barkGrey, [0, 1.12, 0]);
   const leafMats = [M.leafDeep, M.leafMid, M.leafBright];
-  let idx = 0;
-  for (const b of boughs) {
-    const bx = Math.cos(b.ang) * b.len * 0.45;
-    const bz = Math.sin(b.ang) * b.len * 0.45;
+  for (let i = 0; i < 5; i++) {
+    const ang = (i / 5) * Math.PI * 2 + 0.25;
+    const len = 2.1 + (i % 2) * 0.35;
     const br = new THREE.Group();
-    br.position.set(0, b.y, 0);
-    br.rotation.y = -b.ang;
-    addMesh(br, new THREE.CylinderGeometry(b.r * 0.55, b.r, b.len, 8), M.barkGrey, [b.len * 0.45, b.len * 0.35, 0], [0, 0, -b.tilt]);
+    br.position.set(0, 2.0, 0);
+    br.rotation.y = -ang;
+    addMesh(br, new THREE.CylinderGeometry(0.11, 0.20, len, 7), M.barkGrey, [len * 0.42, len * 0.36, 0], [0, 0, -0.74]);
     g.add(br);
-
-    // Hanging aerial roots (榕樹氣根!)
-    const arx = Math.cos(b.ang) * (b.len * 0.65);
-    const arz = Math.sin(b.ang) * (b.len * 0.65);
-    addMesh(g, new THREE.CylinderGeometry(0.03, 0.035, 2.5, 5), M.barkGrey, [arx, 1.35, arz]);
-
-    // Multi-layered flattened organic foliage clusters at branch tips (NOT single blobs!)
-    const tipX = Math.cos(b.ang) * (b.len * 0.82);
-    const tipZ = Math.sin(b.ang) * (b.len * 0.82);
-    const tipY = b.y + b.len * 0.58;
-    for (let k = 0; k < 4; k++) {
-      const ka = b.ang + (k - 1.5) * 0.55;
-      const ox = tipX + Math.cos(ka) * 0.72;
-      const oz = tipZ + Math.sin(ka) * 0.72;
-      const oy = tipY + (k % 2) * 0.38 - 0.15;
-      addMesh(g, new THREE.SphereGeometry(0.95 + (k % 2) * 0.22, 10, 8), leafMats[(idx + k) % 3],
-        [ox, oy, oz], [0, ka, 0], [1.28, 0.58, 1.15]);
+    // Hanging aerial roots
+    addMesh(g, new THREE.CylinderGeometry(0.024, 0.03, 2.3, 5), M.barkGrey, [Math.cos(ang) * len * 0.62, 1.25, Math.sin(ang) * len * 0.62]);
+    // 5 irregular displaced foliage clusters per bough
+    const tx = Math.cos(ang) * len * 0.78, tz = Math.sin(ang) * len * 0.78, ty = 2.0 + len * 0.56;
+    for (let k = 0; k < 5; k++) {
+      const ka = ang + (k - 2) * 0.52;
+      const dist = 0.45 + (k % 3) * 0.36;
+      const geo = makeLeafTuftGeo(0.68 + (k % 2) * 0.22, i * 7 + k);
+      addMesh(g, geo, leafMats[(i + k) % 3], [tx + Math.cos(ka) * dist, ty + (k % 3 - 1) * 0.28, tz + Math.sin(ka) * dist], [0, ka, 0]);
     }
-    idx++;
   }
-  // Upper crown layers
-  addMesh(g, new THREE.SphereGeometry(1.55, 12, 9), M.leafMid, [0, 4.35, 0], [0, 0, 0], [1.35, 0.55, 1.3]);
-  addMesh(g, new THREE.SphereGeometry(1.15, 10, 8), M.leafBright, [0.35, 4.85, -0.25], [0, 0.5, 0], [1.25, 0.5, 1.2]);
-  addMesh(g, new THREE.SphereGeometry(1.05, 10, 8), M.leafDeep, [-0.5, 4.55, 0.45], [0, 1.2, 0], [1.2, 0.52, 1.15]);
-
+  for (let c = 0; c < 6; c++) {
+    const a = (c / 6) * Math.PI * 2;
+    const r = c === 0 ? 0 : 0.85;
+    addMesh(g, makeLeafTuftGeo(0.95 - (c % 2) * 0.16, 40 + c), leafMats[c % 3], [Math.cos(a) * r, 4.15 + (c % 2) * 0.42, Math.sin(a) * r]);
+  }
   return g;
 }
 
-// 南臺灣芒果樹 (tree_mango.glb): Stout dark trunk + dense layered umbrella crown
+// 南臺灣芒果樹 (tree_mango.glb): Stout dark trunk + dense irregular layered foliage tufts
 function buildTreeMango(M) {
   const g = new THREE.Group();
   g.name = "tree_mango";
-
-  addMesh(g, new THREE.CylinderGeometry(0.28, 0.44, 2.3, 10), M.barkDark, [0, 1.15, 0]);
+  addMesh(g, new THREE.CylinderGeometry(0.26, 0.42, 2.2, 10), M.barkDark, [0, 1.1, 0]);
   const leafMats = [M.leafDeep, M.leafMid, M.leafBright];
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * Math.PI * 2 + 0.4;
     const br = new THREE.Group();
-    br.position.set(0, 2.0, 0);
+    br.position.set(0, 1.9, 0);
     br.rotation.y = -a;
-    addMesh(br, new THREE.CylinderGeometry(0.10, 0.17, 1.85, 7), M.barkDark, [0.55, 0.65, 0], [0, 0, -0.62]);
+    addMesh(br, new THREE.CylinderGeometry(0.09, 0.15, 1.65, 7), M.barkDark, [0.48, 0.62, 0], [0, 0, -0.58]);
     g.add(br);
-
-    const cx = Math.cos(a) * 1.15;
-    const cz = Math.sin(a) * 1.15;
-    for (let k = 0; k < 3; k++) {
-      addMesh(g, new THREE.SphereGeometry(0.82 + (k % 2) * 0.15, 10, 8), leafMats[(i + k) % 3],
-        [cx + (k - 1) * 0.45, 3.15 + (k % 2) * 0.45, cz + ((k + i) % 2 - 0.5) * 0.45],
-        [0, a, 0], [1.18, 0.68, 1.12]);
+    const cx = Math.cos(a) * 1.0, cz = Math.sin(a) * 1.0;
+    for (let k = 0; k < 4; k++) {
+      const ka = a + (k - 1.5) * 0.6;
+      addMesh(g, makeLeafTuftGeo(0.65 + (k % 2) * 0.18, 80 + i * 5 + k), leafMats[(i + k) % 3],
+        [cx + Math.cos(ka) * 0.5, 3.05 + (k % 2) * 0.42, cz + Math.sin(ka) * 0.5]);
     }
   }
-  addMesh(g, new THREE.SphereGeometry(1.25, 10, 8), M.leafBright, [0, 4.15, 0], [0, 0, 0], [1.2, 0.68, 1.15]);
-
+  addMesh(g, makeLeafTuftGeo(0.98, 99), M.leafBright, [0, 3.95, 0]);
   return g;
 }
 
-// 檳榔／椰子樹 (tree_betel_palm.glb) — Photo-accurate after wiki_sugar_24.jpg!
+// 檳榔／椰子樹 (tree_betel_palm.glb): Slender curved ringed trunk + true feathered pinnate fronds!
 function buildTreeBetelPalm(M) {
   const g = new THREE.Group();
   g.name = "tree_betel_palm";
-
-  // Slender gently curved segmented trunk (7 segments)
   let cx = 0, cy = 0;
   for (let i = 0; i < 7; i++) {
-    const h = 0.88;
-    const rBot = 0.24 - i * 0.018;
-    const rTop = 0.22 - i * 0.018;
-    const lean = 0.05 + i * 0.015;
+    const h = 0.85;
+    const rBot = 0.21 - i * 0.015;
+    const rTop = 0.19 - i * 0.015;
+    const lean = 0.04 + i * 0.014;
     addMesh(g, new THREE.CylinderGeometry(rTop, rBot, h + 0.04, 10), M.palmBark, [cx, cy + h / 2, 0], [0, 0, -lean]);
     cx += Math.sin(lean) * h;
     cy += Math.cos(lean) * h;
   }
-  // Green crownshaft
-  addMesh(g, new THREE.CylinderGeometry(0.13, 0.15, 0.65, 10), M.bambooGreen, [cx, cy + 0.3, 0]);
-  const topY = cy + 0.6;
+  addMesh(g, new THREE.CylinderGeometry(0.11, 0.13, 0.6, 10), M.bambooGreen, [cx, cy + 0.28, 0]);
+  const topY = cy + 0.55;
 
-  // 12 Gracefully arched pinnate palm fronds (curved multi-segment leaf blades!)
-  for (let f = 0; f < 12; f++) {
-    const ang = (f / 12) * Math.PI * 2 + (f % 2) * 0.18;
-    const elev = f % 2 === 0 ? 0.35 : 0.72;
+  // 11 true feathered pinnate palm fronds (curved rachis + 12 narrow angled leaflets per frond!)
+  for (let f = 0; f < 11; f++) {
+    const ang = (f / 11) * Math.PI * 2 + (f % 2) * 0.2;
+    const elev = f % 2 === 0 ? 0.28 : 0.65;
     const frond = new THREE.Group();
     frond.position.set(cx, topY, 0);
     frond.rotation.y = ang;
-    // 3 arching segments per frond
-    addMesh(frond, new THREE.BoxGeometry(0.55, 0.04, 0.95), M.leafPalm, [0, 0.18 * elev, 0.48], [-0.32 * elev, 0, 0]);
-    addMesh(frond, new THREE.BoxGeometry(0.68, 0.04, 1.05), M.leafMid, [0, 0.24 * elev - 0.12, 1.38], [0.28, 0, 0]);
-    addMesh(frond, new THREE.ConeGeometry(0.32, 0.95, 4), M.leafBright, [0, 0.12 * elev - 0.56, 2.18], [Math.PI / 2 + 0.75, 0, 0], [1.0, 1.0, 0.14]);
+    // Curved central rachis (3 slim segments)
+    addMesh(frond, new THREE.CylinderGeometry(0.025, 0.04, 0.9, 5), M.bambooGreen, [0, 0.16 * elev, 0.42], [Math.PI / 2 - 0.35 * elev, 0, 0]);
+    addMesh(frond, new THREE.CylinderGeometry(0.018, 0.025, 0.95, 5), M.bambooGreen, [0, 0.22 * elev - 0.14, 1.28], [Math.PI / 2 + 0.25, 0, 0]);
+    addMesh(frond, new THREE.CylinderGeometry(0.008, 0.018, 0.85, 5), M.bambooGreen, [0, 0.14 * elev - 0.56, 2.02], [Math.PI / 2 + 0.78, 0, 0]);
+    // Slender paired pinnate leaflets drooping gracefully off both sides of the rachis!
+    for (let s = 0; s < 7; s++) {
+      const t = (s + 1) / 8;
+      const lz = 0.28 + t * 2.05;
+      const ly = 0.22 * elev + Math.sin(t * Math.PI * 0.85) * 0.25 - t * t * 0.85;
+      const lLen = 0.55 + Math.sin(t * Math.PI) * 0.48;
+      for (const side of [-1, 1]) {
+        addMesh(frond, new THREE.ConeGeometry(0.065, lLen, 3), s % 2 === 0 ? M.leafPalm : M.leafBright,
+          [side * (lLen * 0.42), ly - 0.12, lz],
+          [0.35 * t, side * 0.35, -side * (Math.PI / 2 + 0.42)], [1.0, 1.0, 0.25]);
+      }
+    }
     g.add(frond);
   }
-
   return g;
 }
 
-// 刺竹圍 (bamboo_cluster.glb) — Essential Southern Taiwan village windbreak!
+// 刺竹圍 (bamboo_cluster.glb): Graceful arching segmented bamboo culms + REAL pointed bamboo leaf sprays (ZERO discs!)
 function buildBambooCluster(M) {
   const g = new THREE.Group();
   g.name = "bamboo_cluster";
-
-  const culmCount = 9;
+  const culmCount = 10;
   for (let i = 0; i < culmCount; i++) {
     const a = (i / culmCount) * Math.PI * 2;
-    const r = i === 0 ? 0 : 0.28 + (i % 3) * 0.18;
-    const bx = Math.cos(a) * r;
-    const bz = Math.sin(a) * r;
-    const h = 4.2 + (i % 3) * 0.85;
-    const leanX = Math.cos(a) * 0.14;
-    const leanZ = Math.sin(a) * 0.14;
-
+    const r = i === 0 ? 0 : 0.24 + (i % 3) * 0.16;
+    const h = 4.4 + (i % 3) * 0.9;
     const culm = new THREE.Group();
-    culm.position.set(bx, 0, bz);
-    culm.rotation.set(leanZ, 0, -leanX);
-    addMesh(culm, new THREE.CylinderGeometry(0.045, 0.072, h, 7), i % 2 === 0 ? M.bambooGreen : M.bamboo, [0, h / 2, 0]);
-    // Delicate upper bamboo foliage sprays
-    for (let k = 0; k < 3; k++) {
-      const ly = h * (0.58 + k * 0.18);
-      const la = a + k * 2.1;
-      addMesh(culm, new THREE.SphereGeometry(0.48 - k * 0.06, 8, 6), k === 2 ? M.leafBright : M.leafMid,
-        [Math.cos(la) * 0.35, ly, Math.sin(la) * 0.35], [0, la, 0], [1.35, 0.42, 0.9]);
+    culm.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+    culm.rotation.set(Math.sin(a) * 0.14, 0, -Math.cos(a) * 0.14);
+    addMesh(culm, new THREE.CylinderGeometry(0.036, 0.062, h, 7), i % 2 === 0 ? M.bambooGreen : M.bamboo, [0, h / 2, 0]);
+    // 4 upper nodes with slender pointed lanceolate bamboo leaf sprays!
+    for (let n = 0; n < 4; n++) {
+      const ny = h * (0.52 + n * 0.145);
+      const na = a + n * 1.9;
+      for (let b = 0; b < 5; b++) {
+        const ba = na + (b - 2) * 0.48;
+        const bLen = 0.58 + (b % 2) * 0.2;
+        addMesh(culm, new THREE.ConeGeometry(0.065, bLen, 3), b % 2 === 0 ? M.leafMid : M.leafBright,
+          [Math.cos(ba) * 0.28, ny - 0.06, Math.sin(ba) * 0.28],
+          [Math.sin(ba) * 1.15, ba, -Math.cos(ba) * 1.15], [1.0, 1.0, 0.22]);
+      }
     }
     g.add(culm);
   }
