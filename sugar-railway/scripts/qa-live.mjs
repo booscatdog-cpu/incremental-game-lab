@@ -141,8 +141,8 @@ async function main() {
   await page.evaluate(() => {
     const eng = window.__SUGAR_GAME__.engine;
     eng.state.resources.silver = 120000;
-    eng.state.stats.totalSilverEarned = 120000;
-    eng.state.stats.lifetimeSilverEarned = 120000;
+    eng.state.stats.runSilver = 120000;
+    eng.state.stats.lifetimeSilver = 120000;
     eng.doPrestige(1);
   });
   await page.waitForTimeout(700);
@@ -154,9 +154,10 @@ async function main() {
   await page.evaluate(() => {
     const eng = window.__SUGAR_GAME__.engine;
     eng.state.resources.silver = 9000000;
-    eng.state.stats.totalSilverEarned = 9000000;
-    eng.state.stats.lifetimeSilverEarned = 9000000;
+    eng.state.stats.runSilver = 9000000;
+    eng.state.stats.lifetimeSilver = 9000000;
     eng.doPrestige(2);
+    window.__SUGAR_GAME__.ui.viewEraOverride = null;
     window.__SUGAR_GAME__.world.setEra(3);
     window.__SUGAR_GAME__.world.setTimeOfDay("dusk");
     window.__SUGAR_GAME__.ui.el.btnTime.textContent = "黃昏";
@@ -177,6 +178,8 @@ async function main() {
     const raw = localStorage.getItem("tw_sugar_railway_save_v1");
     if (raw) {
       const parsed = JSON.parse(raw);
+      parsed.lastSavedAt = Date.now() - 2 * 3600 * 1000;
+      parsed.savedAt = Date.now() - 2 * 3600 * 1000;
       parsed.lastTickAt = Date.now() - 2 * 3600 * 1000;
       localStorage.setItem("tw_sugar_railway_save_v1", JSON.stringify(parsed));
     }
