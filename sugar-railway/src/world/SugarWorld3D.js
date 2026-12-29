@@ -209,9 +209,9 @@ export class SugarWorld3D {
 
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
-    this.camera = new THREE.PerspectiveCamera(42, w / h, 0.3, 220);
-    // Framed for mobile portrait (390x844): elevated warm diorama angle!
-    this.camera.position.set(14.5, 13.8, 18.5);
+    this.camera = new THREE.PerspectiveCamera(40, w / h, 0.3, 220);
+    // Framed for mobile portrait (390x844): shows full diorama + distant Alishan foothills & sky!
+    this.camera.position.set(17.2, 12.2, 22.8);
 
     // Sky Dome shader
     this.skyUniforms = {
@@ -301,7 +301,7 @@ export class SugarWorld3D {
     this.controls.maxDistance = 32;
     this.controls.minPolarAngle = 0.32;
     this.controls.maxPolarAngle = 1.18;
-    this.controls.target.set(0.3, 0.8, 0.2);
+    this.controls.target.set(0.4, 1.35, 0.2);
     this.controls.rotateSpeed = 0.72;
     this.controls.zoomSpeed = 0.85;
     this.controls.update();
@@ -523,7 +523,8 @@ export class SugarWorld3D {
       const src = this.assets.models[tp.key];
       if (!src) continue;
       const clone = src.scene.clone(true);
-      applyPBRAndShadows(clone, tex);
+      applyPBRAndShadows(clone, tex, { tintColor: 0x9aa47a });
+      clone.traverse((m) => { if (m.isMesh && m.material) { m.material.roughness = 0.94; m.material.envMapIntensity = 0.32; } });
       clone.position.set(...tp.pos);
       clone.scale.setScalar(tp.s);
       clone.rotation.y = tp.r;
@@ -693,17 +694,17 @@ export class SugarWorld3D {
     }
 
     // 2. Five-Wok Kongming Cauldron House (right-back)
-    const kongming = this._attachBuilding(1, "kongming_pots", "kongming_house", [4.9, 0, -2.1], -0.42, 1.05);
+    const kongming = this._attachBuilding(1, "kongming_pots", "kongming_house", [6.1, 0, -2.5], -0.48, 1.02);
     // Warm flickering hearth fire PointLight
     this.hearthLight = new THREE.PointLight(0xff6b22, 2.2, 8.5, 1.8);
-    this.hearthLight.position.set(4.1, 0.9, -1.2);
+    this.hearthLight.position.set(5.2, 0.9, -1.6);
     this.eraGroups[1].add(this.hearthLight);
 
     // 3. Sugar-Drip Refining Shed (front-right)
-    this._attachBuilding(1, "sugar_funnel", "sugar_funnel_shed", [3.8, 0, 3.3], -0.68, 1.05);
+    this._attachBuilding(1, "sugar_funnel", "sugar_funnel_shed", [4.3, 0, 4.1], -0.68, 1.02);
 
     // 4. Cane Farmer & Wooden Ox Cart (front-left beside sugarcane furrows)
-    const cartWrap = this._attachBuilding(1, "cane_farmer", "cane_ox_cart", [-4.6, 0, 2.4], 0.55, 1.02);
+    const cartWrap = this._attachBuilding(1, "cane_farmer", "cane_ox_cart", [-5.4, 0, 2.3], 0.58, 1.02);
     if (this.assets.models.farmer) {
       const farmer = this.assets.models.farmer.scene.clone(true);
       applyPBRAndShadows(farmer, tex);
@@ -872,9 +873,9 @@ export class SugarWorld3D {
     // Era-specific subtle camera & atmosphere framing
     if (this.currentEra === 3 && this.timeMode === "afternoon") {
       // Slightly wider view for the grand factory + railway loop
-      this.controls.target.set(0.5, 1.0, 1.0);
+      this.controls.target.set(0.5, 1.4, 1.2);
     } else {
-      this.controls.target.set(0.3, 0.8, 0.4);
+      this.controls.target.set(0.4, 1.35, 0.2);
     }
   }
 
@@ -927,8 +928,8 @@ export class SugarWorld3D {
   }
 
   resetCamera() {
-    this.camera.position.set(14.5, 13.8, 18.5);
-    this.controls.target.set(0.3, 0.8, 0.4);
+    this.camera.position.set(17.2, 12.2, 22.8);
+    this.controls.target.set(0.4, 1.35, 0.2);
     this.controls.update();
   }
 
@@ -1088,8 +1089,8 @@ export class SugarWorld3D {
         smokeTimer = 0;
         if (this.currentEra === 1) {
           // Kongming chimney smoke + cauldron steam
-          this.spawnSmoke(new THREE.Vector3(6.2, 5.4, -2.5), false);
-          this.spawnSmoke(new THREE.Vector3(4.6, 1.8, -1.9), true);
+          this.spawnSmoke(new THREE.Vector3(7.3, 5.3, -3.0), false);
+          this.spawnSmoke(new THREE.Vector3(5.8, 1.8, -2.3), true);
         } else if (this.currentEra === 2) {
           this.spawnSmoke(new THREE.Vector3(3.0, 8.2, -2.4), false);
           this.spawnSmoke(new THREE.Vector3(2.9, 2.3, -1.1), true);

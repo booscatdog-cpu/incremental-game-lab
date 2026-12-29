@@ -32,6 +32,8 @@ export class GameUI {
     this.viewEraOverride = null; // null = follow engine era
     this.dismissedOnboarding = false;
     this.codexSubTab = "achievements"; // achievements | codex
+    this._lastAlertHtml = "";
+    this._dockEraKey = null;
 
     this._buildShell();
     this._bindEvents();
@@ -291,17 +293,21 @@ export class GameUI {
         alertHtml = `<div class="onboarding-pill" id="btn-dismiss-tip">${esc(tip)}</div>`;
       }
     }
-    this.el.alerts.innerHTML = alertHtml;
-    const bnBtn = this.el.alerts.querySelector(".bottleneck-pill");
-    if (bnBtn) {
-      bnBtn.addEventListener("click", () => this.openBuildingCard(bnBtn.dataset.bnBid));
-    }
-    const tipEl = this.el.alerts.querySelector("#btn-dismiss-tip");
-    if (tipEl) {
-      tipEl.addEventListener("click", () => {
-        this.dismissedOnboarding = true;
-        this.el.alerts.innerHTML = "";
-      });
+    if (alertHtml !== this._lastAlertHtml) {
+      this._lastAlertHtml = alertHtml;
+      this.el.alerts.innerHTML = alertHtml;
+      const bnBtn = this.el.alerts.querySelector(".bottleneck-pill");
+      if (bnBtn) {
+        bnBtn.addEventListener("click", () => this.openBuildingCard(bnBtn.dataset.bnBid));
+      }
+      const tipEl = this.el.alerts.querySelector("#btn-dismiss-tip");
+      if (tipEl) {
+        tipEl.addEventListener("click", () => {
+          this.dismissedOnboarding = true;
+          this._lastAlertHtml = "";
+          this.el.alerts.innerHTML = "";
+        });
+      }
     }
 
     // Notification badges
@@ -348,26 +354,40 @@ export class GameUI {
 
   _renderDock(snap) {
     const eraBuildings = snap.buildings.filter((b) => b.era === snap.era).slice(0, 4);
-    const html = eraBuildings
-      .map((b) => {
-        const cls = ["b-card", b.affordable ? "affordable" : "", this.openBuildingId === b.id ? "selected" : ""].join(" ");
-        return `
-          <div class="${cls}" data-bid="${esc(b.id)}">
-            ${b.affordable ? '<span class="b-card-dot"></span>' : ""}
+    const eraKey = eraBuildings.map((b) => b.id).join(",");
+    if (this._dockEraKey !== eraKey) {
+      this._dockEraKey = eraKey;
+      this.el.dock.innerHTML = eraBuildings
+        .map(
+          (b) => `
+          <div class="b-card" data-bid="${esc(b.id)}">
+            <span class="b-card-dot" style="display:none"></span>
             <div class="b-card-name">${esc(b.text.name)}</div>
             <div class="b-card-lv">Lv.${b.level}</div>
             <div class="b-card-cost">${esc(b.costText)}</div>
           </div>
-        `;
-      })
-      .join("");
-    this.el.dock.innerHTML = html;
-    for (const card of this.el.dock.querySelectorAll(".b-card")) {
-      card.addEventListener("click", () => {
-        const bid = card.dataset.bid;
-        this.world.pulseBuilding(bid);
-        this.openBuildingCard(bid);
-      });
+        `
+        )
+        .join("");
+      for (const card of this.el.dock.querySelectorAll(".b-card")) {
+        card.addEventListener("click", () => {
+          const bid = card.dataset.bid;
+          this.world.pulseBuilding(bid);
+          this.openBuildingCard(bid);
+        });
+      }
+    }
+    for (const b of eraBuildings) {
+      const card = this.el.dock.querySelector(`.b-card[data-bid="${b.id}"]`);
+      if (!card) continue;
+      card.classList.toggle("affordable", Boolean(b.affordable));
+      card.classList.toggle("selected", this.openBuildingId === b.id);
+      const dot = card.querySelector(".b-card-dot");
+      if (dot) dot.style.display = b.affordable ? "block" : "none";
+      const lvEl = card.querySelector(".b-card-lv");
+      if (lvEl) lvEl.textContent = `Lv.${b.level}`;
+      const costEl = card.querySelector(".b-card-cost");
+      if (costEl) costEl.textContent = b.costText;
     }
   }
 

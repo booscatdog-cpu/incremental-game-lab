@@ -81,9 +81,9 @@ function buildTangbuMill(M) {
     // Leave entrance gap at front-left (i === 2, 3) slightly wider visually by skipping crossbar
     addMesh(g, new THREE.CylinderGeometry(0.085, 0.105, postH, 8), M.woodDark, [x, 0.18 + postH / 2, z]);
     // Diagonal rafter up to center peak
-    const rafterLen = 3.1;
-    const rafter = addMesh(g, new THREE.CylinderGeometry(0.045, 0.055, rafterLen, 6), M.bamboo, [x * 0.52, 2.95, z * 0.52]);
-    rafter.lookAt(0, 4.15, 0);
+    const rafterLen = 2.75;
+    const rafter = addMesh(g, new THREE.CylinderGeometry(0.042, 0.052, rafterLen, 6), M.bamboo, [x * 0.50, 2.65, z * 0.50]);
+    rafter.lookAt(0, 3.65, 0);
     rafter.rotateX(Math.PI / 2);
   }
   // Wooden ring beam at eaves
