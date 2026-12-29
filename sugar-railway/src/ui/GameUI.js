@@ -170,8 +170,9 @@ export class GameUI {
       const cur = this.world.currentEra;
       const next = cur >= 3 ? 1 : cur + 1;
       this.viewEraOverride = next;
-      this.world.setEra(next);
+      this.world.setEra(next, true);
       this.el.btnEraView.textContent = next === 1 ? "時代一" : next === 2 ? "時代二" : "時代三";
+      this._flashEraBanner(next);
       if (this.lastSnap) this._renderDock(this.lastSnap);
     });
 
@@ -720,8 +721,20 @@ export class GameUI {
     });
   }
 
+  _flashEraBanner(era) {
+    let el = document.querySelector(".era-transition-banner");
+    if (!el) { el = document.createElement("div"); el.className = "era-transition-banner"; document.body.appendChild(el); }
+    const labels = { 1: ["1880–1904 · 第一時代", "清末舊式糖廍"], 2: ["1904–1915 · 第二時代", "紅磚改良糖廍"], 3: ["1915–1939 · 第三時代", "新式糖廠與五分車"] };
+    const [sub, title] = labels[era] || labels[1];
+    el.innerHTML = `<div class="etb-sub">${sub}</div><div class="etb-title">${title}</div>`;
+    el.classList.add("show");
+    clearTimeout(this._eraBannerTimer);
+    this._eraBannerTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
   showPrestigeCinematic(era, title, desc) {
-    this.world.setEra(era);
+    this.world.setEra(era, true);
+    this._flashEraBanner(era);
     this.el.modalOverlay.classList.remove("hidden");
     this.el.modalCard.innerHTML = `
       <h2>${esc(title)}</h2>

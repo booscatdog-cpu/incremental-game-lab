@@ -485,7 +485,7 @@ export function computeNextGoal(state, data, silverPerSec, mods) {
 
   // 優先級 1：尚未擁有但屬於當前時代的關鍵新建築
   for (const b of data.buildings) {
-    if (b.era > state.era) continue;
+    if (b.era !== state.era) continue;
     const lv = safeNonNeg(state.buildings[b.id] || 0);
     if (lv === 0) {
       const cost = calcSingleCost(b.baseCost, b.costRate, 0, mods.costDiscount[b.id]);

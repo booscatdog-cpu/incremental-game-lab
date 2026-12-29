@@ -5,29 +5,29 @@ import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
 const BASE = import.meta.env.BASE_URL || "./";
 
 const MODEL_FILES = {
-  // Custom Taiwanese sugar heritage GLBs
+  // Custom photo-accurate Taiwanese sugar heritage GLBs (Sprint 2)
   tangbu_mill: "models/tangbu_mill.glb",
+  water_buffalo: "models/water_buffalo.glb",
   kongming_house: "models/kongming_house.glb",
   sugar_funnel_shed: "models/sugar_funnel_shed.glb",
   cane_ox_cart: "models/cane_ox_cart.glb",
   improved_mill: "models/improved_mill.glb",
+  steam_boiler_shed: "models/steam_boiler_shed.glb",
+  improved_warehouse: "models/improved_warehouse.glb",
   modern_factory: "models/modern_factory.glb",
   sugar_station: "models/sugar_station.glb",
   alcohol_plant: "models/alcohol_plant.glb",
+  // Authentic Southern Taiwan trees & bamboo windbreaks (ZERO jelly blobs)
+  tree_banyan: "models/tree_banyan.glb",
+  tree_mango: "models/tree_mango.glb",
+  tree_betel_palm: "models/tree_betel_palm.glb",
+  bamboo_cluster: "models/bamboo_cluster.glb",
   // CC0 Quaternius / Kenney GLBs
-  bull: "models/low-poly-farm-bull.glb",
   farmer: "models/low-poly-farmer-character.glb",
-  palm_curved: "models/low-poly-curved-palm-tree.glb",
-  palm_tall: "models/low-poly-tall-palm-tree.glb",
-  oak_tree: "models/low-poly-game-oak-tree.glb",
-  acacia_tree: "models/low-poly-savanna-acacia-tree.glb",
   locomotive: "models/steam-locomotive-train.glb",
   gondola: "models/gondola-rail-car.glb",
   tank_car: "models/rail-tank-car.glb",
-  smokestack: "models/factory-smokestack.glb",
-  wagon_wheel: "models/wagon-wheel.glb",
   signpost: "models/wooden-signpost.glb",
-  silo: "models/low-poly-farm-silo.glb",
 };
 
 const TEXTURE_SETS = [
