@@ -841,7 +841,7 @@ export class SugarWorld3D {
     // 2. Steam Boiler & Centrifugal Shed (east wing)
     this._attachBuilding(2, "steam_boiler", "steam_boiler_shed", [7.4, Y, -1.6], -0.22, 0.92);
     // 3. Red-Brick Sugar Warehouse (west wing)
-    this._attachBuilding(2, "sugar_funnel", "improved_warehouse", [-7.6, Y, -1.6], 0.2, 0.92);
+    this._attachBuilding(2, "sugar_funnel", "improved_warehouse", [-8.45, Y, -1.6], 0.18, 0.90);
     // 4. Cane Ox Cart at transfer dock
     this._attachBuilding(2, "cane_farmer", "cane_ox_cart", [-7.8, Y, 3.6], 0.45, 0.92);
 
@@ -971,10 +971,10 @@ export class SugarWorld3D {
         duration: 1.25,
         startCamDist: this.camera.position.distanceTo(this.controls.target),
       };
-      // Spawn rising construction steam/dust ring
-      for (let i = 0; i < 14; i++) {
-        const a = (i / 14) * Math.PI * 2;
-        this.spawnSmoke(new THREE.Vector3(Math.cos(a) * 5.2, 0.6, Math.sin(a) * 3.8), true);
+      // Celebratory golden sparkle burst on era transition
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        this.spawnSparkles(new THREE.Vector3(Math.cos(a) * 4.5, 1.8, Math.sin(a) * 3.2), 5);
       }
     } else {
       for (const e of [1, 2, 3]) {

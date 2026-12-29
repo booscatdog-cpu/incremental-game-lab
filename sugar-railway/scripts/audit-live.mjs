@@ -45,8 +45,11 @@ async function main() {
   const report = { url: LIVE_URL, errors, failedReqs, eras: {} };
 
   for (const era of [1, 2, 3]) {
+    if (era > 1) {
+      await page.click("#btn-era-view");
+      await page.waitForTimeout(1600);
+    }
     await page.evaluate((e) => {
-      window.__SUGAR_WORLD__.setEra(e, false);
       window.__SUGAR_WORLD__.setTimeOfDay(e === 3 ? "dusk" : "afternoon");
       window.__SUGAR_WORLD__.resetCamera();
     }, era);
@@ -97,7 +100,7 @@ async function main() {
     // Era-specific close-ups!
     if (era === 1) {
       // Close-up 1: Water buffalo + stone mill (2 frames 0.45s apart)
-      await page.evaluate(() => window.__SUGAR_WORLD__.setCameraPose([2.2, 4.2, 4.5], [-1.8, 1.1, -1.2]));
+      await page.evaluate(() => window.__SUGAR_WORLD__.setCameraPose([3.4, 1.9, 3.8], [-2.2, 1.15, -1.2]));
       await page.waitForTimeout(300);
       await page.screenshot({ path: path.join(AUDIT_DIR, "audit_era1_buffalo_a.png") });
       await page.waitForTimeout(450);
