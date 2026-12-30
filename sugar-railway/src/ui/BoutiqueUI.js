@@ -65,6 +65,16 @@ export class BoutiqueUI {
       localStorage.setItem(COMIC_SEEN_KEY, JSON.stringify([...this.seenComics]));
     } catch {}
     this.unreadComic = false;
+    this.photoFilter = "all";
+    this.lightboxPhotoId = null;
+    this.unreadPhoto = false;
+    this.unlockedPhotos = new Set();
+    this.photoMeta = { manualPresses: 0, peakSilver: 0 };
+    try {
+      const savedP = JSON.parse(localStorage.getItem("sugar_railway_photos_v1") || "{}");
+      if (Array.isArray(savedP.unlocked)) savedP.unlocked.forEach((id) => this.unlockedPhotos.add(id));
+      if (savedP.meta) this.photoMeta = { manualPresses: savedP.meta.manualPresses || 0, peakSilver: savedP.meta.peakSilver || 0 };
+    } catch {}
     this._refreshBadges();
   }
 
@@ -107,6 +117,7 @@ export class BoutiqueUI {
       '    <button class="nav-btn" data-tab="upgrades"><span class="nav-ico">📜</span><span>工藝改良</span></button>',
       '    <button class="nav-btn" data-tab="story" id="nav-story"><span class="nav-ico">🎬</span><span>劇情漫畫</span><span class="badge-dot" id="story-dot" style="display:none"></span></button>',
       '    <button class="nav-btn" data-tab="codex"><span class="nav-ico">📖</span><span>史實圖鑑</span></button>',
+      '    <button class="nav-btn" data-tab="photobook" id="nav-photo"><span class="nav-ico">📸</span><span>寫真集</span><span class="badge-dot photo-dot" id="photo-dot" style="display:none"></span></button>',
       '  </div>',
       '</div>',
       '<div id="modal-slot"></div>',
@@ -125,10 +136,13 @@ export class BoutiqueUI {
     this.$btnPower = this.uiRoot.querySelector("#btn-power");
     this.$ctaGain = this.uiRoot.querySelector("#cta-gain");
     this.$storyDot = this.uiRoot.querySelector("#story-dot");
+    this.$photoDot = this.uiRoot.querySelector("#photo-dot");
 
     // Manual Press CTA with flying coins & bounce
     this.uiRoot.querySelector("#btn-press").addEventListener("click", (e) => {
       const res = this.engine.manualPressCane();
+      this.photoMeta.manualPresses = (this.photoMeta.manualPresses || 0) + 1;
+      this._savePhotos();
       const rect = e.currentTarget.getBoundingClientRect();
       const sx = rect.left + rect.width * (0.35 + Math.random() * 0.3);
       const sy = rect.top + 8;
@@ -142,7 +156,8 @@ export class BoutiqueUI {
     this.$btnEra.addEventListener("click", () => {
       const next = (this.world.currentEra % 3) + 1;
       this.world.setEra(next);
-      this._renderFloatingBanner();
+      this._checkPhotobookAchievements(snap);
+    this._renderFloatingBanner();
     });
 
     // Time of Day toggle
@@ -186,6 +201,9 @@ export class BoutiqueUI {
   _refreshBadges() {
     if (this.$storyDot) {
       this.$storyDot.style.display = this.unreadComic ? "block" : "none";
+    }
+    if (this.$photoDot) {
+      this.$photoDot.style.display = this.unreadPhoto ? "block" : "none";
     }
   }
 
@@ -597,6 +615,63 @@ export class BoutiqueUI {
         })
         .join("");
       this.codexFocusId = null;
+    } else if (this.activeSheet === "photobook") {
+      this.unreadPhoto = false;
+      this._refreshBadges();
+      const totalUnlocked = this.unlockedPhotos.size;
+      title = "📸 主角寫真集（" + totalUnlocked + "/" + PHOTOBOOK_ENTRIES.length + "）";
+      const filters = [
+        { id: "all", label: "全部" },
+        { id: "ashui", label: "林阿水" },
+        { id: "chen", label: "陳師傅" },
+        { id: "xiulan", label: "林秀蘭" },
+      ];
+      const filterHtml =
+        '<div class="pb-filters">' +
+        filters
+          .map(
+            (f) =>
+              '<button class="pb-filter-btn' +
+              (this.photoFilter === f.id ? " active" : "") +
+              '" data-pf="' +
+              f.id +
+              '">' +
+              f.label +
+              "</button>"
+          )
+          .join("") +
+        "</div>";
+
+      const visible = PHOTOBOOK_ENTRIES.filter((p) => this.photoFilter === "all" || p.charId === this.photoFilter);
+      const cardsHtml =
+        '<div class="pb-grid">' +
+        visible
+          .map((p) => {
+            const unlocked = this.unlockedPhotos.has(p.id);
+            const imgSrc = this.baseUrl + (unlocked ? (p.photoImage || p.refImage) : p.silhouette);
+            const badge = unlocked
+              ? (p.photoImage ? '<span class="pb-tag unlocked">✨ 已解鎖</span>' : '<span class="pb-tag pending">🎨 寫真補繪中</span>')
+              : '<span class="pb-tag locked">🔒 未解鎖</span>';
+            return (
+              '<div class="pb-card ' + (unlocked ? "is-unlocked" : "is-locked") + '" data-pid="' + p.id + '">' +
+              '  <div class="pb-thumb-wrap">' +
+              '    <img class="pb-thumb" src="' + imgSrc + '" alt="' + p.title + '" loading="lazy" />' +
+              badge +
+              '  </div>' +
+              '  <div class="pb-info">' +
+              '    <div class="pb-char">' + p.charName + '</div>' +
+              '    <div class="pb-title">〈' + p.title + '〉</div>' +
+              '    <div class="pb-cond">' + (unlocked ? p.caption : "條件：" + p.conditionText) + '</div>' +
+              '  </div>' +
+              '</div>'
+            );
+          })
+          .join("") +
+        "</div>";
+      bodyHtml =
+        '<div class="pb-intro">達成糖廍經營成就即可收藏三位成年女主角的專屬可愛寫真！點擊已解鎖卡片可全螢幕欣賞。</div>' +
+        filterHtml +
+        cardsHtml;
     }
 
     this.$modalSlot.innerHTML =
@@ -620,7 +695,21 @@ export class BoutiqueUI {
       this._bindHoldToUpgrade(btn, btn.dataset.bid);
     });
 
-    // Bind codex jump buttons
+    // Bind photobook filters & unlocked card lightbox
+    this.$modalSlot.querySelectorAll(".pb-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.photoFilter = btn.dataset.pf;
+        this._renderModal();
+      });
+    });
+    this.$modalSlot.querySelectorAll(".pb-card.is-unlocked").forEach((card) => {
+      card.addEventListener("click", () => {
+        const entry = PHOTOBOOK_ENTRIES.find((p) => p.id === card.dataset.pid);
+        if (entry) this._openPhotoLightbox(entry);
+      });
+    });
+
+        // Bind codex jump buttons
     this.$modalSlot.querySelectorAll(".open-codex-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         this.codexFocusId = btn.dataset.bid;
@@ -822,4 +911,100 @@ export class BoutiqueUI {
     if (!report || !report.silverEarned) return;
     this.showToast("離線收益：+" + formatNumber(report.silverEarned) + " 銀元");
   }
+
+  _savePhotos() {
+    try {
+      localStorage.setItem(
+        "sugar_railway_photos_v1",
+        JSON.stringify({
+          unlocked: Array.from(this.unlockedPhotos),
+          meta: this.photoMeta,
+        })
+      );
+    } catch {}
+  }
+
+  _checkPhotobookAchievements(snap) {
+    const silver = this._getRes("silver").amount;
+    if (silver > (this.photoMeta.peakSilver || 0)) {
+      this.photoMeta.peakSilver = silver;
+    }
+    let newlyUnlocked = null;
+    for (const p of PHOTOBOOK_ENTRIES) {
+      if (!this.unlockedPhotos.has(p.id) && p.check(snap, this.photoMeta)) {
+        this.unlockedPhotos.add(p.id);
+        newlyUnlocked = p;
+      }
+    }
+    if (newlyUnlocked) {
+      this.unreadPhoto = true;
+      this._savePhotos();
+      this._refreshBadges();
+      this._showPhotoUnlockCelebration(newlyUnlocked);
+    }
+  }
+
+  _showPhotoUnlockCelebration(entry) {
+    if (this.activeComic) return;
+    // Sparkling celebration banner at top
+    const old = this.uiRoot.querySelector(".pb-unlock-banner");
+    if (old) old.remove();
+    const banner = document.createElement("button");
+    banner.className = "pb-unlock-banner";
+    banner.innerHTML =
+      '<span class="pb-ub-ico">📸✨</span>' +
+      '<span class="pb-ub-txt"><b>寫真解鎖！</b>' + entry.charName + '〈' + entry.title + '〉・點我欣賞 →</span>';
+    banner.addEventListener("click", () => {
+      banner.remove();
+      this.activeSheet = "photobook";
+      this._renderModal();
+    });
+    this.uiRoot.appendChild(banner);
+    setTimeout(() => { if (banner.isConnected) banner.remove(); }, 5200);
+
+    // Sparkle burst in fxLayer
+    if (this.fxLayer && !this.fxLayer.classList.contains("fx-hidden")) {
+      const cx = window.innerWidth * 0.5;
+      const cy = window.innerHeight * 0.24;
+      for (let i = 0; i < 10; i++) {
+        const sp = document.createElement("div");
+        sp.className = "pb-sparkle";
+        sp.textContent = i % 2 === 0 ? "✦" : "♥";
+        const ang = (Math.PI * 2 * i) / 10;
+        const dist = 42 + Math.random() * 44;
+        sp.style.left = cx + "px";
+        sp.style.top = cy + "px";
+        sp.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px");
+        sp.style.setProperty("--dy", (Math.sin(ang) * dist).toFixed(1) + "px");
+        this.fxLayer.appendChild(sp);
+        setTimeout(() => sp.remove(), 900);
+      }
+    }
+  }
+
+  _openPhotoLightbox(entry) {
+    const old = this.uiRoot.querySelector(".pb-lightbox");
+    if (old) old.remove();
+    const box = document.createElement("div");
+    box.className = "pb-lightbox";
+    const imgSrc = this.baseUrl + (entry.photoImage || entry.refImage);
+    const note = entry.photoImage
+      ? ""
+      : '<div class="pb-lb-note">✦ 專屬擦邊寫真已排入 B 模型批次生成，目前先以定稿立繪預覽 ✦</div>';
+    box.innerHTML =
+      '<div class="pb-lb-card">' +
+      '  <button class="close-btn pb-lb-close">✕</button>' +
+      '  <img class="pb-lb-img" src="' + imgSrc + '" alt="' + entry.title + '" />' +
+      '  <div class="pb-lb-meta">' +
+      '    <div class="pb-lb-title">' + entry.charName + '・〈' + entry.title + '〉</div>' +
+      '    <div class="pb-lb-cap">' + entry.caption + '</div>' +
+      note +
+      '  </div>' +
+      '</div>';
+    box.addEventListener("click", (e) => {
+      if (e.target === box || e.target.classList.contains("pb-lb-close")) box.remove();
+    });
+    this.uiRoot.appendChild(box);
+  }
+
 }

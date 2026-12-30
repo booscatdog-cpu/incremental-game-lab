@@ -942,3 +942,168 @@ html, body, button, input, .sheet-title, .b-name, .qm-title, .press-cta, .comic-
   -webkit-text-stroke: 0.8px #5C3A21;
   text-shadow: 0 3px 6px rgba(42, 22, 8, 0.78);
 }
+
+
+/* ================= PHOTOBOOK ACHIEVEMENT COLLECTION ================= */
+.photo-dot { background: #FF5C8D !important; }
+.pb-intro {
+  font-size: 12.5px;
+  color: #6B4B32;
+  background: #FFF6E8;
+  border: 1.5px dashed rgba(214, 130, 148, 0.55);
+  border-radius: 14px;
+  padding: 9px 12px;
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+.pb-filters {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.pb-filter-btn {
+  border: 1.5px solid rgba(145, 108, 62, 0.35);
+  background: #FFFDF8;
+  color: #5A3A22;
+  border-radius: 99px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pb-filter-btn.active {
+  background: linear-gradient(135deg, #FF7EA8, #E0537E);
+  color: #FFFFFF;
+  border-color: #C93B67;
+  box-shadow: 0 3px 8px rgba(224, 83, 126, 0.3);
+}
+.pb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.pb-card {
+  background: #FFFDF9;
+  border: 1.5px solid rgba(145, 108, 62, 0.28);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 12px rgba(48, 28, 16, 0.08);
+  transition: transform 0.14s ease;
+}
+.pb-card.is-unlocked {
+  border-color: #F08AA8;
+  cursor: pointer;
+}
+.pb-card.is-unlocked:active { transform: scale(0.97); }
+.pb-thumb-wrap {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  background: #F4E6D8;
+  overflow: hidden;
+}
+.pb-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.pb-card.is-locked .pb-thumb {
+  filter: contrast(1.04) brightness(0.92);
+}
+.pb-tag {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 99px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+}
+.pb-tag.locked { background: rgba(48, 30, 22, 0.82); color: #FFE8C8; }
+.pb-tag.unlocked { background: linear-gradient(135deg, #FF7EA8, #E0537E); color: #FFF; }
+.pb-tag.pending { background: rgba(255, 132, 168, 0.92); color: #FFF; }
+.pb-info { padding: 8px 9px 10px; display: flex; flex-direction: column; gap: 3px; }
+.pb-char { font-size: 10.5px; font-weight: 800; color: #C24B6E; }
+.pb-title { font-size: 13.5px; font-weight: 900; color: #3B2314; }
+.pb-cond { font-size: 11px; line-height: 1.42; color: #755842; }
+
+/* Unlock celebration banner & sparkles */
+.pb-unlock-banner {
+  pointer-events: auto;
+  position: fixed;
+  top: calc(74px + var(--safe-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 185;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 99px;
+  border: 2px solid #FFD6E5;
+  background: linear-gradient(135deg, #E85582, #C93A68);
+  color: #FFF9FB;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 10px 26px rgba(201, 58, 104, 0.45);
+  cursor: pointer;
+  white-space: nowrap;
+  animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pb-sparkle {
+  position: fixed;
+  z-index: 180;
+  color: #FF85B3;
+  font-size: 18px;
+  font-weight: 900;
+  text-shadow: 0 0 8px rgba(255, 224, 130, 0.9);
+  pointer-events: none;
+  animation: pbSparkleFly 0.85s ease-out forwards;
+}
+@keyframes pbSparkleFly {
+  0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.35); opacity: 0; }
+}
+
+/* Fullscreen Lightbox */
+.pb-lightbox {
+  pointer-events: auto;
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  background: rgba(24, 12, 16, 0.86);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.pb-lb-card {
+  position: relative;
+  width: min(360px, 92vw);
+  background: #FFF9F2;
+  border: 2.5px solid #F59AB5;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 18px 46px rgba(0,0,0,0.55);
+}
+.pb-lb-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+}
+.pb-lb-img {
+  width: 100%;
+  max-height: 64vh;
+  object-fit: contain;
+  background: #FAF3EA;
+  display: block;
+}
+.pb-lb-meta { padding: 12px 14px 16px; text-align: center; }
+.pb-lb-title { font-size: 16px; font-weight: 900; color: #3B2314; margin-bottom: 4px; }
+.pb-lb-cap { font-size: 13px; color: #6B4430; line-height: 1.5; }
+.pb-lb-note { font-size: 11px; color: #C94670; margin-top: 8px; font-weight: 700; }
