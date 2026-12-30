@@ -257,6 +257,9 @@ export class SugarWorld25D {
 
   _bindEvents() {
     window.addEventListener("resize", () => this.resize());
+    const cancelAll = () => this.cancelPointerHold();
+    window.addEventListener("blur", cancelAll);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) cancelAll(); });
 
     const clearHold = () => {
       if (this.pointer.timer) {
@@ -346,6 +349,16 @@ export class SugarWorld25D {
 
     this.canvas.addEventListener("pointerup", onEnd);
     this.canvas.addEventListener("pointercancel", onEnd);
+  }
+
+  cancelPointerHold() {
+    if (this.pointer.timer) {
+      clearTimeout(this.pointer.timer);
+      this.pointer.timer = null;
+    }
+    this.pointer.active = false;
+    this.pointer.hitBuilding = null;
+    this.pointer.holdProgress = 0;
   }
 
   // Public API used by BoutiqueUI & QA

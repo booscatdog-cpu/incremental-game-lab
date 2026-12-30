@@ -63,7 +63,7 @@ html, body {
 #fx-layer {
   position: absolute;
   inset: 0;
-  z-index: 30;
+  z-index: 25;
   pointer-events: none;
   overflow: hidden;
 }
@@ -417,7 +417,7 @@ html, body {
   pointer-events: auto;
   position: absolute;
   inset: 0;
-  z-index: 40;
+  z-index: 120;
   background: rgba(18, 10, 4, 0.48);
   backdrop-filter: blur(2px);
   display: flex;
@@ -584,7 +584,7 @@ html, body {
   pointer-events: auto;
   position: absolute;
   inset: 0;
-  z-index: 45;
+  z-index: 110;
   background: rgba(18, 10, 4, 0.28);
 }
 .quick-menu {
@@ -625,13 +625,13 @@ html, body {
 /* ================= COMIC STORY READER ================= */
 .comic-overlay {
   pointer-events: auto;
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 200;
   background: radial-gradient(circle at 50% 30%, #2C1E14 0%, #120B07 100%);
   display: flex;
   flex-direction: column;
-  padding: calc(12px + var(--safe-top)) 14px calc(16px + var(--safe-bottom));
+  padding: calc(18px + var(--safe-top)) 14px calc(18px + var(--safe-bottom));
   animation: fadeIn 0.22s ease;
 }
 .comic-top {
@@ -775,7 +775,7 @@ html, body {
   font-weight: 900;
   display: flex; align-items: center; justify-content: center;
   box-shadow: 0 2px 10px rgba(255, 210, 80, 0.7);
-  z-index: 80;
+  z-index: 1;
   pointer-events: none;
   will-change: transform, opacity;
 }
@@ -788,7 +788,7 @@ html, body {
   color: #FFE9A3;
   text-shadow: 0 2px 6px rgba(28, 14, 4, 0.9), 0 0 2px #2A1608;
   pointer-events: none;
-  z-index: 81;
+  z-index: 2;
   animation: floatUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 @keyframes floatUp {
@@ -809,7 +809,7 @@ html, body {
   border-radius: 99px;
   font-size: 13px;
   font-weight: 700;
-  z-index: 85;
+  z-index: 90;
   box-shadow: 0 8px 20px rgba(0,0,0,0.45);
   animation: fadeIn 0.18s ease;
 }
@@ -846,4 +846,7 @@ html, body {
   color: var(--ink-soft);
 }
 
-#modal-slot { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+#modal-slot { position: fixed; inset: 0; pointer-events: none; z-index: 100; }
+#fx-layer.fx-hidden { display: none !important; visibility: hidden !important; }
+.comic-top { padding-top: 2px; min-height: 36px; }
+

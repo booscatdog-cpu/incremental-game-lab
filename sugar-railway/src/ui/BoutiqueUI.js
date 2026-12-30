@@ -36,6 +36,15 @@ export class BoutiqueUI {
     // Active hold-to-upgrade state
     this._holdTimer = null;
     this._holdCount = 0;
+    this._holdBtn = null;
+    this._holdStartTs = 0;
+    this._holdLastActivityTs = 0;
+
+    const stopGlobal = () => this._stopHoldUpgrade();
+    window.addEventListener("pointerup", stopGlobal, true);
+    window.addEventListener("pointercancel", stopGlobal, true);
+    window.addEventListener("blur", stopGlobal);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) stopGlobal(); });
 
     this._buildBaseLayout();
     this._startNumberRollLoop();
@@ -294,7 +303,19 @@ export class BoutiqueUI {
   }
 
   // ============== INTERACTIONS: TAP, LONG-PRESS, HOLD-TO-UPGRADE ==============
+  _setFxHidden(hidden) {
+    if (!this.fxRoot) return;
+    if (hidden) {
+      this.fxRoot.innerHTML = "";
+      this.fxRoot.classList.add("fx-hidden");
+    } else {
+      this.fxRoot.classList.remove("fx-hidden");
+    }
+  }
+
   openBuildingCard(buildingId) {
+    this._stopHoldUpgrade();
+    this.world.cancelPointerHold();
     this.quickMenu = null;
     this.selectedBuildingId = buildingId;
     this.activeSheet = "building_card";
@@ -302,12 +323,17 @@ export class BoutiqueUI {
   }
 
   openQuickMenu(buildingId, screenPos) {
+    this._stopHoldUpgrade();
+    this.world.cancelPointerHold();
     this.activeSheet = null;
     this.quickMenu = { buildingId, x: screenPos.x, y: screenPos.y };
     this._renderQuickMenu();
   }
 
   openComicChapter(chapter) {
+    this._stopHoldUpgrade();
+    this.world.cancelPointerHold();
+    this._setFxHidden(true);
     this.activeSheet = null;
     this.quickMenu = null;
     this.activeComic = { chapter, panelIndex: 0 };
@@ -317,10 +343,12 @@ export class BoutiqueUI {
 
   closeModal() {
     this._stopHoldUpgrade();
+    this.world.cancelPointerHold();
     this.activeSheet = null;
     this.quickMenu = null;
     this.activeComic = null;
     this.$modalSlot.innerHTML = "";
+    this._setFxHidden(false);
     this.uiRoot.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
   }
 
@@ -329,15 +357,29 @@ export class BoutiqueUI {
       clearTimeout(this._holdTimer);
       this._holdTimer = null;
     }
+    if (this._holdBtn) {
+      this._holdBtn.classList.remove("holding");
+      this._holdBtn = null;
+    }
     this._holdCount = 0;
   }
 
   _bindHoldToUpgrade(btn, buildingId) {
     const doBuy = () => {
-      const ok = this.engine.buyBuilding(buildingId, 1);
-      if (ok) {
+      if (this.activeComic || !btn.isConnected) {
+        this._stopHoldUpgrade();
+        return false;
+      }
+      const res = this.engine.buyBuilding(buildingId, 1);
+      const bought = typeof res === "boolean" ? res : Boolean(res && res.ok);
+      if (bought) {
         this._holdCount++;
         this.world.pulseBuilding(buildingId);
+        this.update(this.engine.getSnapshot());
+        if (this.activeComic || !btn.isConnected) {
+          this._stopHoldUpgrade();
+          return false;
+        }
         const rect = btn.getBoundingClientRect();
         this.spawnFlyingCoins(rect.left + rect.width * 0.5, rect.top, 2);
         const bPos = this.world.getBuildingScreenPos(buildingId);
@@ -346,7 +388,6 @@ export class BoutiqueUI {
           bPos.y - 20,
           this._holdCount > 1 ? "連續升級 ×" + this._holdCount + "!" : "升級成功！"
         );
-        this.update(this.engine.getSnapshot());
         this._updateSingleBuyBtn(btn, buildingId);
         return true;
       }
@@ -355,18 +396,31 @@ export class BoutiqueUI {
 
     const startHold = (e) => {
       e.preventDefault();
-      if (btn.disabled) return;
+      if (btn.disabled || this.activeComic) return;
       this._stopHoldUpgrade();
+      this._holdBtn = btn;
+      this._holdStartTs = performance.now();
+      this._holdLastActivityTs = this._holdStartTs;
       btn.classList.add("holding");
       if (!doBuy()) {
-        btn.classList.remove("holding");
+        this._stopHoldUpgrade();
         return;
       }
       let delay = 280;
       const repeat = () => {
+        const now = performance.now();
+        if (
+          this.activeComic ||
+          !btn.isConnected ||
+          this._holdCount >= 40 ||
+          now - this._holdStartTs > 8000 ||
+          now - this._holdLastActivityTs > 3500
+        ) {
+          this._stopHoldUpgrade();
+          return;
+        }
         if (!doBuy()) {
           this._stopHoldUpgrade();
-          btn.classList.remove("holding");
           return;
         }
         delay = Math.max(60, Math.round(delay * 0.76));
@@ -375,16 +429,18 @@ export class BoutiqueUI {
       this._holdTimer = setTimeout(repeat, 320);
     };
 
+    const touchMove = () => { this._holdLastActivityTs = performance.now(); };
     const endHold = () => {
-      btn.classList.remove("holding");
       this._stopHoldUpgrade();
       this._updateOpenSheetValues();
     };
 
     btn.addEventListener("pointerdown", startHold);
+    btn.addEventListener("pointermove", touchMove);
     btn.addEventListener("pointerup", endHold);
     btn.addEventListener("pointerleave", endHold);
     btn.addEventListener("pointercancel", endHold);
+    btn.addEventListener("lostpointercapture", endHold);
   }
 
   _updateSingleBuyBtn(btn, buildingId) {
@@ -460,6 +516,7 @@ export class BoutiqueUI {
 
   // ============== SHEETS (BUILDINGS, CARD, UPGRADES, STORY, CODEX) ==============
   _renderModal() {
+    this._stopHoldUpgrade();
     this.uiRoot.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.tab === this.activeSheet);
     });
@@ -584,7 +641,7 @@ export class BoutiqueUI {
     // Bind upgrades
     this.$modalSlot.querySelectorAll(".upg-buy-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (this.engine.buyUpgrade(btn.dataset.uid)) {
+        const upgRes = this.engine.buyUpgrade(btn.dataset.uid); if (typeof upgRes === 'boolean' ? upgRes : Boolean(upgRes && upgRes.ok)) {
           const r = btn.getBoundingClientRect();
           this.spawnFlyingCoins(r.left + r.width / 2, r.top, 4);
           this.showToast("工藝改良研發完成！");
@@ -697,7 +754,7 @@ export class BoutiqueUI {
 
   // ============== FLYING COINS & JUICE FX ==============
   spawnFlyingCoins(startX, startY, count = 3) {
-    if (this.world.powerSave) return;
+    if (this.world.powerSave || this.activeComic) return;
     const targetRect = this.$silverPill.getBoundingClientRect();
     const endX = targetRect.left + 26;
     const endY = targetRect.top + targetRect.height * 0.5;
@@ -741,6 +798,7 @@ export class BoutiqueUI {
   }
 
   spawnFloatText(x, y, text) {
+    if (this.activeComic) return;
     const el = document.createElement("div");
     el.className = "float-txt";
     el.textContent = text;
@@ -751,6 +809,7 @@ export class BoutiqueUI {
   }
 
   showToast(msg) {
+    if (this.activeComic) return;
     const el = document.createElement("div");
     el.className = "toast-msg";
     el.textContent = msg;
@@ -759,6 +818,7 @@ export class BoutiqueUI {
   }
 
   showOfflineModal(report) {
+    this._stopHoldUpgrade();
     if (!report || !report.silverEarned) return;
     this.showToast("離線收益：+" + formatNumber(report.silverEarned) + " 銀元");
   }
