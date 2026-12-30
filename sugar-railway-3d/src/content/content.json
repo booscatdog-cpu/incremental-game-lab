@@ -1,0 +1,2682 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-29T23:10:00+08:00",
+  "meta": {
+    "gameId": "sugar_smoke_wufenche",
+    "title": "蔗煙五分車：臺灣糖業紀事",
+    "subtitle": "從府城茅草糖廍到百里五分車的百年製糖史",
+    "language": "zh-Hant-TW",
+    "whyPlay": {
+      "headline": "不只是看數字跳動，而是親手把一座清末茅草糖廍，一步步蓋成火車鳴笛的百年糖業王國",
+      "pitch": "多數增量遊戲只是換個名詞讓你重複點擊，《蔗煙五分車》把臺灣百年製糖工藝拆成真實的上下游生產鏈與會動的 3D 微縮世界。你從 1880 年臺南府城的一頭水牛與兩顆花崗岩石臼起家，親眼看著蔗汁流過竹管、五口孔明鼎升起熱煙、紅磚煙囪拔地而起，直到五分車載滿甘蔗在鋼青夜色裡奔馳。每一次升級都不是盲目按下去，而是能讀懂背後的策略用意與真實臺灣史，讓放置與決策都有份量。",
+      "fiveAppeals": [
+        {
+          "id": "appeal_1",
+          "title": "會隨時代長大與變色的 3D 微縮世界",
+          "description": "水牛拉石車轉圈、孔明鼎冒蒸氣、五分車真的沿著 762 毫米鐵道奔馳。從赤糖暮色的茅草棚、紅磚蒸汽的改良糖廍，到鋼青夜色的新式糖廠，每個時代換一次完整場景與光影，絕不從頭到尾看同一張靜態畫面。"
+        },
+        {
+          "id": "appeal_2",
+          "title": "真正融進玩法的臺灣冷門製糖史，絕非換皮",
+          "description": "石車榨出率 50% 躍升到歐式鐵磨 68%、第四鍋加石灰乳控酸鹼、糖漏用含矽素濕泥脫色、蔗渣回鍋爐當燃料——每一條史實工藝都直接對應遊戲裡的瓶頸與數值機制，所有歷史小知識皆經權威史料查證並附來源。"
+        },
+        {
+          "id": "appeal_3",
+          "title": "每一張升級卡都講清楚「為什麼要買、何時買」",
+          "description": "點開任何建築或升級，底部說明卡立刻告訴你一句話效果、解決了哪個上下游瓶頸、建議在什麼等級入手，新手不會迷路，老玩家也能算準轉生前的最佳衝刺路線。"
+        },
+        {
+          "id": "appeal_4",
+          "title": "有溫度的歷史隨機事件與兩難抉擇",
+          "description": "面對 1884 年糖價腰斬、中法戰爭封鎖港口、1911 年連年暴風雨、1925 年二林蔗農抗爭或洋行壓價收購，你的選擇不只是拿增益，更是在時代浪潮中決定自己要當怎樣的廍主與會社經營者。"
+        },
+        {
+          "id": "appeal_5",
+          "title": "尊重時間的手機直式節奏與零懲罰離線收益",
+          "description": "專為單手拇指操作設計，頂部永遠顯示下一個目標與預估時間；新時代會自動接管舊工序不讓你手忙腳亂，離線 24 小時內享有 100% 完整收益，隨時打開都能看見糖廠又前進了一大步。"
+        }
+      ]
+    },
+    "narratives": {
+      "prologue": {
+        "id": "nar_prologue",
+        "title": "序章｜光緒六年，府城蔗煙起",
+        "era": "era_1",
+        "yearLabel": "1880 年・清治後期",
+        "lines": [
+          "光緒六年冬，臺南府城外的蔗田剛吹過第一陣乾冷北風，今年全臺糖產量正站上清代七萬多公噸的高峰。",
+          "你接手家族留下的小型「牛掛廍」，茅草棚下只有兩顆花崗岩石臼、一頭老水牛，以及幾口還沒起火的熬糖大鍋。",
+          "你的目標很單純：把田裡剛砍下的竹蔗壓出蔗汁、熬成赤糖，賣給府城糖郊換回銀元，撐過開春前的製糖季。",
+          "只要第一輪石車轉起來，這座小糖廍就能從鄉間草寮，一步步長成橫跨百年的臺灣糖業王國。"
+        ],
+        "sources": [
+          {
+            "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+          },
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          }
+        ]
+      },
+      "era_1_opening": {
+        "id": "nar_era_1_opening",
+        "title": "第一時代｜赤糖暮色・舊式糖廍",
+        "era": "era_1",
+        "yearLabel": "1880–1904 年",
+        "lines": [
+          "你現在是府城鄉間的「廍主」，靠著小業主與佃農合股的牛掛廍，趕在冬春農閒搶收甘蔗。",
+          "這座糖廍的核心是「採蔗 → 石車壓榨 → 五口孔明鼎熬糖 → 糖間漏缽煉白糖」四道手工工序。",
+          "別急著亂蓋鍋灶，先看清蔗汁與熬糖哪一段卡住了瓶頸，再把白糖與赤糖送進府城糖郊結算銀元。",
+          "等資本厚實、累積夠多糖業口碑，你就能準備改組為引進西洋鐵磨的「改良糖廍」。"
+        ],
+        "sources": [
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          },
+          {
+            "title": "林茂益、蔡育文〈說糖解惑—以前老祖宗使用石車或廍車壓榨甘蔗〉，《台糖通訊》2014年3月號",
+            "url": "https://www.taisugar.com.tw/Monthly/CPN.aspx?ms=1380&p=13384781&s=13384804"
+          }
+        ]
+      },
+      "era_1_to_2_transition": {
+        "id": "nar_trans_1_to_2",
+        "title": "時代轉場｜石臼退場，鐵磨與蒸汽進駐",
+        "era": "era_2",
+        "yearLabel": "1905 年・改組改良糖廍",
+        "lines": [
+          "總督府頒布〈糖業獎勵規則〉後，舊式茅草糖廍接連歇業，唯有引進新機器的人才能留在牌桌上。",
+          "你把家族舊廍改組入股，換得珍貴的「糖業股權」，並拆掉茅草棚、砌起堅固的紅磚煙囪與機房。",
+          "歐式鐵磨一上場，每百磅甘蔗榨出的蔗汁就從 50 磅跳到 68 磅，石油與蒸汽發動機也讓老水牛終於能退居二線。",
+          "舊工序交給自動輪班接手，現在你要挑戰的是產能分配、品種改良與第一條 762 毫米輕便臺車道。"
+        ],
+        "sources": [
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          },
+          {
+            "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+          },
+          {
+            "title": "台糖高雄區處〈歷史沿革〉",
+            "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+          }
+        ]
+      },
+      "era_2_opening": {
+        "id": "nar_era_2_opening",
+        "title": "第二時代｜紅磚蒸汽・改良糖廍",
+        "era": "era_2",
+        "yearLabel": "1905–1911 年",
+        "lines": [
+          "紅磚屋頂冒出第一縷黑煙，你從傳統廍主晉升為「改良糖廍社長」，手握糖業股權與機械動力。",
+          "這個時代的新武器是歐式鐵磨壓榨機、石油／蒸汽發動機組，以及能把甘蔗從遠村推進廠區的輕便臺車道。",
+          "舊式採收與石車已由糖業股權自動接管，你的重心轉向平衡鐵磨與動力、爭取糖務局補助並種下夏威夷玫瑰竹蔗。",
+          "當改良糖廍達到全盛、資本跨過百萬門檻，就該向「會社化新式糖廠」發起下一次大躍進。"
+        ],
+        "sources": [
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          },
+          {
+            "title": "胡金勝〈百年育蔗生生不息－臺灣蔗種之母：PT43-52〉，《台糖通訊》2023年4月號",
+            "url": "https://www.taisugar.com.tw/monthly/CPN.aspx?ms=1493&p=13389145&s=13389152"
+          },
+          {
+            "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+          }
+        ]
+      },
+      "era_2_to_3_transition": {
+        "id": "nar_trans_2_to_3",
+        "title": "時代轉場｜大煙囪立起，五分車鳴笛出站",
+        "era": "era_3",
+        "yearLabel": "1907–1939 年・會社化新式糖廠",
+        "lines": [
+          "連年暴風雨與大資本浪潮席捲全臺，你將改良糖廍合併會社化，換取「近代工藝點數」，正式邁入新式製糖時代。",
+          "鋼構大廠房與高聳煙囪取代了紅磚小廠，壓榨、清淨、蒸發、結晶、分蜜五道工序連成日夜不停的鋼鐵流水線。",
+          "月台邊響起尖銳汽笛，762 毫米軌距的五分車蒸汽機車拖著滿載甘蔗的蔗廂，沿著放射狀專用線駛向廠區。",
+          "壓完的蔗渣回鍋爐當燃料，分蜜後的糖蜜送進酒精工場——屬於你的百年糖業王國，此刻才真正展開。"
+        ],
+        "sources": [
+          {
+            "title": "台糖官網〈【文化景觀】橋頭糖廠〉",
+            "url": "https://www.taisugar.com.tw/Chinese/CP2.aspx?n=10878"
+          },
+          {
+            "title": "台糖高雄區處〈歷史沿革〉",
+            "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+          },
+          {
+            "title": "林茂益、蔡育文〈說糖解惑—以前老祖宗使用石車或廍車壓榨甘蔗〉，《台糖通訊》2014年3月號",
+            "url": "https://www.taisugar.com.tw/Monthly/CPN.aspx?ms=1380&p=13384781&s=13384804"
+          },
+          {
+            "title": "維基百科〈臺灣糖業鐵路（五分車）〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E4%BA%94%E5%88%86%E8%BB%8A"
+          }
+        ]
+      },
+      "era_3_opening": {
+        "id": "nar_era_3_opening",
+        "title": "第三時代｜鋼青鐵道・新式糖廠與五分車",
+        "era": "era_3",
+        "yearLabel": "1908–1958 年",
+        "lines": [
+          "你現在掌管一座「橋仔頭式新式製糖會社」，廠區夜色被鍋爐火光與五分車頭燈照亮。",
+          "這個時代解鎖了五步驟連續工場、放射狀五分車鐵道網絡，以及把廢棄糖蜜變成高價工業酒精的酒精工場。",
+          "鋪設專用線、引進爪哇大莖種 POJ、打通營業線客運，把整座島嶼的蔗園與城鎮串在同一張鐵道網上。",
+          "朝著 1939 年臺灣歷史最高紀錄「141 萬 8,731 公噸」衝刺，寫下屬於你的糖業史詩！"
+        ],
+        "sources": [
+          {
+            "title": "台糖高雄區處〈歷史沿革〉",
+            "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+          },
+          {
+            "title": "胡金勝〈百年育蔗生生不息－臺灣蔗種之母：PT43-52〉，《台糖通訊》2023年4月號",
+            "url": "https://www.taisugar.com.tw/monthly/CPN.aspx?ms=1493&p=13389145&s=13389152"
+          },
+          {
+            "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+          },
+          {
+            "title": "維基百科〈臺灣糖業鐵路（五分車）〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E4%BA%94%E5%88%86%E8%BB%8A"
+          }
+        ]
+      }
+    },
+    "onboarding": [
+      {
+        "id": "tut_01_click_press",
+        "step": 1,
+        "trigger": "game_start",
+        "title": "先讓花崗岩石車轉起來",
+        "text": "點擊 3D 場景裡的石車或底部「壓榨甘蔗」按鈕，幫老水牛把甘蔗壓成第一批蔗汁。",
+        "targetElement": "btn_manual_press"
+      },
+      {
+        "id": "tut_02_first_generator",
+        "step": 2,
+        "trigger": "silver >= 15",
+        "title": "雇第一批蔗農與牛車",
+        "text": "存夠 15 銀元了！在「生產」分頁買下「蔗農與牛車」，甘蔗就會自動從田裡運進糖廍。",
+        "targetElement": "gen_cane_farmers"
+      },
+      {
+        "id": "tut_03_bottleneck",
+        "step": 3,
+        "trigger": "owned.gen_stone_mill >= 1 && owned.gen_kongming_pans >= 1",
+        "title": "看懂上下游瓶頸條",
+        "text": "甘蔗 → 蔗汁 → 赤糖是一條真實的加工鏈。哪一段亮紅燈，就代表產能卡在那裡，優先補那一段最划算！",
+        "targetElement": "hud_bottleneck_bar"
+      },
+      {
+        "id": "tut_04_upgrade_card",
+        "step": 4,
+        "trigger": "tab_upgrades_unlocked",
+        "title": "買升級前，先看「為什麼要買」",
+        "text": "點擊任何升級都會從底部彈出說明卡，寫清楚效果、策略用意與建議時機，還有臺灣製糖史冷知識喔。",
+        "targetElement": "tab_upgrades"
+      },
+      {
+        "id": "tut_05_market_events",
+        "step": 5,
+        "trigger": "tab_market_unlocked",
+        "title": "府城糖郊開市與歷史事件",
+        "text": "「商行」分頁開啟了！國際糖價與歷史事件會隨時降臨，遇到抉擇時別急，先看清每個選項的長期影響。",
+        "targetElement": "tab_market"
+      },
+      {
+        "id": "tut_06_first_prestige",
+        "step": 6,
+        "trigger": "prestige_era2_ready",
+        "title": "改組為「改良糖廍」的時機到了",
+        "text": "累積收益已足夠進行第一次時代改組！轉生會換上紅磚蒸汽 3D 新場景，保留「糖業股權」永久加速並自動接管舊工序。",
+        "targetElement": "btn_prestige_era2"
+      },
+      {
+        "id": "tut_07_bulk_buy",
+        "step": 7,
+        "trigger": "total_generators >= 15",
+        "title": "善用批次購買衝刺里程碑",
+        "text": "切換右上角的 ×1／×10／最大，一口氣把生產器買到 10、25、50 級里程碑，就能觸發 ×2 產能翻倍！",
+        "targetElement": "btn_bulk_mode"
+      }
+    ],
+    "nextGoalTemplates": [
+      {
+        "id": "goal_first_farmers",
+        "condition": "owned.gen_cane_farmers === 0",
+        "labelTemplate": "下一個目標：存滿 {targetCost} 銀元，雇用「蔗農與牛車」開啟自動採蔗",
+        "etaTemplate": "預估還需 {eta}"
+      },
+      {
+        "id": "goal_unlock_stone_mill",
+        "condition": "owned.gen_stone_mill === 0",
+        "labelTemplate": "下一個目標：建造「花崗岩石車」（{current}/{targetCost} 銀元），讓牛隻自動榨汁",
+        "etaTemplate": "預估還需 {eta}"
+      },
+      {
+        "id": "goal_unlock_kongming",
+        "condition": "owned.gen_kongming_pans === 0",
+        "labelTemplate": "下一個目標：起火「五口孔明鼎」（{current}/{targetCost} 銀元），把蔗汁熬成高價赤糖",
+        "etaTemplate": "預估還需 {eta}"
+      },
+      {
+        "id": "goal_unlock_sugar_cones",
+        "condition": "owned.gen_sugar_cones === 0",
+        "labelTemplate": "下一個目標：購入「糖間漏缽」（{current}/{targetCost} 銀元），提煉一至四號白糖",
+        "etaTemplate": "預估還需 {eta}"
+      },
+      {
+        "id": "goal_fix_bottleneck",
+        "condition": "bottleneckResource != null",
+        "labelTemplate": "產能瓶頸提醒：「{bottleneckName}」供不應求，建議優先升級「{recommendedGenerator}」",
+        "etaTemplate": "目前產率受限 {lossPercent}%"
+      },
+      {
+        "id": "goal_next_upgrade",
+        "condition": "nextAffordableUpgrade != null",
+        "labelTemplate": "策略升級目標：存至 {targetCost} 解鎖「{upgradeName}」（{shortBenefit}）",
+        "etaTemplate": "預估還需 {eta}"
+      },
+      {
+        "id": "goal_milestone_push",
+        "condition": "nextMilestone != null",
+        "labelTemplate": "里程碑衝刺：「{generatorName}」再買 {remaining} 級（至 Lv.{milestoneLevel}）即可產能 ×2",
+        "etaTemplate": "約需 {targetCost}，預估 {eta}"
+      },
+      {
+        "id": "goal_prestige_era2",
+        "condition": "era === 1 && lifetimeSilver >= 20000",
+        "labelTemplate": "跨時代目標：累計收益達 5 萬銀元，改組為「紅磚改良糖廍」（目前可領 {pendingEquity} 糖業股權）",
+        "etaTemplate": "預估還需 {eta}"
+      },
+      {
+        "id": "goal_prestige_era3",
+        "condition": "era === 2 && lifetimeSilver >= 1500000",
+        "labelTemplate": "跨時代目標：累計收益達 500 萬資金，會社化進入「新式糖廠與五分車」（目前可領 {pendingCraft} 工藝點數）",
+        "etaTemplate": "預估還需 {eta}"
+      },
+      {
+        "id": "goal_1939_peak",
+        "condition": "era === 3",
+        "labelTemplate": "史詩主線：朝 1939 年臺灣歷史最高糖產「141.87 萬公噸」邁進（目前進度 {percent}%）",
+        "etaTemplate": "全島糖鐵聯網倒數 {eta}"
+      }
+    ]
+  },
+  "cards": {
+    "generators": [
+      {
+        "id": "gen_cane_farmers",
+        "category": "generator",
+        "era": "era_1",
+        "name": "蔗農與牛車",
+        "baseCost": 15,
+        "costRate": 1.08,
+        "milestones": [
+          10,
+          25,
+          50,
+          100
+        ],
+        "oneLineEffect": "每秒自動採收並運送甘蔗至糖廍，讓石車不再缺料空轉。",
+        "strategicPurpose": "甘蔗是整條製糖生產鏈的起點。只要上游原料跟得上，中下游的石車、孔明鼎與漏缽才能滿載運作，避免後期出現「有鍋沒汁」的瓶頸。",
+        "recommendedTiming": "開局存滿 15 銀元立刻買第一組；之後每當瓶頸條提示甘蔗不足，或距離 10／25 級里程碑只差幾級時優先補滿。",
+        "historicalTrivia": "荷治與清代臺灣漢人開墾平原種蔗，冬春收成時以水牛拉車將甘蔗運往糖廍。傳統糖廍習慣以「一犇」計算三頭牛的輪班編制，全臺清末八成糖廍集中在臺南府城周邊，田間牛車隊綿延不絕。",
+        "sources": [
+          {
+            "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+          },
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          }
+        ]
+      },
+      {
+        "id": "gen_stone_mill",
+        "category": "generator",
+        "era": "era_1",
+        "name": "花崗岩石車",
+        "baseCost": 60,
+        "costRate": 1.11,
+        "milestones": [
+          10,
+          25,
+          50,
+          100
+        ],
+        "oneLineEffect": "將甘蔗自動壓榨為蔗汁，基礎榨出率為 50%。",
+        "strategicPurpose": "取代開局手動點擊的核心生產器，把田裡採來的甘蔗穩定轉成蔗汁。若未升級石車，孔明鼎很快會因缺汁而空燒。",
+        "recommendedTiming": "買下 3～5 級蔗農與牛車後立刻建第一座；累積到 Lv.5 時搭配「一犇三牛輪班制」升級，開局節奏會明顯翻倍。",
+        "historicalTrivia": "舊式糖廍棚屋內立有二至四顆花崗岩打鑿成的圓柱石臼，由耕牛繞圈拉動轉軸，工人將甘蔗插入齒合縫隙間壓榨，蔗汁順著汁溝流入大桶或竹管。現代台糖壓榨室至今仍沿用「石車」這個古老稱呼。",
+        "sources": [
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          },
+          {
+            "title": "林茂益、蔡育文〈說糖解惑—以前老祖宗使用石車或廍車壓榨甘蔗〉，《台糖通訊》2014年3月號",
+            "url": "https://www.taisugar.com.tw/Monthly/CPN.aspx?ms=1380&p=13384781&s=13384804"
+          }
+        ]
+      },
+      {
+        "id": "gen_kongming_pans",
+        "category": "generator",
+        "era": "era_1",
+        "name": "五口孔明鼎",
+        "baseCost": 280,
+        "costRate": 1.12,
+        "milestones": [
+          10,
+          20,
+          40,
+          80
+        ],
+        "oneLineEffect": "將蔗汁逐鍋熬煮冷卻，產出可直接售予糖郊的含蜜赤糖。",
+        "strategicPurpose": "第一時代最主要的現金來源。蔗汁本身單價低，必須經過五口大鍋熬去水分、結晶成赤糖，毛利才會跳升，替後續開糖間累積本金。",
+        "recommendedTiming": "石車達到 Lv.4～5、蔗汁開始堆積時建造；達到 Lv.5 後立刻購買「第四鍋加石灰乳」升級，把單鍋收益放大 1.35 倍。",
+        "historicalTrivia": "清代糖廍熬糖室通常並排五口大鍋，俗稱「孔明鼎」，爐火由前向後漸弱。蔗汁自第一鍋猛火去浮渣、逐鍋舀移，第四鍋加少許石灰乳調酸鹼值防轉化，第五鍋冷卻後以木棒攪動結晶成含蜜赤糖。",
+        "sources": [
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          }
+        ]
+      },
+      {
+        "id": "gen_sugar_cones",
+        "category": "generator",
+        "era": "era_1",
+        "name": "糖間漏缽",
+        "baseCost": 2000,
+        "costRate": 1.13,
+        "milestones": [
+          10,
+          25,
+          50,
+          75
+        ],
+        "oneLineEffect": "將赤糖提煉為高價一至四號白糖，並副產 30% 流蜜。",
+        "strategicPurpose": "第一時代邁向第一次轉生的決勝引擎。把赤糖精製成白糖能大幅拉開毛利，搭配「濕泥矽素脫色法」與「流蜜釀酒」更能榨出每滴甘蔗的價值。",
+        "recommendedTiming": "孔明鼎達 Lv.6 以上且買完「第四鍋加石灰乳」後開始存 2,000 銀元解鎖；解鎖後優先衝到 Lv.10 觸發翻倍里程碑。",
+        "historicalTrivia": "糖間將稱為「漏菜」的赤糖倒入底部有孔、塞入稻草的錐形陶缸「糖漏」，缽口敷上含矽素的濕泥，讓泥水緩慢滲下洗去糖蜜脫色。一缸由上而下分成一至四號白糖，底層約三成滴落的流蜜則可釀酒。",
+        "sources": [
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          },
+          {
+            "title": "文化部國家文化記憶庫〈糖漏〉",
+            "url": "https://tcmb.culture.tw/zh-tw/detail?indexCode=MOCCOLLECTIONS&id=110000013751"
+          }
+        ]
+      },
+      {
+        "id": "gen_iron_mill",
+        "category": "generator",
+        "era": "era_2",
+        "name": "歐式鐵磨壓榨機",
+        "baseCost": 12000,
+        "costRate": 1.12,
+        "milestones": [
+          15,
+          30,
+          60,
+          100
+        ],
+        "oneLineEffect": "以歐式鐵製壓榨輪取代石臼，蔗汁榨出率由 50% 躍升至 68%。",
+        "strategicPurpose": "第二時代的產率革命核心。不必增加蔗田面積，光靠鐵磨就能多榨出 36% 以上的蔗汁，立刻讓中下游熬糖與精製產能全面吃飽。",
+        "recommendedTiming": "進入第二時代並領取糖業股權加成後第一優先建造；建議先買「糖業獎勵規則補助」享 15% 折扣再衝刺 Lv.15 與 Lv.30。",
+        "historicalTrivia": "傳統花崗岩石車壓榨兩次，每 100 磅甘蔗約僅得 50 磅蔗汁；約 1905 年起臺灣資本家投資改良糖廍、改用歐洲式鐵磨後，同樣 100 磅甘蔗可榨出 68 磅蔗汁，效率差距讓上千座舊式糖廍迅速淘汰。",
+        "sources": [
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          },
+          {
+            "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+          }
+        ]
+      },
+      {
+        "id": "gen_steam_engine",
+        "category": "generator",
+        "era": "era_2",
+        "name": "石油／蒸汽發動機組",
+        "baseCost": 45000,
+        "costRate": 1.13,
+        "milestones": [
+          10,
+          25,
+          50,
+          80
+        ],
+        "oneLineEffect": "以機械動力取代水牛拉磨，全面加速全廠壓榨與熬糖節奏。",
+        "strategicPurpose": "屬於全局節奏加速器。單靠鐵磨仍受限於轉速，裝上石油或蒸汽發動機後能讓全廠加工速度等比倍增，是突破中期數值牆的關鍵。",
+        "recommendedTiming": "鐵磨達 Lv.8～10、全廠開始出現加工排隊時購入；與鐵磨維持約 1：2 的等級比例投資報酬率最高。",
+        "historicalTrivia": "改良糖廍保留清代合股或傳統營運模式，但在動力上大步跨入機械化，以石油發動機或蒸汽機驅動鐵磨。一般日壓甘蔗約 20 至 30 噸，日治中期更有大型改良糖廍達到日壓 120 噸的規模。",
+        "sources": [
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          },
+          {
+            "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+          }
+        ]
+      },
+      {
+        "id": "gen_light_trolley",
+        "category": "generator",
+        "era": "era_2",
+        "name": "762mm 輕便臺車道",
+        "baseCost": 150000,
+        "costRate": 1.14,
+        "milestones": [
+          10,
+          20,
+          40,
+          75
+        ],
+        "oneLineEffect": "鋪設窄軌臺車道大幅擴大採蔗半徑，並為第三時代五分車打下路基。",
+        "strategicPurpose": "解決改良糖廍中後期「機器夠快、甘蔗運不及」的致命瓶頸，大幅拉升原料上限並縮短累積 500 萬資金會社化的時間。",
+        "recommendedTiming": "發動機組 Lv.5 以上且甘蔗供應亮紅燈時建置；鋪設到 Lv.10 後搭配「牛牽輕便車道接軌」升級，直衝第二次轉生。",
+        "historicalTrivia": "臺灣糖業窄軌採 30 吋（762 毫米）軌距，約為國際標準軌距的一半，成為日後「五分車」的前身。橋仔頭糖廠早於 1903 年便開始鋪設牛牽輕便車道，1906 年進一步擴建軌道，初以水牛牽引或人力推動運蔗。",
+        "sources": [
+          {
+            "title": "台糖高雄區處〈歷史沿革〉",
+            "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+          },
+          {
+            "title": "維基百科〈臺灣糖業鐵路（五分車）〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E4%BA%94%E5%88%86%E8%BB%8A"
+          }
+        ]
+      },
+      {
+        "id": "gen_modern_factory",
+        "category": "generator",
+        "era": "era_3",
+        "name": "橋仔頭式新式工場",
+        "baseCost": 1200000,
+        "costRate": 1.14,
+        "milestones": [
+          10,
+          25,
+          50,
+          100
+        ],
+        "oneLineEffect": "啟動壓榨、清淨、蒸發、結晶、分蜜五步驟連續製糖，產量呈指數躍升。",
+        "strategicPurpose": "第三時代的產糖核心。一次整合過去分散在糖廍與糖間的所有流程，並自動產生蔗渣與分蜜糖蜜，分別餵養鍋爐與酒精工場。",
+        "recommendedTiming": "會社化進入第三時代後立即建造；建到 Lv.5 後立刻解鎖「蔗渣鍋爐燃料循環」消除燃料耗損，是後期最快滾雪球的路線。",
+        "historicalTrivia": "1902 年 1 月 15 日，臺灣製糖株式會社橋仔頭第一製糖工場正式壓榨，初期日壓甘蔗 200 公噸，開啟臺灣現代工業化。1908 年第二工場啟用後產能連年擴充，至 1967 年中控完工更達日壓 3,400 公噸。",
+        "sources": [
+          {
+            "title": "台糖官網〈【文化景觀】橋頭糖廠〉",
+            "url": "https://www.taisugar.com.tw/Chinese/CP2.aspx?n=10878"
+          },
+          {
+            "title": "台糖高雄區處〈歷史沿革〉",
+            "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+          },
+          {
+            "title": "文化部文化資產局・國家文化資產網〈橋頭糖廠〉",
+            "url": "https://nchdb.boch.gov.tw/assets/overview/monument/20201124000003"
+          }
+        ]
+      },
+      {
+        "id": "gen_wufenche_loco",
+        "category": "generator",
+        "era": "era_3",
+        "name": "五分車蒸汽機車",
+        "baseCost": 6500000,
+        "costRate": 1.14,
+        "milestones": [
+          10,
+          25,
+          50,
+          75
+        ],
+        "oneLineEffect": "沿放射狀專用線高速調度遠郊蔗園甘蔗，大幅拉升全廠原料吞吐量。",
+        "strategicPurpose": "新式工場吞蔗速度極快，單靠牛車與手推臺車完全供不應求。每一輛五分車機車都能解鎖更外圈的蔗區，讓 3D 鐵道網越跑越熱鬧。",
+        "recommendedTiming": "新式工場達 Lv.8、甘蔗存量開始見底時購入；配合「爪哇大莖種 POJ 換血」可讓每班列車運回的含糖量再翻一倍。",
+        "historicalTrivia": "1907 年 9 月 15 日橋仔頭糖廠五分車正式通車，軌距 762 毫米、總長 63.2 公里，隨後全臺各糖廠皆以工場為中心鋪設放射狀專用線與營業線。名駒如溪湖 346 號時速可達 30 公里、負重 250 公噸。",
+        "sources": [
+          {
+            "title": "台糖高雄區處〈歷史沿革〉",
+            "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+          },
+          {
+            "title": "台糖官網〈溪湖糖廠-346蒸汽機車〉",
+            "url": "https://www.taisugar.com.tw/chinese/CP2.aspx?n=12771"
+          },
+          {
+            "title": "維基百科〈臺灣糖業鐵路（五分車）〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E4%BA%94%E5%88%86%E8%BB%8A"
+          }
+        ]
+      },
+      {
+        "id": "gen_alcohol_plant",
+        "category": "generator",
+        "era": "era_3",
+        "name": "橋仔頭酒精工場",
+        "baseCost": 35000000,
+        "costRate": 1.15,
+        "milestones": [
+          10,
+          20,
+          40,
+          60
+        ],
+        "oneLineEffect": "將新式工場分蜜後的廢糖蜜發酵蒸餾，產出高單價工業酒精。",
+        "strategicPurpose": "第三時代的終極高毛利副線。把原本賣不了多少錢的廢糖蜜轉化為工業與能源級酒精，能替衝刺 1939 年史詩產量與全島客運提供龐大資金。",
+        "recommendedTiming": "新式工場與五分車皆達 Lv.10 以上、糖蜜開始大量溢出時建設；一啟用就會成為後期資金成長最猛的印鈔機。",
+        "historicalTrivia": "1908 年橋仔頭糖廠設立臺灣第一座以分蜜糖蜜為原料的酒精工場，每日可生產 96 度酒精二萬公升，徹底改寫製糖副產物的經濟價值。二戰期間因大量生產軍用燃料酒精，於 1945 年遭盟軍猛烈轟炸。",
+        "sources": [
+          {
+            "title": "台糖高雄區處〈歷史沿革〉",
+            "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+          },
+          {
+            "title": "文化部文化資產局・國家文化資產網〈橋頭糖廠〉",
+            "url": "https://nchdb.boch.gov.tw/assets/overview/monument/20201124000003"
+          }
+        ]
+      }
+    ],
+    "buildings": [
+      {
+        "id": "bld_sugar_guild",
+        "category": "building",
+        "era": "era_1",
+        "name": "府城糖郊商行",
+        "oneLineEffect": "結算赤糖與白糖售價、追蹤國際糖價波動並觸發清末商貿事件。",
+        "strategicPurpose": "點擊 3D 場景中的商行可檢視即時糖價與處理歷史事件。在糖價高點出貨或選對商行談判策略，可縮短 20% 以上的存錢時間。",
+        "recommendedTiming": "遊戲進行約 15 分鐘解鎖「商行」分頁後自動出現在 3D 場景中，看到商行屋頂亮起燈籠提示時務必點開查看。",
+        "historicalTrivia": "清代臺灣糖業外銷由「郊商」掌握，府城三郊中的「糖郊李勝興」與北港糖郊、鹿港糖郊「金永興」皆為代表。1856 年運往華北的臺糖達 16 萬擔、值 47 萬銀元，1880 年全臺出口更達 6.4 萬公噸高峰。",
+        "sources": [
+          {
+            "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+          }
+        ]
+      },
+      {
+        "id": "bld_procurement_office",
+        "category": "building",
+        "era": "era_2",
+        "name": "原料採取區辦公室",
+        "oneLineEffect": "調整改良糖廍的產能分配比例，並管理蔗農契作與糖務局補助。",
+        "strategicPurpose": "第二時代的策略調度中心。當你要衝刺轉生資金時可偏向「精製高價糖」，要衝生產器里程碑時可偏向「大量壓榨」，彈性極高。",
+        "recommendedTiming": "第一次轉生進入紅磚改良糖廍時自動啟用；每當更換主要升級目標時，記得點進辦公室重新微調分配滑桿。",
+        "historicalTrivia": "1905 年總督府頒布〈製糖場取締規則〉並實施「原料採取區域制度」，明定區域內蔗農所種甘蔗須售予指定糖廠，不得任意運往區外或私設舊廍。這保障了新式廠原料穩定，卻也埋下日後糖廠壓價與蔗農抗爭的伏筆。",
+        "sources": [
+          {
+            "title": "國立臺灣歷史博物館典藏網〈六十三萬分一臺灣製糖廠原料採取區域圖〉",
+            "url": "https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&RNO=2004.028.1324"
+          },
+          {
+            "title": "中央研究院人社中心 GIS 專題中心〈大正八年(1919)製糖場原料採取區域圖〉",
+            "url": "https://thcts.sinica.edu.tw/themes/rd15-09141.php"
+          },
+          {
+            "title": "國史館臺灣文獻館〈日治時期糖廠的剝削手段〉",
+            "url": "https://www.th.gov.tw/Epaper_Content/236/8838/"
+          },
+          {
+            "title": "莊天賜〈臨時臺灣糖務局時期原料採取區域制度之施行（1904-1911）〉，《師大臺灣史學報》第5期，2012",
+            "url": "https://www.taih.ntnu.edu.tw/wp-content/uploads/2020/06/%E8%8E%8A%E5%A4%A9%E8%B3%9C%EF%BC%8C%E3%80%88%E8%87%A8%E6%99%82%E8%87%BA%E7%81%A3%E7%B3%96%E5%8B%99%E5%B1%80%E6%99%82%E6%9C%9F%E5%8E%9F%E6%96%99%E6%8E%A1%E5%8F%96%E5%8D%80%E5%9F%9F%E5%88%B6%E5%BA%A6%E4%B9%8B%E6%96%BD%E8%A1%8C1904-1911%E3%80%89%E3%80%8A%E5%B8%AB%E5%A4%A7%E8%87%BA%E7%81%A3%E5%8F%B2%E5%AD%B8%E5%A0%B1%E3%80%8B5%EF%BC%882012.12%EF%BC%89%EF%BC%8C%E9%A0%81-71-96%E3%80%82.pdf"
+          }
+        ]
+      },
+      {
+        "id": "bld_railway_dispatch",
+        "category": "building",
+        "era": "era_3",
+        "name": "糖鐵放射狀調度站",
+        "oneLineEffect": "在 3D 場景與分區地圖上管理專用線運蔗與營業線客運路線。",
+        "strategicPurpose": "第三時代的空間擴張中樞。向外解鎖更多放射狀蔗區路線可同時放大原料上限與客運副收入，讓五分車班次與全島產能同步爆發。",
+        "recommendedTiming": "第二次轉生進入新式糖廠後開啟；每買下 5 輛五分車蒸汽機車就進調度站開通一條新支線。",
+        "historicalTrivia": "臺灣糖業鐵路以糖廠為圓心向四周蔗田放射鋪設，分為運蔗的「專用線」與載客貨的「營業線」。戰後全盛時期總長達 2,964.6 公里，1957 至 1958 年間每日載客約 6 萬人次，是南部鄉鎮最重要的通勤動脈。",
+        "sources": [
+          {
+            "title": "維基百科〈臺灣糖業鐵路（五分車）〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E4%BA%94%E5%88%86%E8%BB%8A"
+          },
+          {
+            "title": "文化部國家文化記憶庫〈南北平行預備線〉",
+            "url": "https://tcmb.culture.tw/zh-tw/detail?indexCode=Culture_Invisible&id=159788"
+          }
+        ]
+      }
+    ],
+    "upgrades": [
+      {
+        "id": "upg_three_oxen_shift",
+        "category": "upgrade",
+        "era": "era_1",
+        "name": "一犇三牛輪班制",
+        "cost": 220,
+        "currency": "silver",
+        "oneLineEffect": "花崗岩石車壓榨速度 ×1.5，立刻紓解開局蔗汁不足。",
+        "strategicPurpose": "石車開局最容易跟不上孔明鼎的消耗。花 220 銀元直接把現有石車效率提升五成，比硬買昂貴的新石車省錢又見效快。",
+        "recommendedTiming": "花崗岩石車達到 Lv.5 且剛解鎖孔明鼎前後購買最划算。",
+        "historicalTrivia": "傳統糖廍稱三頭水牛為「一犇」，並依此編成輪班拉磨，甚至連自耕蔗農合夥集資經營的糖廍也稱為「牛犇廍」。因為拉動花崗岩石臼極耗體力，必須三牛輪替才能維持整日壓榨不斷線。",
+        "sources": [
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          }
+        ]
+      },
+      {
+        "id": "upg_bamboo_juice_pipe",
+        "category": "upgrade",
+        "era": "era_1",
+        "name": "竹管引汁溝",
+        "cost": 480,
+        "currency": "silver",
+        "oneLineEffect": "蔗汁輸送損耗歸零，花崗岩石車與五口孔明鼎產率各 +20%。",
+        "strategicPurpose": "花小錢同時強化壓榨與熬糖兩道工序，能把人工提桶倒汁的時間省下來，讓整個第一時代的現金流明顯順暢。",
+        "recommendedTiming": "買完「一犇三牛輪班制」後，在孔明鼎 Lv.3～4 時入手。",
+        "historicalTrivia": "舊式糖廍為了避免人力來回挑運蔗汁灑漏，常在石車下方鑿出「汁溝」，再以打通竹節的粗麻竹管依地勢高低接引，讓剛榨出的生蔗汁直接流進熬糖室的第一口孔明鼎內，是清代鄉間極具巧思的土法管線。",
+        "sources": [
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          }
+        ]
+      },
+      {
+        "id": "upg_fourth_pan_lime",
+        "category": "upgrade",
+        "era": "era_1",
+        "name": "第四鍋加石灰乳",
+        "cost": 850,
+        "currency": "silver",
+        "oneLineEffect": "五口孔明鼎赤糖產出倍率由 1.0× 提升至 1.35×。",
+        "strategicPurpose": "不用多蓋石車就能直接拉高赤糖產率與毛利，是跨過 2,000 銀元門檻建造「糖間漏缽」的最快跳板。",
+        "recommendedTiming": "五口孔明鼎達到 Lv.5 以上時立刻購買，買完後集中存錢開糖間漏缽。",
+        "historicalTrivia": "清代熬糖師傅發現生蔗汁偏酸，加熱容易使蔗糖轉化而不易結晶。因此在五口孔明鼎移至第四鍋時，會精準加入少許石灰乳，將酸鹼值調升至約 7.0 的中性，這道火候與比例全憑老師傅經驗掌握。",
+        "sources": [
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          }
+        ]
+      },
+      {
+        "id": "upg_sugar_grading",
+        "category": "upgrade",
+        "era": "era_1",
+        "name": "赤糖四級分選",
+        "cost": 1400,
+        "currency": "silver",
+        "oneLineEffect": "赤糖售予糖郊單價 +30%，並提高頂級「上斗」出貨比例。",
+        "strategicPurpose": "把高品質赤糖分級定價出售，不增加任何原料負擔就能讓銀元收入直接多三成，加速籌措糖間資金。",
+        "recommendedTiming": "孔明鼎買完石灰乳後、距離 2,000 銀元開糖間還需一段空檔時購入，回本時間不到兩分鐘。",
+        "historicalTrivia": "舊式糖廍熬成的含蜜赤糖並非通通混裝，而是依色澤與結晶品質細分為「上斗」、「中斗」、「卡板」、「漏菜」四個等級。品質最優的上斗直接販售，適合再加工的漏菜則送進糖間煉成白糖。",
+        "sources": [
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          }
+        ]
+      },
+      {
+        "id": "upg_wet_clay_bleaching",
+        "category": "upgrade",
+        "era": "era_1",
+        "name": "濕泥矽素脫色法",
+        "cost": 6500,
+        "currency": "silver",
+        "oneLineEffect": "一號頂級白糖比例由 5% 升至 12%，白糖整體售價 ×1.6。",
+        "strategicPurpose": "第一時代最強的毛利放大器。買下後白糖收益會瞬間躍升，讓你從原本慢慢熬錢變成高速衝刺 5 萬銀元第一次轉生。",
+        "recommendedTiming": "糖間漏缽達 Lv.4～5 時優先存錢購買，不要把錢先分散在低級石車上。",
+        "historicalTrivia": "傳統糖間煉白糖時，師傅會在漏缽頂端敷上一層細緻濕泥。許多人以為只是靠水分沖洗，其實關鍵在於粘土內含的矽素能吸附雜質並協助脫色，使最上層約 5% 結晶成為潔白高價的「一號白糖」。",
+        "sources": [
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          },
+          {
+            "title": "文化部國家文化記憶庫〈糖漏〉",
+            "url": "https://tcmb.culture.tw/zh-tw/detail?indexCode=MOCCOLLECTIONS&id=110000013751"
+          }
+        ]
+      },
+      {
+        "id": "upg_molasses_liquor_pigs",
+        "category": "upgrade",
+        "era": "era_1",
+        "name": "流蜜釀酒與酒糟養豬",
+        "cost": 18000,
+        "currency": "silver",
+        "oneLineEffect": "糖間滴落的 30% 流蜜全數轉化為副業收益，全糖廍總銀元收入 +25%。",
+        "strategicPurpose": "徹底消除糖漏脫色過程的副產物浪費，在第一次轉生前把剩餘 30% 的價值全部變現，縮短最後一哩路。",
+        "recommendedTiming": "買完「濕泥矽素脫色法」、糖間漏缽 Lv.8 以上且準備衝刺 5 萬銀元轉生前購入。",
+        "historicalTrivia": "一缸糖漏煉完一至四號白糖後，底部還會滴出約 30% 的濃稠「流蜜」。昔日臺灣糖間絕不浪費，把流蜜發酵釀成燒酒出售，釀酒剩下的酒糟再拿去餵豬，形成早年農村零廢棄的副產物循環。",
+        "sources": [
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          }
+        ]
+      },
+      {
+        "id": "upg_shunhe_yokohama",
+        "category": "upgrade",
+        "era": "era_1",
+        "name": "順和行直航橫濱",
+        "cost": 35000,
+        "currency": "silver",
+        "oneLineEffect": "省去香港、上海轉運抽成，全糖品外銷結算價 ×1.45。",
+        "strategicPurpose": "第一時代後段爆發力最高的商貿升級，若想在第一次轉生多領幾份「糖業股權」，買下這項再多跑幾分鐘非常划算。",
+        "recommendedTiming": "累計收益接近 4 萬銀元、想拉高首輪「糖業股權」結算量時入手。",
+        "historicalTrivia": "清末打狗糖業富商陳福謙創立「順和行」，原經香港、上海轉售臺糖，卻受制於下游與高昂運費。1870 年他果斷試航日本橫濱直接對接日商大獲成功，1874 年更在橫濱設分棧，開創臺糖直銷日本盛世。",
+        "sources": [
+          {
+            "title": "故事 StoryStudio〈雄霸一方的糖業富商，卻黯然消失商業舞臺：兩個高雄陳家的競逐〉",
+            "url": "https://storystudio.tw/article/gushi/chen-fu-chien"
+          }
+        ]
+      },
+      {
+        "id": "upg_rose_bamboo_cane",
+        "category": "upgrade",
+        "era": "era_2",
+        "name": "引進夏威夷玫瑰竹蔗",
+        "cost": 28000,
+        "currency": "silver",
+        "oneLineEffect": "甘蔗含糖量與田間產量 ×1.6，並降低病蟲害隨機事件損失。",
+        "strategicPurpose": "從源頭改良甘蔗品種，讓每一車運進改良糖廍的甘蔗都能榨出更多糖分，同時替後續高產鐵磨打好原料底氣。",
+        "recommendedTiming": "進入第二時代、買下前 2 座歐式鐵磨後立刻購買。",
+        "historicalTrivia": "臺灣最早種植的是 1661 年自福建引進的竹蔗，但 1896 年爆發黑穗病重創蔗園。日治初期自夏威夷引進「玫瑰竹蔗（Rose Bamboo）」取代，因其含糖高且產量佳，至 1912 年一度佔全臺蔗作總面積 96.16%。",
+        "sources": [
+          {
+            "title": "胡金勝〈百年育蔗生生不息－臺灣蔗種之母：PT43-52〉，《台糖通訊》2023年4月號",
+            "url": "https://www.taisugar.com.tw/monthly/CPN.aspx?ms=1493&p=13389145&s=13389152"
+          }
+        ]
+      },
+      {
+        "id": "upg_sugar_subsidy_1902",
+        "category": "upgrade",
+        "era": "era_2",
+        "name": "糖業獎勵規則補助",
+        "cost": 80000,
+        "currency": "silver",
+        "oneLineEffect": "歐式鐵磨壓榨機與石油／蒸汽發動機組建造成本永久 -15%。",
+        "strategicPurpose": "大幅壓低第二時代兩大主力設備的指數成長門檻，讓你能更早用批次購買衝過 15 級與 25 級的 ×2 翻倍里程碑。",
+        "recommendedTiming": "鐵磨 Lv.5 左右、尚未開始大量疊高發動機組之前盡早買下，越早買省越多。",
+        "historicalTrivia": "1901 年 9 月新渡戶稻造向臺灣總督府提出《糖業改良意見書》，從品種、製糖與市場三方面建言改革。總督府據此於 1902 年 6 月 14 日頒布〈糖業獎勵規則〉，提供機具補助與開墾獎勵，引爆改良與新式糖廠投資潮。",
+        "sources": [
+          {
+            "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+          }
+        ]
+      },
+      {
+        "id": "upg_daimokuko_training",
+        "category": "upgrade",
+        "era": "era_2",
+        "name": "大目降糖業講習所技師",
+        "cost": 180000,
+        "currency": "silver",
+        "oneLineEffect": "全廠加工效率 +35%，並解鎖更精細的「產能分配」微調幅度。",
+        "strategicPurpose": "引進受過近代化訓練的製糖技師，讓第二時代的整體產率曲線更平滑，減少切換設備時的空窗期。",
+        "recommendedTiming": "石油／蒸汽發動機組達 Lv.5、準備鋪設輕便臺車道之前購入。",
+        "historicalTrivia": "臨時臺灣糖務局評估南部水源與交通後，於 1903 年 5 月在今臺南新化設立「大目降甘蔗試作場」，1905 年 2 月成立「糖業講習所」並進駐分析所，鄰近虎頭埤取水，成為臺灣近代製糖技術與育種人才的搖籃。",
+        "sources": [
+          {
+            "title": "國立成功大學碩士論文摘要〈從「場」到「所」─臺灣總督府糖業試驗機構之變遷〉",
+            "url": "https://researchoutput.ncku.edu.tw/zh/studentTheses/%E5%BE%9E%E5%A0%B4%E5%88%B0%E6%89%80%E8%87%BA%E7%81%A3%E7%B8%BD%E7%9D%A3%E5%BA%9C%E7%B3%96%E6%A5%AD%E8%A9%A6%E9%A9%97%E6%A9%9F%E6%A7%8B%E4%B9%8B%E8%AE%8A%E9%81%B7/"
+          }
+        ]
+      },
+      {
+        "id": "upg_raw_material_zone",
+        "category": "upgrade",
+        "era": "era_2",
+        "name": "原料採取區域劃定",
+        "cost": 360000,
+        "currency": "silver",
+        "oneLineEffect": "甘蔗供應上限 ×1.8，但須留意蔗農契作滿意度事件。",
+        "strategicPurpose": "確保改良糖廍在全速運轉時絕不斷料，是第二時代中段衝破百萬資金的強力引擎；代價是後續事件需謹慎平衡收購價。",
+        "recommendedTiming": "輕便臺車道 Lv.3 以上、發現原料供應跟不上鐵磨與發動機時購買。",
+        "historicalTrivia": "總督府自 1905 年起透過〈製糖場取締規則〉施行原料採取區域制度，劃定各糖廠專屬採蔗範圍，嚴禁蔗農將甘蔗賣往區外。此舉讓新式廠免於搶料危機，但也造成糖廠壟斷定價權，屢屢引發農民不滿。",
+        "sources": [
+          {
+            "title": "國立臺灣歷史博物館典藏網〈六十三萬分一臺灣製糖廠原料採取區域圖〉",
+            "url": "https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&RNO=2004.028.1324"
+          },
+          {
+            "title": "中央研究院人社中心 GIS 專題中心〈大正八年(1919)製糖場原料採取區域圖〉",
+            "url": "https://thcts.sinica.edu.tw/themes/rd15-09141.php"
+          },
+          {
+            "title": "國史館臺灣文獻館〈日治時期糖廠的剝削手段〉",
+            "url": "https://www.th.gov.tw/Epaper_Content/236/8838/"
+          },
+          {
+            "title": "莊天賜〈臨時臺灣糖務局時期原料採取區域制度之施行（1904-1911）〉，《師大臺灣史學報》第5期，2012",
+            "url": "https://www.taih.ntnu.edu.tw/wp-content/uploads/2020/06/%E8%8E%8A%E5%A4%A9%E8%B3%9C%EF%BC%8C%E3%80%88%E8%87%A8%E6%99%82%E8%87%BA%E7%81%A3%E7%B3%96%E5%8B%99%E5%B1%80%E6%99%82%E6%9C%9F%E5%8E%9F%E6%96%99%E6%8E%A1%E5%8F%96%E5%8D%80%E5%9F%9F%E5%88%B6%E5%BA%A6%E4%B9%8B%E6%96%BD%E8%A1%8C1904-1911%E3%80%89%E3%80%8A%E5%B8%AB%E5%A4%A7%E8%87%BA%E7%81%A3%E5%8F%B2%E5%AD%B8%E5%A0%B1%E3%80%8B5%EF%BC%882012.12%EF%BC%89%EF%BC%8C%E9%A0%81-71-96%E3%80%82.pdf"
+          }
+        ]
+      },
+      {
+        "id": "upg_double_iron_crushing",
+        "category": "upgrade",
+        "era": "era_2",
+        "name": "二重歐式鐵磨壓榨",
+        "cost": 750000,
+        "currency": "silver",
+        "oneLineEffect": "歐式鐵磨壓榨機產量 ×1.75，並額外提升白糖結晶純度 +15%。",
+        "strategicPurpose": "把改良糖廍的壓榨潛力推向極限，使鐵磨在整個第二時代後半段持續維持最高性價比。",
+        "recommendedTiming": "鐵磨達到 Lv.15 里程碑後立刻購買，雙重倍率疊加會讓資金瞬間起飛。",
+        "historicalTrivia": "在 1905 至 1911 年改良糖廍全盛期（全臺達 74 家），較具規模的廠房將兩組歐式鐵磨串聯壓榨並搭配蒸汽動力，日壓量可從 20 餘噸拉升至上百噸，成為傳統糖廍過渡到大型新式工場的關鍵技術橋梁。",
+        "sources": [
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          },
+          {
+            "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+          }
+        ]
+      },
+      {
+        "id": "upg_kannon_blessing",
+        "category": "upgrade",
+        "era": "era_2",
+        "name": "橋仔頭黑銅聖觀音鎮廠",
+        "cost": 1600000,
+        "currency": "silver",
+        "oneLineEffect": "全廠夜間與離線穩定度 +20%，並使災害型隨機事件負面效果減半。",
+        "strategicPurpose": "第二時代後期將面臨暴風雨等重創事件，這項升級既能穩固 20% 永久收益，又能當成防災保險，避免轉生前夕功虧一簣。",
+        "recommendedTiming": "累計資金突破 200 萬、準備衝刺 500 萬會社化門檻前入手。",
+        "historicalTrivia": "1902 年 8 月 18 日，臺灣製糖社長鈴木藤三郎為慰藉離鄉技師並拉近與臺灣農民的情感，託人蒐集古銅鏡、仿日本奈良藥師寺風格鑄造聖觀音銅像祀立於橋仔頭，面朝製糖工場凝視廠房，祈願開工平安順利。",
+        "sources": [
+          {
+            "title": "台糖官網〈橋頭糖廠黑銅聖觀音〉",
+            "url": "https://www.taisugar.com.tw/chinese/Attractions_detail.aspx?n=10048&s=9&p=2"
+          },
+          {
+            "title": "台糖高雄區處〈歷史沿革〉",
+            "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+          }
+        ]
+      },
+      {
+        "id": "upg_ox_to_rail_switch",
+        "category": "upgrade",
+        "era": "era_2",
+        "name": "牛牽輕便車道接軌",
+        "cost": 3200000,
+        "currency": "silver",
+        "oneLineEffect": "762mm 輕便臺車道效率 ×2.0，且第二次轉生可額外多獲 15% 近代工藝點數。",
+        "strategicPurpose": "第二時代的壓軸跳板升級。不只加速最後一段集資，更能直接放大轉生結算的「近代工藝點數」，進第三時代開局快人一步。",
+        "recommendedTiming": "準備進行第二次轉生「會社化」前務必買下，千萬別跳過。",
+        "historicalTrivia": "橋仔頭糖廠於 1903 年先以牛牽輕便車在蔗田間鋪設窄軌，累積路線測繪與路基經驗後，1907 年順利升級為蒸汽機車牽引的五分車。這種先牛車、後火車的漸進接軌，大幅降低了早期鋪設糖鐵的風險。",
+        "sources": [
+          {
+            "title": "台糖高雄區處〈歷史沿革〉",
+            "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+          },
+          {
+            "title": "維基百科〈臺灣糖業鐵路（五分車）〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E4%BA%94%E5%88%86%E8%BB%8A"
+          }
+        ]
+      },
+      {
+        "id": "upg_bagasse_boiler",
+        "category": "upgrade",
+        "era": "era_3",
+        "name": "蔗渣鍋爐燃料循環",
+        "cost": 4800000,
+        "currency": "silver",
+        "oneLineEffect": "壓榨後的蔗渣自動回送鍋爐當燃料，免除燃料瓶頸且全廠產能 ×1.4。",
+        "strategicPurpose": "第三時代最優先的自動化升級。免去燃料短缺微管理，讓五步驟新式工場能 24 小時穩定滿載，把精力集中在鋪設五分車鐵道。",
+        "recommendedTiming": "建造 3～5 座橋仔頭式新式工場後立刻購買。",
+        "historicalTrivia": "新式糖廠每日壓榨數百至上千公噸甘蔗，若單靠煤炭燒鍋爐成本驚人。糖廠巧妙將壓榨完的乾燥「蔗渣」送回鍋爐充當主要燃料，產生高壓蒸汽驅動壓榨與蒸發設備，達成自給自足的熱能循環。",
+        "sources": [
+          {
+            "title": "林茂益、蔡育文〈說糖解惑—以前老祖宗使用石車或廍車壓榨甘蔗〉，《台糖通訊》2014年3月號",
+            "url": "https://www.taisugar.com.tw/Monthly/CPN.aspx?ms=1380&p=13384781&s=13384804"
+          },
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          }
+        ]
+      },
+      {
+        "id": "upg_four_stage_maceration",
+        "category": "upgrade",
+        "era": "era_3",
+        "name": "四重壓榨與浸漬水",
+        "cost": 12000000,
+        "currency": "silver",
+        "oneLineEffect": "橋仔頭式新式工場壓榨產率 ×1.65，大幅減少蔗渣殘留糖分。",
+        "strategicPurpose": "將新式工場的壓榨段推向近代化工廠標準，不必額外增加五分車運量就能讓白糖與糖蜜雙雙大漲。",
+        "recommendedTiming": "買完「蔗渣鍋爐燃料循環」、新式工場達 Lv.8～10 時購買。",
+        "historicalTrivia": "現代台糖虎尾與善化糖廠至今仍採四重壓榨工藝：第一重得初榨汁，後面各重逆流加入前段稀汁，並在第四重蔗渣前噴灑 50 至 60℃ 的凝結水（浸漬水）反覆壓榨，把甘蔗細胞裡最後一絲糖分都洗榨出來。",
+        "sources": [
+          {
+            "title": "林茂益、蔡育文〈說糖解惑—以前老祖宗使用石車或廍車壓榨甘蔗〉，《台糖通訊》2014年3月號",
+            "url": "https://www.taisugar.com.tw/Monthly/CPN.aspx?ms=1380&p=13384781&s=13384804"
+          }
+        ]
+      },
+      {
+        "id": "upg_ciaotou_foundry",
+        "category": "upgrade",
+        "era": "era_3",
+        "name": "橋仔頭鑄物工場自製機件",
+        "cost": 28000000,
+        "currency": "silver",
+        "oneLineEffect": "所有第三時代生產器建造成本永久 -12%，維修與保養零停機。",
+        "strategicPurpose": "第三時代設備單價高達數千萬，越早蓋起鑄物工場自製齒輪與壓榨軸，後續衝刺五分車與酒精工場的 25 級里程碑就越輕鬆。",
+        "recommendedTiming": "剛解鎖五分車蒸汽機車、準備進軍橋仔頭酒精工場之前購入。",
+        "historicalTrivia": "1909 年臺灣製糖在橋仔頭設立「鑄物工場」，專門鑄造與維修製糖重型機械與鐵道零件，不必事事遠渡重洋向歐美訂貨。這座附屬工場日後更演變為臺灣機械公司前身，奠定南臺灣重工業根基。",
+        "sources": [
+          {
+            "title": "台糖高雄區處〈歷史沿革〉",
+            "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+          }
+        ]
+      },
+      {
+        "id": "upg_java_poj_cane",
+        "category": "upgrade",
+        "era": "era_3",
+        "name": "爪哇大莖種 POJ 換血",
+        "cost": 85000000,
+        "currency": "silver",
+        "oneLineEffect": "甘蔗單位含糖量與抗風抗病力 ×1.8，五分車每班運載價值大增。",
+        "strategicPurpose": "取代容易感染赤腐病與風折的舊蔗種，是第三時代中後期突破億級收益的必備農業科技升級。",
+        "recommendedTiming": "五分車蒸汽機車達 Lv.10、準備衝刺酒精工場與營業線客運時購買。",
+        "historicalTrivia": "1920 年代玫瑰竹蔗因感染赤腐病、萎縮病且易遭颱風折斷而衰退，臺灣遂自爪哇陸續引進抗病又粗壯的大莖 POJ 品種全面換血。至 1940 年代初期，爪哇大莖種已佔全臺蔗作總面積 65% 至 70%。",
+        "sources": [
+          {
+            "title": "胡金勝〈百年育蔗生生不息－臺灣蔗種之母：PT43-52〉，《台糖通訊》2023年4月號",
+            "url": "https://www.taisugar.com.tw/monthly/CPN.aspx?ms=1493&p=13389145&s=13389152"
+          }
+        ]
+      },
+      {
+        "id": "upg_centrifugal_sugar",
+        "category": "upgrade",
+        "era": "era_3",
+        "name": "離心分蜜機連續結晶",
+        "cost": 200000000,
+        "currency": "silver",
+        "oneLineEffect": "新式工場白糖產出 ×1.7，同時橋仔頭酒精工場原料糖蜜供給 ×1.5。",
+        "strategicPurpose": "一次打通白糖與工業酒精兩條高價值終端產線，讓第三時代的雙引擎全面進入高速複利期。",
+        "recommendedTiming": "橋仔頭酒精工場達 Lv.5 以上時購買，能立刻看見資金與產糖量雙雙暴衝。",
+        "historicalTrivia": "過去糖間靠漏缽與濕泥自然滴漏脫色得花上數週，新式糖廠改以高速旋轉的「離心分蜜機」將糖膏中的結晶砂糖與糖蜜瞬間分離，不只讓白糖品質均勻潔淨，更源源不絕供應酒精工場穩定原料。",
+        "sources": [
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          },
+          {
+            "title": "台糖高雄區處〈歷史沿革〉",
+            "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+          }
+        ]
+      },
+      {
+        "id": "upg_yenshui_passenger_line",
+        "category": "upgrade",
+        "era": "era_3",
+        "name": "鹽水港營業線客運",
+        "cost": 500000000,
+        "currency": "silver",
+        "oneLineEffect": "全體會社收益 ×1.75，並解鎖全島糖鐵客運與 1939 史詩主線衝刺。",
+        "strategicPurpose": "把原本只在製糖期運蔗的五分車變成全年營運的鄉鎮客運，提供極強的全域乘數，是達成 141.87 萬公噸主線的關鍵里程碑。",
+        "recommendedTiming": "五分車蒸汽機車 Lv.15、酒精工場 Lv.10 後集中資金解鎖。",
+        "historicalTrivia": "1909 年 5 月 20 日，鹽水港製糖「新營至岸內」路線開辦臺灣糖鐵首條長期客運營業線。戰後糖鐵總長達 2,964.6 公里，1957 至 1958 年全盛時期每日載客約 6 萬人，直到 1982 年北港線停駛才畫下句點。",
+        "sources": [
+          {
+            "title": "維基百科〈臺灣糖業鐵路（五分車）〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E4%BA%94%E5%88%86%E8%BB%8A"
+          }
+        ]
+      },
+      {
+        "id": "upg_north_south_reserve_line",
+        "category": "upgrade",
+        "era": "era_3",
+        "name": "南北平行預備線聯網",
+        "cost": 2500000000,
+        "currency": "silver",
+        "oneLineEffect": "串聯各區糖廠五分車幹線，全島糖產與酒精收益 ×2.2。",
+        "strategicPurpose": "第三時代終極網路效應升級。把原本各自獨立的放射狀糖鐵串成縱貫西部的備援大網，一舉衝破史詩主線與所有後期成就。",
+        "recommendedTiming": "開通「鹽水港營業線客運」後、朝 1939 年最高產量里程碑最後衝刺時購買。",
+        "historicalTrivia": "戰後台糖為確保縱貫鐵路受損時仍有備援運能，動員串聯各廠五分車路線，於 1950 年代建成從臺中直通屏東的「南北平行預備線」，成為冷戰時期臺灣獨一無二的窄軌縱貫鐵道奇蹟。",
+        "sources": [
+          {
+            "title": "文化部國家文化記憶庫〈南北平行預備線〉",
+            "url": "https://tcmb.culture.tw/zh-tw/detail?indexCode=Culture_Invisible&id=159788"
+          },
+          {
+            "title": "維基百科〈臺灣糖業鐵路（五分車）〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E4%BA%94%E5%88%86%E8%BB%8A"
+          }
+        ]
+      }
+    ],
+    "prestiges": [
+      {
+        "id": "prestige_era2_improved_mill",
+        "category": "prestige",
+        "era": "era_1",
+        "targetEra": "era_2",
+        "currencyId": "equity",
+        "currencyName": "糖業股權",
+        "formulaDesc": "floor(10 × √(累計銀元 / 50,000))",
+        "name": "第一層轉生｜改組「改良糖廍」",
+        "oneLineEffect": "重置銀元與舊式設備，依累計收益結算「糖業股權」，換上紅磚蒸汽 3D 場景並自動接管舊工序。",
+        "strategicPurpose": "當第一時代靠手動與舊石車成長變慢時，改組能把累計財富化為永久產率乘數，並解鎖榨出率 68% 的歐式鐵磨、蒸汽動力與產能分配。轉生後 30 秒內就會明顯比首輪快上許多。",
+        "recommendedTiming": "累計銀元達 5 萬（可領 10 股權）即可首次改組；若剛買完「順和行直航橫濱」，多等 2～3 分鐘衝到 14～18 股權再轉生最舒服。",
+        "historicalTrivia": "1902 年〈糖業獎勵規則〉頒布後，面對新式糖廠來勢洶洶，許多臺灣本地資本家將舊式茅草糖廍合股改組為「改良糖廍」，改建紅磚廠房並引進歐式鐵磨，1905 年僅 4 家，至 1911 年全盛期暴增至 74 家。",
+        "sources": [
+          {
+            "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+          },
+          {
+            "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+            "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+          }
+        ]
+      },
+      {
+        "id": "prestige_era3_modern_corp",
+        "category": "prestige",
+        "era": "era_2",
+        "targetEra": "era_3",
+        "currencyId": "craft_points",
+        "currencyName": "近代工藝點數",
+        "formulaDesc": "floor(5 × ∛(累計資金 / 5,000,000))",
+        "name": "第二層轉生｜會社化「新式糖廠」",
+        "oneLineEffect": "保留糖業股權並結算「近代工藝點數」，進駐鋼青夜色新式糖廠，解鎖五分車放射狀鐵道與酒精工場。",
+        "strategicPurpose": "第二時代的改良糖廍有產能天花板，唯有會社化進入五步驟連續製糖與蒸汽鐵道運輸，才能把產量推向百萬公噸等級並開啟酒精副線。",
+        "recommendedTiming": "累計資金達 500 萬並買下「牛牽輕便車道接軌」（多拿 15% 工藝點數）後即可進行會社化。",
+        "historicalTrivia": "1900 年臺灣製糖株式會社成立、1902 年橋仔頭工場開工後，大型新式製糖會社迅速崛起，新式工場從 1908 年的 8 間增至 1912 年的 29 間，搭配 762 毫米五分車鐵道，徹底重塑中南部平原的地景與經濟。",
+        "sources": [
+          {
+            "title": "台糖官網〈【文化景觀】橋頭糖廠〉",
+            "url": "https://www.taisugar.com.tw/Chinese/CP2.aspx?n=10878"
+          },
+          {
+            "title": "台糖高雄區處〈歷史沿革〉",
+            "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+          },
+          {
+            "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+          }
+        ]
+      },
+      {
+        "id": "milestone_1939_peak",
+        "category": "milestone",
+        "era": "era_3",
+        "name": "史詩主線｜1939 年臺灣糖產最高紀錄",
+        "oneLineEffect": "累計產糖量突破 141 萬 8,731 公噸，解鎖「百年糖業總督」榮譽與自由切換三時代 3D 配色收藏。",
+        "strategicPurpose": "第三時代的終極主線目標，對照臺灣真實歷史糖產尺度（1644 年 90 萬斤 → 1880 年 7.28 萬公噸 → 1939 年 141.87 萬公噸），達成後仍可自由經營收集完整圖鑑。",
+        "recommendedTiming": "開通「鹽水港營業線客運」與「南北平行預備線聯網」，並將新式工場、五分車、酒精工場同步推上高階里程碑後自然達成。",
+        "historicalTrivia": "1939 年臺灣砂糖產量衝上 141 萬 8,731 公噸的歷史最高紀錄，成為全球舉足輕重的糖業重鎮。從荷治時期 1644 年約 90 萬斤起步，臺灣用了近三百年才堆疊出這座難以超越的「糖金時代」巔峰。",
+        "sources": [
+          {
+            "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+          },
+          {
+            "title": "台糖官網〈【文化景觀】橋頭糖廠〉",
+            "url": "https://www.taisugar.com.tw/Chinese/CP2.aspx?n=10878"
+          }
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "id": "evt_1876_global_shortage",
+      "era": "era_1",
+      "yearRef": "1876 年",
+      "category": "market",
+      "title": "西印度與法國歉收，糖價暴漲",
+      "narrative": "府城糖郊急報：大洋彼岸的西印度群島甘蔗與法國甜菜同時歉收，洋船紛紛湧向安平與打狗搶購臺糖！倉庫裡那批赤糖與白糖瞬間成了搶手貨。",
+      "choices": [
+        {
+          "id": "sell_all_now",
+          "label": "趁高價全數出貨給府城糖郊",
+          "effectSummary": "立即獲得等同 45 秒產出的銀元，並使接下來 90 秒糖價 +40%。",
+          "effectSpec": {
+            "instantSilverSec": 45,
+            "priceMult": 1.4,
+            "durationSec": 90
+          }
+        },
+        {
+          "id": "rush_white_sugar",
+          "label": "日夜趕工，將赤糖轉進糖漏精製白糖",
+          "effectSummary": "接下來 120 秒白糖產率 ×1.8，但赤糖暫時減少 30%。",
+          "effectSpec": {
+            "whiteSugarMult": 1.8,
+            "brownSugarMult": 0.7,
+            "durationSec": 120
+          }
+        }
+      ],
+      "historicalBasis": "1876 年西印度群島甘蔗與法國甜菜同時歉收，國際糖價飆升，直接刺激臺灣蔗糖出口大增並一路推升至 1880 年 7.28 萬公噸的清代高峰。",
+      "adaptationNote": "史實背景與年份為真；事件中「立即出貨或趕製白糖」的兩難選項與秒級數值倍率為遊戲改編。",
+      "sources": [
+        {
+          "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+        }
+      ]
+    },
+    {
+      "id": "evt_1884_price_crash",
+      "era": "era_1",
+      "yearRef": "1884 年",
+      "category": "market",
+      "title": "糖價腰斬！外商趁低搶購",
+      "narrative": "國際糖市反轉，赤糖行情竟從每擔 2.8 元重摔到 1.5 元！安平與打狗的洋行買辦登門壓價，想把你的庫存整批收走。",
+      "choices": [
+        {
+          "id": "hold_stock",
+          "label": "咬牙囤貨等待回溫",
+          "effectSummary": "接下來 60 秒銀元收入 -35%，但結束後獲得 120 秒「稀缺反彈」售價 +55%。",
+          "effectSpec": {
+            "phase1SilverMult": 0.65,
+            "phase1Sec": 60,
+            "phase2PriceMult": 1.55,
+            "phase2Sec": 120
+          }
+        },
+        {
+          "id": "sell_discount",
+          "label": "折價變現，保住牛車與師傅工錢",
+          "effectSummary": "立即換取 20 秒銀元現金，接下來 60 秒全廠生產速度 +20%。",
+          "effectSpec": {
+            "instantSilverSec": 20,
+            "prodMult": 1.2,
+            "durationSec": 60
+          }
+        }
+      ],
+      "historicalBasis": "1884 年臺灣糖價自每擔 2.8 元大幅跌落至 1.5 元，引發外國糖商來臺低價搶購。",
+      "adaptationNote": "1884 年糖價由 2.8 元跌至 1.5 元為史實；囤貨反彈與折價保工錢之策略分歧為遊戲改編。",
+      "sources": [
+        {
+          "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+        }
+      ]
+    },
+    {
+      "id": "evt_1884_sino_french_blockade",
+      "era": "era_1",
+      "yearRef": "1884–1885 年",
+      "category": "war",
+      "title": "中法戰爭封鎖港口與加收釐金",
+      "narrative": "法軍艦隊封鎖臺灣海面，安平港帆影稀疏，官府又為了軍費加收釐金；原本常駐打狗的英國與澳洲糖商紛紛打包撤離。",
+      "choices": [
+        {
+          "id": "switch_north_china",
+          "label": "改走府城糖郊舊線，伺機運往華北",
+          "effectSummary": "接下來 90 秒外銷收益 -25%，但避開洋商違約，事件結束贈送 1 張「糖郊信譽」永久 +2% 售價。",
+          "effectSpec": {
+            "silverMult": 0.75,
+            "durationSec": 90,
+            "permanentPriceBonus": 0.02
+          }
+        },
+        {
+          "id": "brew_molasses_local",
+          "label": "暫停遠洋出貨，改把流蜜釀酒內銷",
+          "effectSummary": "接下來 90 秒白糖收益 -40%，但副產物收益 ×2.2 穩定撐過封鎖期。",
+          "effectSpec": {
+            "whiteSugarMult": 0.6,
+            "molassesMult": 2.2,
+            "durationSec": 90
+          }
+        }
+      ],
+      "historicalBasis": "中法戰爭期間法軍封鎖臺灣港口，清廷加徵釐金，導致原本活躍於南臺灣的澳洲與英國糖商退出市場。",
+      "adaptationNote": "港口封鎖、加收釐金與英澳糖商退出為史實；內銷釀酒與糖郊信譽增益為遊戲改編。",
+      "sources": [
+        {
+          "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+        }
+      ]
+    },
+    {
+      "id": "evt_anping_tait_hong",
+      "era": "era_1",
+      "yearRef": "1860–1880 年代",
+      "category": "market",
+      "title": "安平英商德記洋行登門簽約",
+      "narrative": "來自安平五大洋行之一的德記洋行買辦帶著樣本瓶前來，開出比本地市價略高的收購合約，但要求你保證這批白糖全數達二號以上標準。",
+      "choices": [
+        {
+          "id": "sign_strict_contract",
+          "label": "簽下高標準外銷合約",
+          "effectSummary": "接下來 100 秒白糖售價 +50%，但石車與漏缽消耗速度 +20%。",
+          "effectSpec": {
+            "whitePriceMult": 1.5,
+            "caneConsumeMult": 1.2,
+            "durationSec": 100
+          }
+        },
+        {
+          "id": "decline_keep_guild",
+          "label": "婉拒洋行，維持府城糖郊穩健出貨",
+          "effectSummary": "接下來 100 秒全糖廍穩定產出 +15%，無額外原料負擔。",
+          "effectSpec": {
+            "prodMult": 1.15,
+            "durationSec": 100
+          }
+        }
+      ],
+      "historicalBasis": "1858 年《天津條約》後臺灣開放安平、打狗等口岸通商，英商德記洋行與怡記、和記、東興、唻記並稱安平五大洋行，主要出口糖、樟腦與茶葉。",
+      "adaptationNote": "安平五大洋行與德記洋行出口臺糖為史實；買辦上門要求二號白糖品質合約為遊戲改編。",
+      "sources": [
+        {
+          "title": "文化部國家文化記憶庫〈英商德記洋行〉",
+          "url": "https://tcmb.culture.tw/zh-tw/detail?indexCode=Culture_Place&id=291472"
+        },
+        {
+          "title": "故事 StoryStudio〈見證開港通商後的洋行時代：德記洋行〉",
+          "url": "https://storystudio.tw/article/gushi/tait-marketing-distribution"
+        }
+      ]
+    },
+    {
+      "id": "evt_shunhe_yokohama_ship",
+      "era": "era_1",
+      "yearRef": "1870–1874 年",
+      "category": "market",
+      "title": "順和行北上橫濱的直航船位",
+      "narrative": "打狗富商陳福謙的「順和行」正準備裝船直航日本橫濱，不用再繞道香港、上海被抽一手運費！船長問你要不要併櫃分攤艙位。",
+      "choices": [
+        {
+          "id": "join_cargo",
+          "label": "出資併櫃直航日本",
+          "effectSummary": "花費當前 15% 銀元，45 秒後船隊返航帶回等同 90 秒產出的豐厚銀元。",
+          "effectSpec": {
+            "costPercentSilver": 0.15,
+            "delaySec": 45,
+            "rewardSilverSec": 90
+          }
+        },
+        {
+          "id": "observe_route",
+          "label": "先派帳房隨船打聽日本行情",
+          "effectSummary": "無須花費，接下來 120 秒所有糖品售價 +20%。",
+          "effectSpec": {
+            "priceMult": 1.2,
+            "durationSec": 120
+          }
+        }
+      ],
+      "historicalBasis": "陳福謙於 1870 年起嘗試將臺糖直接運往日本橫濱，免去經香港、上海轉運的成本與下游鉗制，1874 年更在橫濱設立分棧。",
+      "adaptationNote": "陳福謙與順和行直航橫濱為史實；與玩家糖廍併櫃分攤船位為遊戲改編。",
+      "sources": [
+        {
+          "title": "故事 StoryStudio〈雄霸一方的糖業富商，卻黯然消失商業舞臺：兩個高雄陳家的競逐〉",
+          "url": "https://storystudio.tw/article/gushi/chen-fu-chien"
+        }
+      ]
+    },
+    {
+      "id": "evt_spring_drought",
+      "era": "era_1",
+      "yearRef": "清末冬春乾季",
+      "category": "weather",
+      "title": "嘉南春旱，竹蔗含水偏低",
+      "narrative": "入冬以來滴雨未下，田裡的竹蔗雖然甜度略升，但蔗莖乾硬難壓，牛隻拉動花崗岩石車時氣喘吁吁。",
+      "choices": [
+        {
+          "id": "rest_oxen",
+          "label": "縮短每班工時，加餵蔗葉與清水護牛",
+          "effectSummary": "接下來 60 秒石車速度 -15%，但之後 120 秒牛力充沛、石車速度 +35%。",
+          "effectSpec": {
+            "phase1MillMult": 0.85,
+            "phase1Sec": 60,
+            "phase2MillMult": 1.35,
+            "phase2Sec": 120
+          }
+        },
+        {
+          "id": "boil_concentrated",
+          "label": "趁蔗汁糖度高，直接縮短熬糖火候",
+          "effectSummary": "接下來 90 秒孔明鼎熬糖速度 +30%，但甘蔗採收速度 -10%。",
+          "effectSpec": {
+            "panMult": 1.3,
+            "caneMult": 0.9,
+            "durationSec": 90
+          }
+        }
+      ],
+      "historicalBasis": "臺灣南部冬春原為乾季，也是傳統糖廍壓榨製糖期；甘蔗在乾季成熟含糖率較高，但過乾會使蔗莖纖維變硬、增加傳統石車獸力負荷。",
+      "adaptationNote": "南部冬春製糖與乾季特性為史實背景；具體工時調配與數值波動為遊戲改編。",
+      "sources": [
+        {
+          "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+          "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+        },
+        {
+          "title": "林茂益、蔡育文〈說糖解惑—以前老祖宗使用石車或廍車壓榨甘蔗〉，《台糖通訊》2014年3月號",
+          "url": "https://www.taisugar.com.tw/Monthly/CPN.aspx?ms=1380&p=13384781&s=13384804"
+        }
+      ]
+    },
+    {
+      "id": "evt_guild_shareholder_dispute",
+      "era": "era_1",
+      "yearRef": "清末糖廍合股",
+      "category": "society",
+      "title": "牛掛廍股東要求季中分紅",
+      "narrative": "幾位合股的佃農與小業主見今年糖煙興旺，提議趁農曆年前先結算一部分赤糖分紅，但你正想把銀元留著添購糖間漏缽。",
+      "choices": [
+        {
+          "id": "share_dividend",
+          "label": "大方分紅，穩住佃農向心力",
+          "effectSummary": "扣除當前 10% 銀元，接下來 150 秒甘蔗採收與石車速度全面 +30%。",
+          "effectSpec": {
+            "costPercentSilver": 0.1,
+            "prodMult": 1.3,
+            "durationSec": 150
+          }
+        },
+        {
+          "id": "reinvest_promise",
+          "label": "說服股東把盈餘轉成來年設備股",
+          "effectSummary": "保住全部銀元，接下來 90 秒升級費用暫時 -10%，但甘蔗產出微降 10%。",
+          "effectSpec": {
+            "upgradeDiscount": 0.1,
+            "caneMult": 0.9,
+            "durationSec": 90
+          }
+        }
+      ],
+      "historicalBasis": "清代臺灣糖廍有「牛掛廍」（小業主與佃農合股）、「牛犇廍」、「公家廍」（約 5 至 12 股）與「頭家廍」等多元合股經營型態。",
+      "adaptationNote": "牛掛廍合股制度為史實；季中股東分紅協商情節為遊戲改編。",
+      "sources": [
+        {
+          "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+          "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+        }
+      ]
+    },
+    {
+      "id": "evt_1896_smut_disease",
+      "era": "era_2",
+      "yearRef": "1896–1905 年",
+      "category": "weather",
+      "title": "傳統竹蔗爆發黑穗病",
+      "narrative": "田間巡視員急忙回報：舊有的福建竹蔗出現大量黑穗病株，蔗梢長出焦黑鞭狀物，若不趕緊換種，明年原料將大幅縮水！",
+      "choices": [
+        {
+          "id": "adopt_rose_bamboo",
+          "label": "緊急向試作場調撥夏威夷玫瑰竹蔗苗",
+          "effectSummary": "花費當前 12% 資金，立即消除病害並獲得 180 秒甘蔗產量 +50%。",
+          "effectSpec": {
+            "costPercentSilver": 0.12,
+            "caneMult": 1.5,
+            "durationSec": 180
+          }
+        },
+        {
+          "id": "quarantine_fields",
+          "label": "人工拔除病株，先保住既有資金",
+          "effectSummary": "無須花費，接下來 90 秒甘蔗產量 -20%，但鐵磨壓榨效率不受影響。",
+          "effectSpec": {
+            "caneMult": 0.8,
+            "durationSec": 90
+          }
+        }
+      ],
+      "historicalBasis": "臺灣自 1661 年引進的福建竹蔗在 1896 年發生黑穗病後嚴重衰退，促成日治初期自夏威夷引進「玫瑰竹蔗（Rose Bamboo）」全面取代。",
+      "adaptationNote": "1896 年竹蔗黑穗病與玫瑰竹蔗取代為史實；事件發生的即時搶種與費用比例為遊戲改編。",
+      "sources": [
+        {
+          "title": "胡金勝〈百年育蔗生生不息－臺灣蔗種之母：PT43-52〉，《台糖通訊》2023年4月號",
+          "url": "https://www.taisugar.com.tw/monthly/CPN.aspx?ms=1493&p=13389145&s=13389152"
+        }
+      ]
+    },
+    {
+      "id": "evt_1902_subsidy_inspection",
+      "era": "era_2",
+      "yearRef": "1902–1908 年",
+      "category": "policy",
+      "title": "臨時臺灣糖務局官員視察",
+      "narrative": "糖務局技師前來查核你的改良糖廍是否確實換裝歐式鐵磨與機械動力。若驗收達標，就能依〈糖業獎勵規則〉領取一筆設備補助款。",
+      "choices": [
+        {
+          "id": "showcase_iron_mill",
+          "label": "全力運轉鐵磨展示 68% 榨出率",
+          "effectSummary": "獲得等同 60 秒產出的補助資金，並使接下來 90 秒鐵磨成本 -10%。",
+          "effectSpec": {
+            "instantSilverSec": 60,
+            "ironMillDiscount": 0.1,
+            "durationSec": 90
+          }
+        },
+        {
+          "id": "apply_training_quota",
+          "label": "改申請大目降講習所技術指導名額",
+          "effectSummary": "不拿現金，改獲得 180 秒全廠壓榨與熬糖效率 +35%。",
+          "effectSpec": {
+            "prodMult": 1.35,
+            "durationSec": 180
+          }
+        }
+      ],
+      "historicalBasis": "1902 年 6 月 14 日總督府頒布〈糖業獎勵規則〉並設臨時臺灣糖務局，補助改良糖廍與新式糖廠購置機械及開墾蔗田，1905 年並於大目降設糖業講習所。",
+      "adaptationNote": "〈糖業獎勵規則〉與糖務局補助為史實；官員現場視察二選一獎勵為遊戲改編。",
+      "sources": [
+        {
+          "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+        },
+        {
+          "title": "國立成功大學碩士論文摘要〈從「場」到「所」─臺灣總督府糖業試驗機構之變遷〉",
+          "url": "https://researchoutput.ncku.edu.tw/zh/studentTheses/%E5%BE%9E%E5%A0%B4%E5%88%B0%E6%89%80%E8%87%BA%E7%81%A3%E7%B8%BD%E7%9D%A3%E5%BA%9C%E7%B3%96%E6%A5%AD%E8%A9%A6%E9%A9%97%E6%A9%9F%E6%A7%8B%E4%B9%8B%E8%AE%8A%E9%81%B7/"
+        }
+      ]
+    },
+    {
+      "id": "evt_1905_raw_zone_smuggle",
+      "era": "era_2",
+      "yearRef": "1905–1910 年",
+      "category": "policy",
+      "title": "原料採取區域邊界爭議",
+      "narrative": "〈製糖場取締規則〉上路後，鄰村有幾戶蔗農嫌官方收購價偏低，私下把甘蔗運往區外舊糖廍。辦公室主管問你該報警查緝，還是提高收購貼補。",
+      "choices": [
+        {
+          "id": "raise_purchase_price",
+          "label": "主動加發運蔗津貼，以誠意留住蔗農",
+          "effectSummary": "接下來 120 秒資金淨利 -10%，但甘蔗供應量 +45% 且提升蔗農口碑。",
+          "effectSpec": {
+            "silverMult": 0.9,
+            "caneMult": 1.45,
+            "durationSec": 120
+          }
+        },
+        {
+          "id": "enforce_zone_rule",
+          "label": "依規則嚴格劃界，禁止甘蔗外流",
+          "effectSummary": "立即獲得 30 秒甘蔗原料庫存，但接下來 90 秒採收速度 -15%。",
+          "effectSpec": {
+            "instantCaneSec": 30,
+            "caneMult": 0.85,
+            "durationSec": 90
+          }
+        }
+      ],
+      "historicalBasis": "1905 年〈製糖場取締規則〉確立原料採取區域制度，限制區域內甘蔗不得外賣或私設舊廍，雖保障糖廠原料，卻也引發壓價爭議與農民反彈。",
+      "adaptationNote": "原料採取區域制度與禁止區外販售為史實；此處兩難選擇與即時數值為遊戲改編。",
+      "sources": [
+        {
+          "title": "國立臺灣歷史博物館典藏網〈六十三萬分一臺灣製糖廠原料採取區域圖〉",
+          "url": "https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&RNO=2004.028.1324"
+        },
+        {
+          "title": "國史館臺灣文獻館〈日治時期糖廠的剝削手段〉",
+          "url": "https://www.th.gov.tw/Epaper_Content/236/8838/"
+        },
+        {
+          "title": "莊天賜〈臨時臺灣糖務局時期原料採取區域制度之施行（1904-1911）〉，《師大臺灣史學報》第5期，2012",
+          "url": "https://www.taih.ntnu.edu.tw/wp-content/uploads/2020/06/%E8%8E%8A%E5%A4%A9%E8%B3%9C%EF%BC%8C%E3%80%88%E8%87%A8%E6%99%82%E8%87%BA%E7%81%A3%E7%B3%96%E5%8B%99%E5%B1%80%E6%99%82%E6%9C%9F%E5%8E%9F%E6%96%99%E6%8E%A1%E5%8F%96%E5%8D%80%E5%9F%9F%E5%88%B6%E5%BA%A6%E4%B9%8B%E6%96%BD%E8%A1%8C1904-1911%E3%80%89%E3%80%8A%E5%B8%AB%E5%A4%A7%E8%87%BA%E7%81%A3%E5%8F%B2%E5%AD%B8%E5%A0%B1%E3%80%8B5%EF%BC%882012.12%EF%BC%89%EF%BC%8C%E9%A0%81-71-96%E3%80%82.pdf"
+        }
+      ]
+    },
+    {
+      "id": "evt_1909_nitto_scandal",
+      "era": "era_2",
+      "yearRef": "1909 年",
+      "category": "policy",
+      "title": "東京爆發「日糖事件」醜聞",
+      "narrative": "報紙頭條震動政商界：大日本製糖董事為阻擋砂糖消費稅增徵而行賄議員的「日糖事件」東窗事發！東京金融市場對糖業股信心動搖，融資一時緊縮。",
+      "choices": [
+        {
+          "id": "transparent_audit",
+          "label": "主動公開帳冊，向在地股東自清",
+          "effectSummary": "花費當前 8% 資金，換取接下來 150 秒全廠收益 +30% 與升級折扣 5%。",
+          "effectSpec": {
+            "costPercentSilver": 0.08,
+            "silverMult": 1.3,
+            "upgradeDiscount": 0.05,
+            "durationSec": 150
+          }
+        },
+        {
+          "id": "tighten_budget",
+          "label": "暫緩擴張、保守度過金融震盪",
+          "effectSummary": "接下來 60 秒收益 -15%，但免除任何額外支出。",
+          "effectSpec": {
+            "silverMult": 0.85,
+            "durationSec": 60
+          }
+        }
+      ],
+      "historicalBasis": "1909 年日本爆發「日糖事件」貪污弊案，大日本製糖高層為延長〈輸入原料砂糖戻稅法〉並阻止砂糖消費稅增徵而行賄議員，重創當年糖業界聲譽。",
+      "adaptationNote": "1909 年日糖事件為史實；地方改良糖廍因應市場震盪的財務選擇為遊戲改編。",
+      "sources": [
+        {
+          "title": "維基百科〈日糖事件〉",
+          "url": "https://zh.wikipedia.org/zh-tw/%E6%97%A5%E7%B3%96%E4%BA%8B%E4%BB%B6"
+        },
+        {
+          "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+        }
+      ]
+    },
+    {
+      "id": "evt_1911_1912_typhoons",
+      "era": "era_2",
+      "yearRef": "1911–1912 年",
+      "category": "weather",
+      "title": "連年暴風雨重創中南部蔗園",
+      "narrative": "狂風暴雨連續兩年橫掃嘉南與高屏平原，甘蔗大片倒伏，許多資本薄弱的改良糖廍屋頂掀翻、被迫停工。你的紅磚廠房也正承受考驗！",
+      "choices": [
+        {
+          "id": "emergency_harvest",
+          "label": "動員臺車與發動機搶收倒伏甘蔗",
+          "effectSummary": "接下來 60 秒甘蔗產出 -30%，但鐵磨與發動機超頻 +40% 搶救大部分糖分。",
+          "effectSpec": {
+            "caneMult": 0.7,
+            "millMult": 1.4,
+            "durationSec": 60
+          }
+        },
+        {
+          "id": "reinforce_factory",
+          "label": "優先加固紅磚機房與排水溝",
+          "effectSummary": "花費當前 10% 資金，將風災損失降到最低並獲得 180 秒防災穩定 +25%。",
+          "effectSpec": {
+            "costPercentSilver": 0.1,
+            "prodMult": 1.25,
+            "durationSec": 180
+          }
+        }
+      ],
+      "historicalBasis": "1911 年改良糖廍達全盛 74 家，但隨即於 1911、1912 年遭遇連續兩年暴風雨重創臺灣糖業，加上大型新式糖廠興起，改良糖廍從此急劇衰減。",
+      "adaptationNote": "1911–1912 年連年暴風雨重創改良糖廍為史實；搶收倒伏甘蔗或加固機房的玩法為遊戲改編。",
+      "sources": [
+        {
+          "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+        }
+      ]
+    },
+    {
+      "id": "evt_steam_boiler_upgrade",
+      "era": "era_2",
+      "yearRef": "1905–1911 年",
+      "category": "tech",
+      "title": "大阪技師兜售二手蒸汽鍋爐",
+      "narrative": "一位剛完成南部糖廠安裝的日本機械技師路過，手邊多出一組壓力表齊全的二手蒸汽機零件，願意折價讓售給你的改良糖廍。",
+      "choices": [
+        {
+          "id": "buy_boiler_parts",
+          "label": "買下零件改裝現有發動機組",
+          "effectSummary": "花費當前 15% 資金，接下來 180 秒全廠機械動力輸出 ×1.6。",
+          "effectSpec": {
+            "costPercentSilver": 0.15,
+            "prodMult": 1.6,
+            "durationSec": 180
+          }
+        },
+        {
+          "id": "hire_for_tuning",
+          "label": "不買硬體，改請技師替鐵磨調校軸距",
+          "effectSummary": "無須大額支出，接下來 120 秒歐式鐵磨產率 +25%。",
+          "effectSpec": {
+            "ironMillMult": 1.25,
+            "durationSec": 120
+          }
+        }
+      ],
+      "historicalBasis": "改良糖廍盛行時期（約 1905–1911 年），許多臺灣業者透過引進石油發動機、蒸汽機與歐式鐵磨逐步提升日壓量，從 20 噸邁向百噸級。",
+      "adaptationNote": "改良糖廍逐步機械化為史實背景；大阪技師兜售二手鍋爐之橋段與選項為遊戲改編。",
+      "sources": [
+        {
+          "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+          "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+        },
+        {
+          "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+        }
+      ]
+    },
+    {
+      "id": "evt_1907_wufenche_launch",
+      "era": "era_3",
+      "yearRef": "1907 年",
+      "category": "tech",
+      "title": "五分車首航通車典禮",
+      "narrative": "30 吋（762 毫米）窄軌終於鋪設完成，第一列蒸汽機車掛滿彩旗鳴笛進站，沿線庄民扶老攜幼圍在鐵道旁看熱鬧！",
+      "choices": [
+        {
+          "id": "full_cane_freight",
+          "label": "立刻投入全線運蔗班次，搶拚首季壓榨量",
+          "effectSummary": "接下來 180 秒五分車運蔗與新式工場產能雙雙 +45%。",
+          "effectSpec": {
+            "locoMult": 1.45,
+            "factoryMult": 1.45,
+            "durationSec": 180
+          }
+        },
+        {
+          "id": "open_free_trial_ride",
+          "label": "加開鄉親免費試乘班車，打響會社名號",
+          "effectSummary": "獲得等同 40 秒產出的慶典捐贈與口碑，並永久提升營業線客運收益 +5%。",
+          "effectSpec": {
+            "instantSilverSec": 40,
+            "permanentPassengerBonus": 0.05
+          }
+        }
+      ],
+      "historicalBasis": "1907 年 9 月 15 日橋仔頭糖廠五分車正式通車，軌距 30 吋（762 毫米），總長 63.2 公里（另有文獻記 11 月啟用蒸汽機車），開啟臺灣糖業鐵道時代。",
+      "adaptationNote": "1907 年橋仔頭五分車通車與 762 毫米軌距為史實；首航典禮兩項營運決策為遊戲改編。",
+      "sources": [
+        {
+          "title": "台糖高雄區處〈歷史沿革〉",
+          "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+        },
+        {
+          "title": "維基百科〈臺灣糖業鐵路（五分車）〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E4%BA%94%E5%88%86%E8%BB%8A"
+        }
+      ]
+    },
+    {
+      "id": "evt_1908_alcohol_demand",
+      "era": "era_3",
+      "yearRef": "1908 年",
+      "category": "market",
+      "title": "96 度工業酒精訂單湧入",
+      "narrative": "橋仔頭式酒精工場試產成功，蒸餾出的 96 度純淨工業酒精品質驚人，原本堆在儲槽裡發愁的分蜜糖蜜，如今連日本本土化工廠都搶著下單！",
+      "choices": [
+        {
+          "id": "export_96_alcohol",
+          "label": "全力蒸餾 96 度高純度酒精外銷",
+          "effectSummary": "接下來 150 秒酒精工場收益 ×2.0。",
+          "effectSpec": {
+            "alcoholMult": 2,
+            "durationSec": 150
+          }
+        },
+        {
+          "id": "reinvest_fermentation",
+          "label": "把首筆訂單利潤投入擴建發酵槽",
+          "effectSummary": "接下來 120 秒酒精工場建造成本 -20%，且糖蜜轉化率 +25%。",
+          "effectSpec": {
+            "alcoholDiscount": 0.2,
+            "molassesConvertMult": 1.25,
+            "durationSec": 120
+          }
+        }
+      ],
+      "historicalBasis": "1908 年橋仔頭糖廠酒精工場成立，每日可生產 96 度酒精二萬公升，為臺灣第一座以分蜜糖蜜為原料製造酒精的現代化工廠。",
+      "adaptationNote": "1908 年酒精工場日產 96 度酒精二萬公升為史實；外銷或擴建發酵槽之即時增益為遊戲改編。",
+      "sources": [
+        {
+          "title": "台糖高雄區處〈歷史沿革〉",
+          "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+        }
+      ]
+    },
+    {
+      "id": "evt_1909_yenshui_commuters",
+      "era": "era_3",
+      "yearRef": "1909 年",
+      "category": "society",
+      "title": "庄民請願加開五分車通勤客運",
+      "narrative": "新營到岸內一帶的商販與學生聯名請願，希望糖廠在運蔗空檔掛上客車廂，讓大家不必再頂著烈日步行十幾公里進城。",
+      "choices": [
+        {
+          "id": "launch_passenger_service",
+          "label": "正式開辦長期營業線客運",
+          "effectSummary": "接下來 180 秒全體會社資金收益 +35%，並解鎖客運好評加成。",
+          "effectSpec": {
+            "silverMult": 1.35,
+            "durationSec": 180
+          }
+        },
+        {
+          "id": "mixed_freight_passenger",
+          "label": "採客貨混編班次，兼顧運蔗優先",
+          "effectSummary": "接下來 150 秒五分車運蔗 +20%、資金收益 +20%。",
+          "effectSpec": {
+            "locoMult": 1.2,
+            "silverMult": 1.2,
+            "durationSec": 150
+          }
+        }
+      ],
+      "historicalBasis": "1909 年 5 月 20 日鹽水港製糖「新營至岸內」路線開始長期客運營業，成為臺灣糖鐵兼營鄉鎮公共交通的重要里程碑。",
+      "adaptationNote": "1909 年 5 月 20 日新營至岸內長期客運為史實；請願與客貨混編選項為遊戲改編。",
+      "sources": [
+        {
+          "title": "維基百科〈臺灣糖業鐵路（五分車）〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E4%BA%94%E5%88%86%E8%BB%8A"
+        }
+      ]
+    },
+    {
+      "id": "evt_1925_erlin_farmers",
+      "era": "era_3",
+      "yearRef": "1925 年 10 月",
+      "category": "society",
+      "title": "二林蔗農抗議收購價不透明",
+      "narrative": "甘蔗即將採收，鄰近的蔗農組合不滿會社遲遲未公告收購價格標準，上百名蔗農聚集在蔗園前要求公平議價。這場風波將考驗整個臺灣糖業的良心與未來。",
+      "choices": [
+        {
+          "id": "fair_transparent_price",
+          "label": "公開公告合理收購價，與蔗農組合坐下來談",
+          "effectSummary": "接下來 90 秒會社毛利 -12%，但化解衝突並獲得 240 秒「勞農和諧」甘蔗品質與產量 +40%。",
+          "effectSpec": {
+            "phase1SilverMult": 0.88,
+            "phase1Sec": 90,
+            "phase2CaneMult": 1.4,
+            "phase2Sec": 240
+          }
+        },
+        {
+          "id": "subsidize_fertilizer",
+          "label": "維持牌價，但改由會社全額補貼肥料與運費",
+          "effectSummary": "扣除當前 10% 資金，維持正常採收並使接下來 150 秒甘蔗產量 +25%。",
+          "effectSpec": {
+            "costPercentSilver": 0.1,
+            "caneMult": 1.25,
+            "durationSec": 150
+          }
+        }
+      ],
+      "historicalBasis": "1925 年 10 月 22 日，因林本源製糖株式會社未公告收購價並意圖強行採收，彰化二林蔗農組合（總理李應章、理事劉崧甫等）率眾阻擋而爆發衝突，史稱「二林蔗農事件」，揭開臺灣近代農民運動序幕。",
+      "adaptationNote": "二林蔗農事件之起因、日期與人物為史實；為尊重歷史與農民尊嚴，遊戲不提供暴力鎮壓選項，改以公平議價或肥料補貼作為經營反思的遊戲改編。",
+      "sources": [
+        {
+          "title": "中央研究院・研之有物〈鐵窗裡的神祕筆跡：百年前獄中日記重現二林蔗農事件（上）〉",
+          "url": "https://research.sinica.edu.tw/prison_diary_1/"
+        },
+        {
+          "title": "國史館臺灣文獻館〈日治時期糖廠的剝削手段〉",
+          "url": "https://www.th.gov.tw/Epaper_Content/236/8838/"
+        }
+      ]
+    },
+    {
+      "id": "evt_1920s_rose_bamboo_blight",
+      "era": "era_3",
+      "yearRef": "1920 年代",
+      "category": "weather",
+      "title": "玫瑰竹蔗感染赤腐病與風折",
+      "narrative": "曾稱霸全臺九成蔗田的玫瑰竹蔗，近年接連爆發赤腐病與萎縮病，颱風一來更是成片折斷。糖業試驗所建議立刻換種粗壯抗病的爪哇大莖種 POJ！",
+      "choices": [
+        {
+          "id": "switch_to_poj",
+          "label": "全面推廣爪哇大莖種 POJ 蔗苗",
+          "effectSummary": "花費當前 12% 資金，徹底解除病害並使接下來 240 秒全廠產糖 +45%。",
+          "effectSpec": {
+            "costPercentSilver": 0.12,
+            "factoryMult": 1.45,
+            "durationSec": 240
+          }
+        },
+        {
+          "id": "gradual_rotation",
+          "label": "分區輪作試種，降低當季成本",
+          "effectSummary": "無須花費，接下來 60 秒甘蔗 -15%，隨後 120 秒回升至 +20%。",
+          "effectSpec": {
+            "phase1CaneMult": 0.85,
+            "phase1Sec": 60,
+            "phase2CaneMult": 1.2,
+            "phase2Sec": 120
+          }
+        }
+      ],
+      "historicalBasis": "1920 年代玫瑰竹蔗因感染赤腐病、萎縮病且易風折而衰退，臺灣遂自爪哇引進大莖 POJ 品種取代，至 1940 年代初期栽培面積達總面積 65～70%。",
+      "adaptationNote": "1920 年代玫瑰竹蔗病害與爪哇大莖種取代為史實；分區輪作與資金比例為遊戲改編。",
+      "sources": [
+        {
+          "title": "胡金勝〈百年育蔗生生不息－臺灣蔗種之母：PT43-52〉，《台糖通訊》2023年4月號",
+          "url": "https://www.taisugar.com.tw/monthly/CPN.aspx?ms=1493&p=13389145&s=13389152"
+        }
+      ]
+    },
+    {
+      "id": "evt_1945_wartime_air_raid",
+      "era": "era_3",
+      "yearRef": "1945 年 3 月",
+      "category": "war",
+      "title": "空襲警報！糖廠與酒精工場告急",
+      "narrative": "戰火逼近臺灣海峽，因為酒精工場能生產高純度燃料酒精，大型糖廠成了盟軍空襲的重點目標！防空警報響徹廠區。",
+      "choices": [
+        {
+          "id": "evacuate_and_shield",
+          "label": "立刻停機疏散員工、拆運關鍵核心機件",
+          "effectSummary": "停產 30 秒保住人員與核心設備，戰後復工獲得 180 秒「重建衝刺」全廠產能 +60%。",
+          "effectSpec": {
+            "pauseSec": 30,
+            "postProdMult": 1.6,
+            "postSec": 180
+          }
+        },
+        {
+          "id": "disperse_storage",
+          "label": "動員五分車星夜分散砂糖與酒精庫存",
+          "effectSummary": "保住全部現有資金，接下來 90 秒五分車與酒精工場暫時減產 25%。",
+          "effectSpec": {
+            "locoMult": 0.75,
+            "alcoholMult": 0.75,
+            "durationSec": 90
+          }
+        }
+      ],
+      "historicalBasis": "二戰末期因橋仔頭等糖廠生產可供軍用的燃料酒精，自 1945 年 3 月起遭盟軍轟炸摧毀設備，戰後至 1945 年 11 月及 1948 年才陸續修復復工製糖。",
+      "adaptationNote": "1945 年糖廠遭轟炸與戰後修復為史實；30 秒疏散停機與重建加速為遊戲改編。",
+      "sources": [
+        {
+          "title": "台糖高雄區處〈歷史沿革〉",
+          "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+        }
+      ]
+    },
+    {
+      "id": "evt_1957_commuter_peak",
+      "era": "era_3",
+      "yearRef": "1957–1958 年",
+      "category": "society",
+      "title": "五分車通勤盛世：日載六萬人次",
+      "narrative": "清晨六點的月台擠滿背著書包的中學生與挑菜進城的農婦，柴油化的勝利號汽油客車與蒸汽五分車班班客滿，整座糖業城鎮因鐵道而沸騰！",
+      "choices": [
+        {
+          "id": "add_student_coaches",
+          "label": "加掛學生與商販專車車廂",
+          "effectSummary": "接下來 200 秒全會社收益 +50%，並贈送 1 枚紀念客運徽章。",
+          "effectSpec": {
+            "silverMult": 1.5,
+            "durationSec": 200
+          }
+        },
+        {
+          "id": "upgrade_rail_maintenance",
+          "label": "增派「鐵道醫生」道班房全面檢修路基",
+          "effectSummary": "花費當前 5% 資金，接下來 240 秒五分車速度與運量雙雙 +55%。",
+          "effectSpec": {
+            "costPercentSilver": 0.05,
+            "locoMult": 1.55,
+            "durationSec": 240
+          }
+        }
+      ],
+      "historicalBasis": "1957 至 1958 年臺灣糖鐵客運進入全盛期，每日載客量約 6 萬人次；台糖亦設「道班房」由道班人員負責鋪設與維修鐵道，並於 1954 年將勝利號改裝柴油引擎投入客運。",
+      "adaptationNote": "1957–1958 日載六萬人、道班房與勝利號為史實；加掛專車與數值增益為遊戲改編。",
+      "sources": [
+        {
+          "title": "維基百科〈臺灣糖業鐵路（五分車）〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E4%BA%94%E5%88%86%E8%BB%8A"
+        },
+        {
+          "title": "台糖烏樹林休閒園區〈台糖蒸汽火車〉",
+          "url": "https://www.taisugar.com.tw/Resting/wushulin/CP2.aspx?n=11977"
+        },
+        {
+          "title": "維基百科〈台糖汽油車〉",
+          "url": "https://zh.wikipedia.org/zh-tw/%E5%8F%B0%E7%B3%96%E6%B1%BD%E6%B2%B9%E8%BB%8A"
+        }
+      ]
+    }
+  ],
+  "achievements": [
+    {
+      "id": "ach_first_drop",
+      "era": "era_1",
+      "name": "第一滴府城蔗汁",
+      "condition": "手動或自動壓榨出第一批蔗汁",
+      "reward": "全產出永久 +3%",
+      "shortHistory": "清末全臺八成糖廍集中在臺南府城周邊，冬春壓榨季一到，空氣中便瀰漫甘蔗清甜香氣。",
+      "sources": [
+        {
+          "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+        }
+      ]
+    },
+    {
+      "id": "ach_three_oxen",
+      "era": "era_1",
+      "name": "一犇三牛輪班不歇",
+      "condition": "購買「一犇三牛輪班制」且花崗岩石車達 Lv.10",
+      "reward": "全產出永久 +3%",
+      "shortHistory": "傳統糖廍以三頭牛為「一犇」輪替拉動沉重的花崗岩石臼，維持整日不斷線的壓榨節奏。",
+      "sources": [
+        {
+          "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+          "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+        }
+      ]
+    },
+    {
+      "id": "ach_five_pans_fire",
+      "era": "era_1",
+      "name": "五口孔明鼎起煙",
+      "condition": "五口孔明鼎達 Lv.10 且購買「第四鍋加石灰乳」",
+      "reward": "全產出永久 +3%",
+      "shortHistory": "熬糖室五鍋依序遞減火候，第四鍋精準點入石灰乳調至酸鹼值 7.0 左右，是清代老師傅的獨門絕活。",
+      "sources": [
+        {
+          "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+          "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+        }
+      ]
+    },
+    {
+      "id": "ach_white_sugar_no1",
+      "era": "era_1",
+      "name": "一號白糖出缽",
+      "condition": "解鎖「糖間漏缽」並購買「濕泥矽素脫色法」",
+      "reward": "全產出永久 +3%",
+      "shortHistory": "糖漏缽口敷上含矽素濕泥自然滴漏脫色，一缸最頂層僅約 5% 能成為潔白上等的一號白糖。",
+      "sources": [
+        {
+          "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+          "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+        },
+        {
+          "title": "文化部國家文化記憶庫〈糖漏〉",
+          "url": "https://tcmb.culture.tw/zh-tw/detail?indexCode=MOCCOLLECTIONS&id=110000013751"
+        }
+      ]
+    },
+    {
+      "id": "ach_zero_waste_rural",
+      "era": "era_1",
+      "name": "滴蜜不浪費",
+      "condition": "購買「流蜜釀酒與酒糟養豬」",
+      "reward": "全產出永久 +3%",
+      "shortHistory": "糖間漏缽滴落的 30% 流蜜可發酵釀酒，酒糟再拿去餵豬，展現早年臺灣農村的循環智慧。",
+      "sources": [
+        {
+          "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+          "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+        }
+      ]
+    },
+    {
+      "id": "ach_1644_scale",
+      "era": "era_1",
+      "name": "歷史尺度：1644 年荷治九十萬斤",
+      "condition": "累計產糖量超越 540 公噸（約 90 萬斤）",
+      "reward": "全產出永久 +3%",
+      "shortHistory": "1644 年荷蘭東印度公司招募漢人種蔗製糖，臺灣年產糖量即已達到約 90 萬斤（9,000 擔）。",
+      "sources": [
+        {
+          "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+        }
+      ]
+    },
+    {
+      "id": "ach_1880_scale",
+      "era": "era_1",
+      "name": "歷史尺度：1880 年清代巔峰",
+      "condition": "累計產糖量超越 7 萬 2,849 公噸",
+      "reward": "全產出永久 +3%",
+      "shortHistory": "1880 年臺灣糖產量衝上 7 萬 2,849 公噸、出口約 6 萬 4,240 公噸，創下整個清治時期最高峰。",
+      "sources": [
+        {
+          "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+        }
+      ]
+    },
+    {
+      "id": "ach_first_prestige",
+      "era": "era_2",
+      "name": "紅磚煙囪拔地而起",
+      "condition": "完成第一次轉生：改組「改良糖廍」",
+      "reward": "全產出永久 +3%",
+      "shortHistory": "約 1905 年起臺灣資本家紛紛將舊式茅草糖廍改組為紅磚改良糖廍，至 1911 年全盛時達 74 家。",
+      "sources": [
+        {
+          "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+        }
+      ]
+    },
+    {
+      "id": "ach_68_percent_juice",
+      "era": "era_2",
+      "name": "68% 榨出率革命",
+      "condition": "歐式鐵磨壓榨機達 Lv.15",
+      "reward": "全產出永久 +3%",
+      "shortHistory": "每百磅甘蔗在傳統石車壓兩次只得 50 磅蔗汁，換上歐式鐵磨則可榨出 68 磅，效率天差地別。",
+      "sources": [
+        {
+          "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+          "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+        }
+      ]
+    },
+    {
+      "id": "ach_rose_bamboo_fields",
+      "era": "era_2",
+      "name": "玫瑰竹蔗滿平原",
+      "condition": "購買「引進夏威夷玫瑰竹蔗」與「大目降糖業講習所技師」",
+      "reward": "全產出永久 +3%",
+      "shortHistory": "夏威夷玫瑰竹蔗取代染病的舊竹蔗後，於 1912 年一度佔全臺甘蔗種植總面積高達 96.16%。",
+      "sources": [
+        {
+          "title": "胡金勝〈百年育蔗生生不息－臺灣蔗種之母：PT43-52〉，《台糖通訊》2023年4月號",
+          "url": "https://www.taisugar.com.tw/monthly/CPN.aspx?ms=1493&p=13389145&s=13389152"
+        }
+      ]
+    },
+    {
+      "id": "ach_kannon_guardian",
+      "era": "era_2",
+      "name": "古銅鏡鑄成的守護",
+      "condition": "購買「橋仔頭黑銅聖觀音鎮廠」",
+      "reward": "全產出永久 +3%",
+      "shortHistory": "1902 年 8 月 18 日鈴木藤三郎於橋仔頭祀立仿奈良藥師寺風格的黑銅聖觀音像，正面凝視工場祈求平安。",
+      "sources": [
+        {
+          "title": "台糖官網〈橋頭糖廠黑銅聖觀音〉",
+          "url": "https://www.taisugar.com.tw/chinese/Attractions_detail.aspx?n=10048&s=9&p=2"
+        },
+        {
+          "title": "台糖高雄區處〈歷史沿革〉",
+          "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+        }
+      ]
+    },
+    {
+      "id": "ach_762_tracks",
+      "era": "era_2",
+      "name": "762 毫米的起點",
+      "condition": "762mm 輕便臺車道達 Lv.20",
+      "reward": "全產出永久 +3%",
+      "shortHistory": "橋仔頭糖廠早於 1903 年便鋪設牛牽輕便車道，採 30 吋（762 毫米）軌距，奠定日後五分車基礎。",
+      "sources": [
+        {
+          "title": "台糖高雄區處〈歷史沿革〉",
+          "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+        },
+        {
+          "title": "維基百科〈臺灣糖業鐵路（五分車）〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E4%BA%94%E5%88%86%E8%BB%8A"
+        }
+      ]
+    },
+    {
+      "id": "ach_second_prestige",
+      "era": "era_3",
+      "name": "臺灣第一次工業革命",
+      "condition": "完成第二次轉生：會社化「新式糖廠」",
+      "reward": "全產出永久 +3%",
+      "shortHistory": "1902 年 1 月 15 日橋仔頭第一製糖工場正式壓榨，日壓 200 公噸，被譽為開啟臺灣第一次工業革命。",
+      "sources": [
+        {
+          "title": "台糖官網〈【文化景觀】橋頭糖廠〉",
+          "url": "https://www.taisugar.com.tw/Chinese/CP2.aspx?n=10878"
+        },
+        {
+          "title": "台糖高雄區處〈歷史沿革〉",
+          "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+        }
+      ]
+    },
+    {
+      "id": "ach_bagasse_loop",
+      "era": "era_3",
+      "name": "蔗渣自給熱能循環",
+      "condition": "購買「蔗渣鍋爐燃料循環」與「四重壓榨與浸漬水」",
+      "reward": "全產出永久 +3%",
+      "shortHistory": "新式糖廠以四重壓榨與浸漬水榨乾糖分，再把乾燥蔗渣送進鍋爐當燃料，達成高度環保的能源自給。",
+      "sources": [
+        {
+          "title": "林茂益、蔡育文〈說糖解惑—以前老祖宗使用石車或廍車壓榨甘蔗〉，《台糖通訊》2014年3月號",
+          "url": "https://www.taisugar.com.tw/Monthly/CPN.aspx?ms=1380&p=13384781&s=13384804"
+        }
+      ]
+    },
+    {
+      "id": "ach_wufenche_fleet",
+      "era": "era_3",
+      "name": "放射狀鐵道車隊",
+      "condition": "五分車蒸汽機車達 Lv.25",
+      "reward": "全產出永久 +3%",
+      "shortHistory": "臺灣糖鐵以糖廠為圓心向蔗園呈放射狀鋪設，戰後全盛時期總長高達 2,964.6 公里，密布中南部平原。",
+      "sources": [
+        {
+          "title": "維基百科〈臺灣糖業鐵路（五分車）〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E4%BA%94%E5%88%86%E8%BB%8A"
+        }
+      ]
+    },
+    {
+      "id": "ach_96_degree_alcohol",
+      "era": "era_3",
+      "name": "每日二萬公升 96 度酒精",
+      "condition": "橋仔頭酒精工場達 Lv.20",
+      "reward": "全產出永久 +3%",
+      "shortHistory": "1908 年橋仔頭成立臺灣首座糖蜜酒精工場，每日可產 96 度酒精二萬公升，讓副產物身價翻倍。",
+      "sources": [
+        {
+          "title": "台糖高雄區處〈歷史沿革〉",
+          "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+        }
+      ]
+    },
+    {
+      "id": "ach_60k_commuters",
+      "era": "era_3",
+      "name": "日載六萬人的甜味月台",
+      "condition": "購買「鹽水港營業線客運」與「南北平行預備線聯網」",
+      "reward": "全產出永久 +3%",
+      "shortHistory": "自 1909 年新營至岸內開辦客運起，糖鐵在 1957–1958 年創下每日約 6 萬旅客的輝煌紀錄。",
+      "sources": [
+        {
+          "title": "維基百科〈臺灣糖業鐵路（五分車）〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E4%BA%94%E5%88%86%E8%BB%8A"
+        },
+        {
+          "title": "文化部國家文化記憶庫〈南北平行預備線〉",
+          "url": "https://tcmb.culture.tw/zh-tw/detail?indexCode=Culture_Invisible&id=159788"
+        }
+      ]
+    },
+    {
+      "id": "ach_1939_epic",
+      "era": "era_3",
+      "name": "歷史尺度：1939 年糖金巔峰",
+      "condition": "累計產糖量突破 141 萬 8,731 公噸",
+      "reward": "全產出永久 +5%，解鎖三時代 3D 場景配色自由收藏切換",
+      "shortHistory": "1939 年臺灣砂糖產量創下 141 萬 8,731 公噸的歷史最高紀錄，寫下百年糖金時代最燦爛的一頁。",
+      "sources": [
+        {
+          "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+        }
+      ]
+    }
+  ],
+  "codex": [
+    {
+      "id": "codex_stone_mill",
+      "type": "artifact",
+      "era": "era_1",
+      "name": "花崗岩石車（廍車）",
+      "unlockHint": "擁有花崗岩石車 Lv.1",
+      "shortHistory": "由兩至四顆堅硬花崗岩鑿成的圓柱石臼，分主動輪與從動輪，靠水牛繞圈拉動咬合壓榨甘蔗。即使進入現代，台糖壓榨室仍保留「石車」這個古老稱呼。",
+      "sources": [
+        {
+          "title": "林茂益、蔡育文〈說糖解惑—以前老祖宗使用石車或廍車壓榨甘蔗〉，《台糖通訊》2014年3月號",
+          "url": "https://www.taisugar.com.tw/Monthly/CPN.aspx?ms=1380&p=13384781&s=13384804"
+        },
+        {
+          "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+          "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+        }
+      ]
+    },
+    {
+      "id": "codex_kongming_pan",
+      "type": "artifact",
+      "era": "era_1",
+      "name": "五口孔明鼎",
+      "unlockHint": "擁有五口孔明鼎 Lv.1",
+      "shortHistory": "清代糖廍熬糖室並排的五口大鍋，爐火從第一鍋猛火遞減到第五鍋餘溫。師傅邊撇浮渣邊逐鍋舀移，第四鍋加石灰乳防轉化，第五鍋冷卻攪拌出赤糖結晶。",
+      "sources": [
+        {
+          "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+          "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+        }
+      ]
+    },
+    {
+      "id": "codex_sugar_cone",
+      "type": "artifact",
+      "era": "era_1",
+      "name": "糖漏（陶製漏缽）",
+      "unlockHint": "擁有糖間漏缽 Lv.1",
+      "shortHistory": "清代糖間用來將赤糖脫色成白糖的錐形陶缸，底部留孔塞入稻草，上方敷以含矽素的濕泥。泥水緩慢滲透帶走糖蜜，分出上至下一至四號白糖與底部三成流蜜。",
+      "sources": [
+        {
+          "title": "文化部國家文化記憶庫〈糖漏〉",
+          "url": "https://tcmb.culture.tw/zh-tw/detail?indexCode=MOCCOLLECTIONS&id=110000013751"
+        },
+        {
+          "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+          "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+        }
+      ]
+    },
+    {
+      "id": "codex_bamboo_flume",
+      "type": "artifact",
+      "era": "era_1",
+      "name": "汁溝與麻竹引汁管",
+      "unlockHint": "購買「竹管引汁溝」",
+      "shortHistory": "舊式糖廍利用地勢落差，在石車下方鑿溝並接上打通竹節的麻竹管，讓壓榨出的生蔗汁自動流入熬糖室，減少人工提桶灑漏，展現清代民間就地取材的工藝巧思。",
+      "sources": [
+        {
+          "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+          "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+        }
+      ]
+    },
+    {
+      "id": "codex_iron_mill",
+      "type": "artifact",
+      "era": "era_2",
+      "name": "歐式鐵磨壓榨機",
+      "unlockHint": "擁有歐式鐵磨壓榨機 Lv.1",
+      "shortHistory": "約 1905 年起改良糖廍引進的金屬壓榨機具，搭配石油或蒸汽發動機，使每百磅甘蔗榨汁量從舊式石車的 50 磅躍升至 68 磅，徹底改寫臺灣製糖效率。",
+      "sources": [
+        {
+          "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+          "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+        },
+        {
+          "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+        }
+      ]
+    },
+    {
+      "id": "codex_bronze_kannon",
+      "type": "artifact",
+      "era": "era_2",
+      "name": "橋頭黑銅聖觀音像",
+      "unlockHint": "購買「橋仔頭黑銅聖觀音鎮廠」",
+      "shortHistory": "1902 年 8 月 18 日由鈴木藤三郎社長蒐集古銅鏡、仿日本奈良藥師寺東院堂風格鑄造，祀立於橋頭糖廠社宅事務所旁並正面凝視工場，祈佑技師與農民平安。",
+      "sources": [
+        {
+          "title": "台糖官網〈橋頭糖廠黑銅聖觀音〉",
+          "url": "https://www.taisugar.com.tw/chinese/Attractions_detail.aspx?n=10048&s=9&p=2"
+        },
+        {
+          "title": "台糖高雄區處〈歷史沿革〉",
+          "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+        }
+      ]
+    },
+    {
+      "id": "codex_procurement_map",
+      "type": "artifact",
+      "era": "era_2",
+      "name": "臺灣製糖廠原料採取區域圖",
+      "unlockHint": "購買「原料採取區域劃定」",
+      "shortHistory": "1905 年〈製糖場取締規則〉上路後，各製糖會社依圖劃定專屬採蔗範圍。臺史博與中研院均典藏日治時期原圖，見證現代糖業資本如何重新切分臺灣農村地景。",
+      "sources": [
+        {
+          "title": "國立臺灣歷史博物館典藏網〈六十三萬分一臺灣製糖廠原料採取區域圖〉",
+          "url": "https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&RNO=2004.028.1324"
+        },
+        {
+          "title": "中央研究院人社中心 GIS 專題中心〈大正八年(1919)製糖場原料採取區域圖〉",
+          "url": "https://thcts.sinica.edu.tw/themes/rd15-09141.php"
+        }
+      ]
+    },
+    {
+      "id": "codex_ciaotou_factory",
+      "type": "artifact",
+      "era": "era_3",
+      "name": "橋仔頭第一製糖工場",
+      "unlockHint": "擁有橋仔頭式新式工場 Lv.1",
+      "shortHistory": "1901 年動工、1902 年 1 月 15 日正式壓榨（初期日壓 200 噸），為臺灣第一座現代化新式糖廠，直到 1999 年 2 月結束製糖，2006 年轉型為台灣糖業博物館。",
+      "sources": [
+        {
+          "title": "台糖官網〈【文化景觀】橋頭糖廠〉",
+          "url": "https://www.taisugar.com.tw/Chinese/CP2.aspx?n=10878"
+        },
+        {
+          "title": "台糖高雄區處〈歷史沿革〉",
+          "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+        },
+        {
+          "title": "文化部文化資產局・國家文化資產網〈橋頭糖廠〉",
+          "url": "https://nchdb.boch.gov.tw/assets/overview/monument/20201124000003"
+        }
+      ]
+    },
+    {
+      "id": "codex_centrifugal",
+      "type": "artifact",
+      "era": "era_3",
+      "name": "高速離心分蜜機",
+      "unlockHint": "購買「離心分蜜機連續結晶」",
+      "shortHistory": "新式糖廠五步驟（壓榨、清淨、蒸發、結晶、分蜜）的壓軸機械，靠高速離心力瞬間甩離砂糖晶體與糖蜜，取代耗時數週的傳統糖漏，並穩定供應酒精工場原料。",
+      "sources": [
+        {
+          "title": "江怡樺〈糖產業文化資產保存策略之研究－以溪湖糖廠為例〉，朝陽科技大學碩士論文，2015",
+          "url": "https://ir.lib.cyut.edu.tw/bitstream/310901800/31471/1/103CYUT0224013-001.pdf"
+        }
+      ]
+    },
+    {
+      "id": "codex_huwei_bridge",
+      "type": "artifact",
+      "era": "era_3",
+      "name": "虎尾糖廠與虎尾鐵橋",
+      "unlockHint": "五分車蒸汽機車達 Lv.15",
+      "shortHistory": "雲林虎尾糖廠全盛期產糖量居全臺之冠、享有「糖都」美譽，至今仍是臺灣唯二仍在製糖、且唯一仍以五分車載運甘蔗進廠的糖廠，冬季車影與鐵橋同框堪稱經典。",
+      "sources": [
+        {
+          "title": "自由時報〈鐵道迷注意！五分車與虎尾鐵橋同框〉",
+          "url": "https://news.ltn.com.tw/news/life/breakingnews/4527051"
+        }
+      ]
+    },
+    {
+      "id": "codex_chen_fu_chien",
+      "type": "person",
+      "era": "era_1",
+      "name": "陳福謙與順和行",
+      "unlockHint": "購買「順和行直航橫濱」",
+      "shortHistory": "清末打狗最具代表性的臺灣糖業富商，創立「順和行」。1870 年首創將臺糖直接運往日本橫濱打破轉運壟斷，1874 年於橫濱設分棧，並曾提拔高雄陳家陳中和。",
+      "sources": [
+        {
+          "title": "故事 StoryStudio〈雄霸一方的糖業富商，卻黯然消失商業舞臺：兩個高雄陳家的競逐〉",
+          "url": "https://storystudio.tw/article/gushi/chen-fu-chien"
+        }
+      ]
+    },
+    {
+      "id": "codex_sugar_guild_li",
+      "type": "person",
+      "era": "era_1",
+      "name": "府城三郊・糖郊李勝興",
+      "unlockHint": "解鎖府城糖郊商行",
+      "shortHistory": "清代府城商業公會「三郊」由北郊蘇萬利、南郊金永順與糖郊李勝興組成。糖郊專司匯集各地糖廍赤糖與白糖外銷華北與廈門，與北港糖郊、鹿港金永興齊名。",
+      "sources": [
+        {
+          "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+        }
+      ]
+    },
+    {
+      "id": "codex_nitobe_inazo",
+      "type": "person",
+      "era": "era_2",
+      "name": "新渡戶稻造與《糖業改良意見書》",
+      "unlockHint": "購買「糖業獎勵規則補助」",
+      "shortHistory": "1901 年 9 月任臺灣總督府殖產局長的新渡戶稻造提出《糖業改良意見書》，從品種改良、機械製糖到市場通路全面建言，直接催生 1902 年〈糖業獎勵規則〉。",
+      "sources": [
+        {
+          "title": "維基百科〈臺灣糖業史〉（已交叉查證）",
+          "url": "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E7%B3%96%E6%A5%AD"
+        }
+      ]
+    },
+    {
+      "id": "codex_suzuki_tozaburo",
+      "type": "person",
+      "era": "era_2",
+      "name": "鈴木藤三郎（臺灣製糖首任社長）",
+      "unlockHint": "完成第一次轉生",
+      "shortHistory": "1900 年臺灣製糖株式會社在東京成立時獲選首任社長，親赴高雄橋仔頭籌建臺灣第一座新式糖廠，並於 1902 年鑄造黑銅聖觀音像安撫離鄉技師與在地蔗農。",
+      "sources": [
+        {
+          "title": "台糖高雄區處〈歷史沿革〉",
+          "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+        },
+        {
+          "title": "台糖官網〈橋頭糖廠黑銅聖觀音〉",
+          "url": "https://www.taisugar.com.tw/chinese/Attractions_detail.aspx?n=10048&s=9&p=2"
+        }
+      ]
+    },
+    {
+      "id": "codex_erlin_liu_li",
+      "type": "person",
+      "era": "era_3",
+      "name": "劉崧甫、李應章與二林蔗農組合",
+      "unlockHint": "經歷「二林蔗農抗議收購價不透明」事件",
+      "shortHistory": "1925 年 6 月彰化二林蔗農成立蔗農組合（總理李應章、理事劉崧甫），向林本源製糖爭取合理收購價，10 月 22 日爆發二林蔗農事件，揭開臺灣近代農民運動序幕。",
+      "sources": [
+        {
+          "title": "中央研究院・研之有物〈鐵窗裡的神祕筆跡：百年前獄中日記重現二林蔗農事件（上）〉",
+          "url": "https://research.sinica.edu.tw/prison_diary_1/"
+        }
+      ]
+    },
+    {
+      "id": "codex_daimokuko_station",
+      "type": "person",
+      "era": "era_2",
+      "name": "大目降甘蔗試作場（今新化）",
+      "unlockHint": "購買「大目降糖業講習所技師」",
+      "shortHistory": "1903 年 5 月臨時臺灣糖務局於臺南大目降（今新化，鄰近虎頭埤水源）設立甘蔗試作場，1905 年增設糖業講習所與分析所，奠定臺灣百年蔗種育種與製糖研究基石。",
+      "sources": [
+        {
+          "title": "國立成功大學碩士論文摘要〈從「場」到「所」─臺灣總督府糖業試驗機構之變遷〉",
+          "url": "https://researchoutput.ncku.edu.tw/zh/studentTheses/%E5%BE%9E%E5%A0%B4%E5%88%B0%E6%89%80%E8%87%BA%E7%81%A3%E7%B8%BD%E7%9D%A3%E5%BA%9C%E7%B3%96%E6%A5%AD%E8%A9%A6%E9%A9%97%E6%A9%9F%E6%A7%8B%E4%B9%8B%E8%AE%8A%E9%81%B7/"
+        }
+      ]
+    },
+    {
+      "id": "codex_sl346",
+      "type": "locomotive",
+      "era": "era_3",
+      "name": "溪湖糖廠 SL-346 蒸汽機車",
+      "unlockHint": "擁有五分車蒸汽機車 Lv.1",
+      "shortHistory": "1948 年比利時 SAFB 公司製造的 0-6-0 型 762 毫米軌距蒸汽機車，時速可達 30 公里、負重 250 公噸。原屬溪州糖廠，1954 年調溪湖，1977 年停用後於 2007 年復駛至今。",
+      "sources": [
+        {
+          "title": "台糖官網〈溪湖糖廠-346蒸汽機車〉",
+          "url": "https://www.taisugar.com.tw/chinese/CP2.aspx?n=12771"
+        }
+      ]
+    },
+    {
+      "id": "codex_sl370",
+      "type": "locomotive",
+      "era": "era_3",
+      "name": "烏樹林園區 SL-370 蒸汽機車",
+      "unlockHint": "五分車蒸汽機車達 Lv.10",
+      "shortHistory": "全球現存 50 部台糖蒸汽機車（含 48 部 762 毫米軌距）中的國寶級名車之一，與溪湖 SL-346 並列台糖極少數修復復駛的代表，見證烏樹林糖鐵百年風華。",
+      "sources": [
+        {
+          "title": "台糖烏樹林休閒園區〈台糖蒸汽火車〉",
+          "url": "https://www.taisugar.com.tw/Resting/wushulin/CP2.aspx?n=11977"
+        }
+      ]
+    },
+    {
+      "id": "codex_shengli_538",
+      "type": "locomotive",
+      "era": "era_3",
+      "name": "勝利號（538 號）汽油客車",
+      "unlockHint": "購買「鹽水港營業線客運」",
+      "shortHistory": "1949 年日本日立製作所製造，重 13.9 公噸、32 個座位，採手動 5 段排檔。原配屬龍岩糖廠，1954 年改裝柴油引擎、1968 年轉調新營糖廠，是現存可自力運轉的糖鐵客車。",
+      "sources": [
+        {
+          "title": "維基百科〈台糖汽油車〉",
+          "url": "https://zh.wikipedia.org/zh-tw/%E5%8F%B0%E7%B3%96%E6%B1%BD%E6%B2%B9%E8%BB%8A"
+        }
+      ]
+    },
+    {
+      "id": "codex_ns_reserve_line",
+      "type": "locomotive",
+      "era": "era_3",
+      "name": "台糖南北平行預備線",
+      "unlockHint": "購買「南北平行預備線聯網」",
+      "shortHistory": "1950 年代冷戰時期為防縱貫鐵路遭破壞，台糖將各廠原本分散的 762 毫米放射狀五分車鐵道南北串聯，建成從臺中直通屏東的窄軌備援幹線，寫下臺灣鐵道史傳奇。",
+      "sources": [
+        {
+          "title": "文化部國家文化記憶庫〈南北平行預備線〉",
+          "url": "https://tcmb.culture.tw/zh-tw/detail?indexCode=Culture_Invisible&id=159788"
+        }
+      ]
+    },
+    {
+      "id": "codex_cane_bamboo",
+      "type": "cane",
+      "era": "era_1",
+      "name": "福建竹蔗（1661 年）",
+      "unlockHint": "開局自動收錄",
+      "shortHistory": "1661 年隨鄭成功自福建引進，為臺灣最早廣泛栽培的甘蔗品種，撐起明鄭與整個清治時期逾兩百年的糖廍經濟，直到 1896 年爆發黑穗病才逐漸退場。",
+      "sources": [
+        {
+          "title": "胡金勝〈百年育蔗生生不息－臺灣蔗種之母：PT43-52〉，《台糖通訊》2023年4月號",
+          "url": "https://www.taisugar.com.tw/monthly/CPN.aspx?ms=1493&p=13389145&s=13389152"
+        }
+      ]
+    },
+    {
+      "id": "codex_cane_rose_bamboo",
+      "type": "cane",
+      "era": "era_2",
+      "name": "夏威夷玫瑰竹蔗（Rose Bamboo）",
+      "unlockHint": "購買「引進夏威夷玫瑰竹蔗」",
+      "shortHistory": "日治初期為解決舊竹蔗黑穗病危機，自夏威夷引進的高糖度品種。1912 年栽培面積一度高達全臺蔗田 96.16%，是改良糖廍與早期新式糖廠起飛的大功臣。",
+      "sources": [
+        {
+          "title": "胡金勝〈百年育蔗生生不息－臺灣蔗種之母：PT43-52〉，《台糖通訊》2023年4月號",
+          "url": "https://www.taisugar.com.tw/monthly/CPN.aspx?ms=1493&p=13389145&s=13389152"
+        }
+      ]
+    },
+    {
+      "id": "codex_cane_poj",
+      "type": "cane",
+      "era": "era_3",
+      "name": "爪哇大莖種（POJ 品種）",
+      "unlockHint": "購買「爪哇大莖種 POJ 換血」",
+      "shortHistory": "1920 年代玫瑰竹蔗受赤腐病、萎縮病與風折所苦，臺灣自爪哇陸續引進粗壯抗病的大莖 POJ 品種全面換血，1940 年代初期佔總蔗作面積 65～70%，推升 1939 年最高糖產。",
+      "sources": [
+        {
+          "title": "胡金勝〈百年育蔗生生不息－臺灣蔗種之母：PT43-52〉，《台糖通訊》2023年4月號",
+          "url": "https://www.taisugar.com.tw/monthly/CPN.aspx?ms=1493&p=13389145&s=13389152"
+        }
+      ]
+    },
+    {
+      "id": "codex_cane_nco310",
+      "type": "cane",
+      "era": "era_3",
+      "name": "南非 N:Co310 品種（1947 年）",
+      "unlockHint": "達成 1939 年史詩主線里程碑",
+      "shortHistory": "1947 年台糖公司自南非引進的高適應力、短生長期高產蔗種，1953 至 1971 年栽培盛期長達 18 年、最高佔全臺蔗田 90%，成功化解戰後初期臺灣甘蔗病害危機。",
+      "sources": [
+        {
+          "title": "胡金勝〈百年育蔗生生不息－臺灣蔗種之母：PT43-52〉，《台糖通訊》2023年4月號",
+          "url": "https://www.taisugar.com.tw/monthly/CPN.aspx?ms=1493&p=13389145&s=13389152"
+        }
+      ]
+    }
+  ],
+  "verificationNotes": {
+    "checkedAt": "2026-12-29 (UTC+8)",
+    "correctionsAndUpdates": [
+      {
+        "item": "橋仔頭第一製糖工場 1902 年初期日壓量",
+        "original": "GDD 與 research_taiwan.md 僅寫「1902 年啟用，第一工場日壓甘蔗 1,000 公噸」。",
+        "corrected": "經台糖官網〈【文化景觀】橋頭糖廠〉與台糖高雄區處〈歷史沿革〉交叉查證，1902 年 1 月 15 日第一工場正式壓榨時初期日壓量為 200 公噸（1,000 公噸為後續擴建規模，1967 年中控完工後更達 3,400 公噸／日）。所有說明卡、成就與圖鑑均已改採「初期日壓 200 公噸」。",
+        "sources": [
+          {
+            "title": "台糖官網〈【文化景觀】橋頭糖廠〉",
+            "url": "https://www.taisugar.com.tw/Chinese/CP2.aspx?n=10878"
+          },
+          {
+            "title": "台糖高雄區處〈歷史沿革〉",
+            "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+          }
+        ]
+      },
+      {
+        "item": "橋仔頭牛牽輕便車道與五分車通車年份",
+        "original": "原研究檔依維基百科記 1906 年鋪設軌道、1907 年 11 月使用蒸汽機車。",
+        "corrected": "補查台糖高雄區處官方〈歷史沿革〉：1903 年即開始鋪設牛牽輕便車道；1907 年 9 月 15 日五分車正式通車（30 吋／762 毫米軌距，總長 63.2 公里）。文案以台糖官方史料為主，並於事件依據中並註 11 月蒸汽機車說法。",
+        "sources": [
+          {
+            "title": "台糖高雄區處〈歷史沿革〉",
+            "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+          },
+          {
+            "title": "維基百科〈臺灣糖業鐵路（五分車）〉（已交叉查證）",
+            "url": "https://zh.wikipedia.org/zh-tw/%E4%BA%94%E5%88%86%E8%BB%8A"
+          }
+        ]
+      },
+      {
+        "item": "橋仔頭酒精工場日產規模",
+        "original": "原研究檔僅記 1908 年橋仔頭酒精工場開工。",
+        "corrected": "補查台糖高雄區處〈歷史沿革〉，確認 1908 年成立時每日可生產 96 度酒精二萬公升，已補入說明卡與事件。",
+        "sources": [
+          {
+            "title": "台糖高雄區處〈歷史沿革〉",
+            "url": "https://www.taisugar.com.tw/KOB/history.aspx?n=11629"
+          }
+        ]
+      },
+      {
+        "item": "研究檔原列待查證項目處置",
+        "original": "research_taiwan.md 原列 5 項待查證：郁永河煉硫一筐 278 斤、硫磺產量、樟腦出口「二十萬」單位、1636 鹿皮張數差異、國家文化記憶庫無法載入。",
+        "corrected": "前四項屬硫磺、樟腦、荷治鹿皮題材，本次選定糖業題材故均未採用；國家文化記憶庫本次已成功查證並直接引用〈糖漏〉、〈南北平行預備線〉、〈英商德記洋行〉三筆權威條目。",
+        "sources": [
+          {
+            "title": "文化部國家文化記憶庫〈糖漏〉",
+            "url": "https://tcmb.culture.tw/zh-tw/detail?indexCode=MOCCOLLECTIONS&id=110000013751"
+          },
+          {
+            "title": "文化部國家文化記憶庫〈南北平行預備線〉",
+            "url": "https://tcmb.culture.tw/zh-tw/detail?indexCode=Culture_Invisible&id=159788"
+          },
+          {
+            "title": "文化部國家文化記憶庫〈英商德記洋行〉",
+            "url": "https://tcmb.culture.tw/zh-tw/detail?indexCode=Culture_Place&id=291472"
+          }
+        ]
+      }
+    ],
+    "remainingCaveats": [
+      "清末糖業部分統計數字（如 1644 年 90 萬斤、1856 年運華北 16 萬擔值 47 萬銀元、1880 年 7 萬 2,849 公噸、1884 年每擔由 2.8 元跌至 1.5 元、1939 年 141 萬 8,731 公噸）目前仍主要引自維基百科〈臺灣糖業史〉（已檢視其引註脈絡，建議後續若有時間可再直接調閱《臺灣省通志》或台糖五十年史原頁對照）。",
+      "1907 年橋仔頭五分車通車月份存在「9 月 15 日」（台糖高雄區處沿革）與「11 月使用蒸汽機車」（維基〈五分車〉）兩種紀錄，可能是路線通車與蒸汽機車全面投入的階段差異，文案中已審慎表述。",
+      "1999 年橋頭糖廠停壓日期在台糖官網不同頁面有「2 月 8 日」（文化景觀頁）與「2 月 28 日」（高雄區處沿革頁）微小差異，圖鑑中採「1999 年 2 月結束製糖」避免誤植。"
+    ]
+  }
+}

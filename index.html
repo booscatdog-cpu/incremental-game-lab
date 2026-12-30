@@ -11,14 +11,15 @@
     :root { --paper: #F7F0E0; --ink: #2A1F18; --soft: #645344; --seal: #B8382A; --border: rgba(112,86,58,0.28); }
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 50% 0%, #FBF6E9 0%, #E9D9BE 100%); color: var(--ink); font-family: "Noto Sans TC", sans-serif; padding: 32px 18px; }
-    .wrap { max-width: 640px; margin: 0 auto; }
-    header { text-align: center; margin-bottom: 28px; }
+    .wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    header { text-align: center; margin-bottom: 12px; }
     .seal { width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 50%; background: var(--seal); color: #FFF8EC; font-family: "Noto Serif TC", serif; font-size: 26px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 2.5px rgba(255,248,236,0.45); }
     h1 { margin: 0; font-family: "Noto Serif TC", serif; font-size: 26px; letter-spacing: 0.06em; }
     .sub { margin: 6px 0 0; font-size: 14px; color: var(--soft); }
-    .card { display: block; text-decoration: none; color: inherit; background: rgba(255,252,244,0.92); border: 1.5px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: 0 8px 24px rgba(42,31,24,0.12); transition: transform 0.15s ease, border-color 0.15s ease; }
+    .card { display: block; text-decoration: none; color: inherit; background: rgba(255,252,244,0.94); border: 1.5px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: 0 8px 24px rgba(42,31,24,0.12); transition: transform 0.15s ease, border-color 0.15s ease; }
     .card:hover { transform: translateY(-2px); border-color: var(--seal); }
     .badge { display: inline-block; background: var(--seal); color: #FFF8EC; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; margin-bottom: 8px; }
+    .badge.archive { background: #6B5744; }
     .card h2 { margin: 0 0 6px; font-family: "Noto Serif TC", serif; font-size: 20px; }
     .card p { margin: 0 0 14px; font-size: 14px; line-height: 1.6; color: var(--soft); }
     .play-cta { display: inline-block; background: var(--ink); color: #FAF3E3; font-family: "Noto Serif TC", serif; font-weight: 700; font-size: 14px; padding: 9px 18px; border-radius: 10px; }
@@ -28,15 +29,21 @@
 <body>
   <div class="wrap">
     <header>
-      <div class="seal">遊</div>
+      <div class="seal">廍</div>
       <h1>每週增量遊戲工作室</h1>
-      <p class="sub">融合臺灣在地歷史文化與正規 3D 網頁引擎的增量遊戲實驗室</p>
+      <p class="sub">臺灣歷史題材 × 精品增量手遊實驗室</p>
     </header>
     <a class="card" href="./sugar-railway/">
-      <span class="badge">第 2 週作品 · 衝刺一正式版</span>
-      <h2>蔗煙五分車：臺灣糖業紀事</h2>
-      <p>從 1880 年臺南府城的茅草石車糖廍出發，親手經營甘蔗→蔗汁→赤糖→白糖→工業酒精的完整生產鏈，一路進化至紅磚改良糖廍與五分車奔馳的新式糖廠。採用 Three.js、真 3D GLB 模型與 PBR 材質打造。</p>
-      <span class="play-cta">進入 3D 糖廍開始遊玩 →</span>
+      <span class="badge">第 2 週正式版・2.5D 手繪動態</span>
+      <h2>蔗煙五分車：臺灣糖業紀事（2.5D 正式版）</h2>
+      <p>全新 2.5D 手繪水彩插畫場景與動態人物、骨架水牛繞行雙石車、長按加速升級與快速選單、資源飛入特效，以及貫穿三時代的主線劇情漫畫。</p>
+      <span class="play-cta">▶ 開始遊玩 2.5D 版</span>
+    </a>
+    <a class="card" href="./sugar-railway-3d/">
+      <span class="badge archive">舊版封存・3D 實驗版</span>
+      <h2>蔗煙五分車（3D 舊版封存）</h2>
+      <p>早期 Three.js 3D 實驗版本，保留作為開發歷程對照。</p>
+      <span class="play-cta">開啟 3D 舊版</span>
     </a>
   </div>
 </body>

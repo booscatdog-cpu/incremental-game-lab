@@ -1,0 +1,764 @@
+/**
+ * 《蔗煙五分車》全新 2.5D 精品手遊介面（BoutiqueUI）
+ * 全新設計，不沿用 3D 版介面框架：
+ * - 頂部浮雕柚木資源列（數字平滑跳動＋金幣飛入彈跳回饋）
+ * - 資源飛入特效（貝茲曲線金幣飛入銀元槽）
+ * - 長按升級按鈕連續購買並逐步加速（300ms -> 200ms -> 120ms -> 60ms）
+ * - 長按場景建築跳出快速資訊與操作選單（升級／聚焦特寫／展開圖鑑）
+ * - 1～2 句精簡卡片說明 + 可展開完整史實圖鑑
+ * - 主線劇情漫畫播放器（4 格分頁、對話框、點擊翻頁、跳過、進度自動觸發與重溫）
+ */
+
+import { formatNumber } from "../engine/format.js";
+import { CONCISE_BUILDING_COPY, COMIC_CHAPTERS, STORY_ARC_OUTLINE } from "../content/storyData.js";
+
+const ERA1_BUILDING_IDS = ["cane_farmer", "stone_mill", "kongming_pots", "sugar_funnel"];
+const COMIC_SEEN_KEY = "sugar25d_comics_seen_v1";
+
+export class BoutiqueUI {
+  constructor(uiRoot, fxRoot, engine, world) {
+    this.uiRoot = uiRoot;
+    this.fxRoot = fxRoot;
+    this.engine = engine;
+    this.world = world;
+    this.baseUrl = import.meta.env.BASE_URL || "./";
+
+    this.snap = null;
+    this.displayedSilver = 0;
+    this.activeSheet = null; // null | "buildings" | "upgrades" | "story" | "codex" | "building_card"
+    this.selectedBuildingId = null;
+    this.codexFocusId = null;
+    this.quickMenu = null; // { buildingId, x, y }
+    this.activeComic = null; // { chapter, panelIndex }
+    this.seenComics = this._loadSeenComics();
+    this.unreadComic = !this.seenComics.has("ch0");
+
+    // Active hold-to-upgrade state
+    this._holdTimer = null;
+    this._holdCount = 0;
+
+    this._buildBaseLayout();
+    this._startNumberRollLoop();
+  }
+
+  _loadSeenComics() {
+    try {
+      const raw = localStorage.getItem(COMIC_SEEN_KEY);
+      return new Set(raw ? JSON.parse(raw) : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  _markComicSeen(id) {
+    this.seenComics.add(id);
+    try {
+      localStorage.setItem(COMIC_SEEN_KEY, JSON.stringify([...this.seenComics]));
+    } catch {}
+    this.unreadComic = false;
+    this._refreshBadges();
+  }
+
+  _buildBaseLayout() {
+    this.uiRoot.innerHTML = [
+      '<div class="top-hud">',
+      '  <div class="hud-row">',
+      '    <div class="silver-pill" id="silver-pill">',
+      '      <div class="coin-badge">銀</div>',
+      '      <div class="silver-text">',
+      '        <div class="silver-val" id="silver-val">0</div>',
+      '        <div class="silver-rate" id="silver-rate">+0.0 /秒</div>',
+      '      </div>',
+      '    </div>',
+      '    <div class="hud-tools">',
+      '      <button class="icon-pill" id="btn-era" title="切換時代預覽">第一時代</button>',
+      '      <button class="icon-pill" id="btn-time" title="切換日夜光影">🌇</button>',
+      '      <button class="icon-pill" id="btn-power" title="省電模式">⚡</button>',
+      '    </div>',
+      '  </div>',
+      '  <div class="res-chips" id="res-chips"></div>',
+      '  <div class="goal-strip" id="goal-strip">',
+      '    <span class="goal-tag">目標</span>',
+      '    <div class="goal-main">',
+      '      <div class="goal-title" id="goal-title">開啟糖廍第一輪壓榨</div>',
+      '      <div class="goal-bar"><div class="goal-bar-fill" id="goal-bar-fill" style="width:0%"></div></div>',
+      '    </div>',
+      '  </div>',
+      '  <div id="floating-banner-slot"></div>',
+      '</div>',
+      '<div class="bottom-dock">',
+      '  <div class="cta-row">',
+      '    <button class="press-cta" id="btn-press">',
+      '      <span>🎋 壓榨甘蔗</span>',
+      '      <span class="cta-gain" id="cta-gain">+1.2 銀元</span>',
+      '    </button>',
+      '  </div>',
+      '  <div class="nav-bar">',
+      '    <button class="nav-btn" data-tab="buildings"><span class="nav-ico">🏯</span><span>建築升級</span></button>',
+      '    <button class="nav-btn" data-tab="upgrades"><span class="nav-ico">📜</span><span>工藝改良</span></button>',
+      '    <button class="nav-btn" data-tab="story" id="nav-story"><span class="nav-ico">🎬</span><span>劇情漫畫</span><span class="badge-dot" id="story-dot" style="display:none"></span></button>',
+      '    <button class="nav-btn" data-tab="codex"><span class="nav-ico">📖</span><span>史實圖鑑</span></button>',
+      '  </div>',
+      '</div>',
+      '<div id="modal-slot"></div>',
+    ].join("\n");
+
+    this.$silverPill = this.uiRoot.querySelector("#silver-pill");
+    this.$silverVal = this.uiRoot.querySelector("#silver-val");
+    this.$silverRate = this.uiRoot.querySelector("#silver-rate");
+    this.$resChips = this.uiRoot.querySelector("#res-chips");
+    this.$goalTitle = this.uiRoot.querySelector("#goal-title");
+    this.$goalFill = this.uiRoot.querySelector("#goal-bar-fill");
+    this.$bannerSlot = this.uiRoot.querySelector("#floating-banner-slot");
+    this.$modalSlot = this.uiRoot.querySelector("#modal-slot");
+    this.$btnEra = this.uiRoot.querySelector("#btn-era");
+    this.$btnTime = this.uiRoot.querySelector("#btn-time");
+    this.$btnPower = this.uiRoot.querySelector("#btn-power");
+    this.$ctaGain = this.uiRoot.querySelector("#cta-gain");
+    this.$storyDot = this.uiRoot.querySelector("#story-dot");
+
+    // Manual Press CTA with flying coins & bounce
+    this.uiRoot.querySelector("#btn-press").addEventListener("click", (e) => {
+      const res = this.engine.manualPressCane();
+      const rect = e.currentTarget.getBoundingClientRect();
+      const sx = rect.left + rect.width * (0.35 + Math.random() * 0.3);
+      const sy = rect.top + 8;
+      this.world.cartBounce = 1.0;
+      this.spawnFloatText(sx, sy - 12, "+" + res.silver.toFixed(1) + " 銀元");
+      this.spawnFlyingCoins(sx, sy, 3);
+      this.update(this.engine.getSnapshot());
+    });
+
+    // Era Switcher (Era 1 playable, Era 2 & 3 preview)
+    this.$btnEra.addEventListener("click", () => {
+      const next = (this.world.currentEra % 3) + 1;
+      this.world.setEra(next);
+      this._renderFloatingBanner();
+    });
+
+    // Time of Day toggle
+    const timeCycle = [
+      { key: "dusk", ico: "🌇" },
+      { key: "night", ico: "🏮" },
+      { key: "morning", ico: "🌅" },
+    ];
+    this.$btnTime.addEventListener("click", () => {
+      const idx = timeCycle.findIndex((t) => t.key === this.world.timeOfDay);
+      const next = timeCycle[(idx + 1) % timeCycle.length];
+      this.world.setTimeOfDay(next.key);
+      this.$btnTime.textContent = next.ico;
+    });
+
+    // Power Save toggle
+    this.$btnPower.addEventListener("click", () => {
+      const next = !this.world.powerSave;
+      this.world.setPowerSave(next);
+      this.$btnPower.classList.toggle("active", next);
+      this.showToast(next ? "已開啟省電模式（30fps）" : "已恢復 60fps 精細動態");
+    });
+
+    // Bottom Navigation tabs
+    this.uiRoot.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        if (this.activeSheet === tab) {
+          this.closeModal();
+        } else {
+          this.activeSheet = tab;
+          this.quickMenu = null;
+          this._renderModal();
+        }
+      });
+    });
+
+    this._refreshBadges();
+  }
+
+  _refreshBadges() {
+    if (this.$storyDot) {
+      this.$storyDot.style.display = this.unreadComic ? "block" : "none";
+    }
+  }
+
+  _startNumberRollLoop() {
+    const step = () => {
+      requestAnimationFrame(step);
+      if (!this.snap) return;
+      const target = this.snap.resources?.silver?.amount ?? 0;
+      const diff = target - this.displayedSilver;
+      if (Math.abs(diff) > 0.05) {
+        this.displayedSilver += diff * 0.24;
+      } else {
+        this.displayedSilver = target;
+      }
+      this.$silverVal.textContent = formatNumber(this.displayedSilver);
+    };
+    requestAnimationFrame(step);
+  }
+
+  triggerStartStoryIfNeeded() {
+    if (!this.seenComics.has("ch0")) {
+      const ch0 = COMIC_CHAPTERS.find((c) => c.id === "ch0");
+      if (ch0) this.openComicChapter(ch0);
+    }
+  }
+
+  update(snap) {
+    this.snap = snap;
+    const silverRate = snap.resources?.silver?.rate ?? 0;
+    this.$silverRate.textContent = "+" + formatNumber(silverRate) + " /秒";
+
+    // Sync world building levels & check comic chapter milestones
+    for (const b of snap.buildings || []) {
+      this.world.updateBuildingLevel(b.id, b.level);
+      if (b.level >= 1) {
+        const ch = COMIC_CHAPTERS.find(
+          (c) => c.trigger?.type === "building" && c.trigger.buildingId === b.id && b.level >= c.trigger.level
+        );
+        if (ch && !this.seenComics.has(ch.id) && !this.activeComic) {
+          this.openComicChapter(ch);
+        }
+      }
+    }
+
+    // Compact resource chips
+    const showRes = ["cane", "juice", "rawSugar", "whiteSugar"];
+    this.$resChips.innerHTML = showRes
+      .map((rid) => {
+        const r = snap.resources?.[rid];
+        if (!r) return "";
+        return '<div class="res-chip">' + r.name + '<b>' + formatNumber(r.amount) + '</b></div>';
+      })
+      .join("");
+
+    // Next Era-1 Objective Strip
+    const nextB = (snap.buildings || []).find((b) => ERA1_BUILDING_IDS.includes(b.id) && b.level === 0);
+    if (nextB) {
+      const silver = snap.resources?.silver?.amount ?? 0;
+      const pct = Math.min(100, Math.round((silver / Math.max(1, nextB.nextCost)) * 100));
+      this.$goalTitle.textContent = "建造「" + nextB.name + "」(" + formatNumber(nextB.nextCost) + " 銀元)";
+      this.$goalFill.style.width = pct + "%";
+    } else {
+      const upgTarget = (snap.buildings || []).find((b) => ERA1_BUILDING_IDS.includes(b.id) && b.level < 5);
+      if (upgTarget) {
+        this.$goalTitle.textContent = "將「" + upgTarget.name + "」升至 Lv.5 解鎖進階外觀 (" + upgTarget.level + "/5)";
+        this.$goalFill.style.width = Math.round((upgTarget.level / 5) * 100) + "%";
+      } else {
+        this.$goalTitle.textContent = "第一時代糖廍全面繁榮！累計銀元邁向改良糖廍";
+        this.$goalFill.style.width = "100%";
+      }
+    }
+
+    const pressGain = snap.manualPressSilver ?? 1.2;
+    this.$ctaGain.textContent = "+" + pressGain.toFixed(1) + " 銀元";
+
+    this._renderFloatingBanner();
+
+    // Refresh open modal dynamic numbers without recreating DOM if holding upgrade
+    if (this.activeSheet && !this._holdTimer) {
+      this._updateOpenSheetValues();
+    }
+    if (this.quickMenu && !this._holdTimer) {
+      this._renderQuickMenu();
+    }
+  }
+
+  _renderFloatingBanner() {
+    const eraLabels = { 1: "第一時代", 2: "第二時代", 3: "第三時代" };
+    this.$btnEra.textContent = eraLabels[this.world.currentEra] || "第一時代";
+
+    if (this.world.currentEra > 1) {
+      this.$bannerSlot.innerHTML =
+        '<div class="floating-banner">' +
+        '<span>🚧 ' + (this.world.currentEra === 2 ? "第二時代：紅磚改良糖廍" : "第三時代：新式糖廠與五分車") + '（下一階段開發中）</span>' +
+        '<button id="btn-back-era1">返回第一時代</button>' +
+        '</div>';
+      this.$bannerSlot.querySelector("#btn-back-era1").addEventListener("click", () => {
+        this.world.setEra(1);
+        this._renderFloatingBanner();
+      });
+    } else if (this.world.camTarget.zoom > 1.15) {
+      this.$bannerSlot.innerHTML =
+        '<div class="floating-banner">' +
+        '<span>🔍 場景特寫中（單指可平移）</span>' +
+        '<button id="btn-reset-cam">返回全景</button>' +
+        '</div>';
+      this.$bannerSlot.querySelector("#btn-reset-cam").addEventListener("click", () => {
+        this.world.resetCamera();
+        this._renderFloatingBanner();
+      });
+    } else {
+      this.$bannerSlot.innerHTML = "";
+    }
+  }
+
+  // ============== INTERACTIONS: TAP, LONG-PRESS, HOLD-TO-UPGRADE ==============
+  openBuildingCard(buildingId) {
+    this.quickMenu = null;
+    this.selectedBuildingId = buildingId;
+    this.activeSheet = "building_card";
+    this._renderModal();
+  }
+
+  openQuickMenu(buildingId, screenPos) {
+    this.activeSheet = null;
+    this.quickMenu = { buildingId, x: screenPos.x, y: screenPos.y };
+    this._renderQuickMenu();
+  }
+
+  openComicChapter(chapter) {
+    this.activeSheet = null;
+    this.quickMenu = null;
+    this.activeComic = { chapter, panelIndex: 0 };
+    this._markComicSeen(chapter.id);
+    this._renderComicOverlay();
+  }
+
+  closeModal() {
+    this._stopHoldUpgrade();
+    this.activeSheet = null;
+    this.quickMenu = null;
+    this.activeComic = null;
+    this.$modalSlot.innerHTML = "";
+    this.uiRoot.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+  }
+
+  _stopHoldUpgrade() {
+    if (this._holdTimer) {
+      clearTimeout(this._holdTimer);
+      this._holdTimer = null;
+    }
+    this._holdCount = 0;
+  }
+
+  _bindHoldToUpgrade(btn, buildingId) {
+    const doBuy = () => {
+      const ok = this.engine.buyBuilding(buildingId, 1);
+      if (ok) {
+        this._holdCount++;
+        this.world.pulseBuilding(buildingId);
+        const rect = btn.getBoundingClientRect();
+        this.spawnFlyingCoins(rect.left + rect.width * 0.5, rect.top, 2);
+        const bPos = this.world.getBuildingScreenPos(buildingId);
+        this.spawnFloatText(
+          bPos.x,
+          bPos.y - 20,
+          this._holdCount > 1 ? "連續升級 ×" + this._holdCount + "!" : "升級成功！"
+        );
+        this.update(this.engine.getSnapshot());
+        this._updateSingleBuyBtn(btn, buildingId);
+        return true;
+      }
+      return false;
+    };
+
+    const startHold = (e) => {
+      e.preventDefault();
+      if (btn.disabled) return;
+      this._stopHoldUpgrade();
+      btn.classList.add("holding");
+      if (!doBuy()) {
+        btn.classList.remove("holding");
+        return;
+      }
+      let delay = 280;
+      const repeat = () => {
+        if (!doBuy()) {
+          this._stopHoldUpgrade();
+          btn.classList.remove("holding");
+          return;
+        }
+        delay = Math.max(60, Math.round(delay * 0.76));
+        this._holdTimer = setTimeout(repeat, delay);
+      };
+      this._holdTimer = setTimeout(repeat, 320);
+    };
+
+    const endHold = () => {
+      btn.classList.remove("holding");
+      this._stopHoldUpgrade();
+      this._updateOpenSheetValues();
+    };
+
+    btn.addEventListener("pointerdown", startHold);
+    btn.addEventListener("pointerup", endHold);
+    btn.addEventListener("pointerleave", endHold);
+    btn.addEventListener("pointercancel", endHold);
+  }
+
+  _updateSingleBuyBtn(btn, buildingId) {
+    if (!this.snap) return;
+    const b = (this.snap.buildings || []).find((x) => x.id === buildingId);
+    if (!b) return;
+    const silver = this.snap.resources?.silver?.amount ?? 0;
+    const canAfford = silver >= b.nextCost;
+    btn.disabled = !canAfford;
+    const costEl = btn.querySelector(".cost-val");
+    if (costEl) costEl.textContent = formatNumber(b.nextCost) + " 銀元";
+    const lvEl = btn.closest(".b-card, .quick-menu")?.querySelector(".lv-live");
+    if (lvEl) lvEl.textContent = "Lv." + b.level;
+  }
+
+  _updateOpenSheetValues() {
+    if (!this.snap) return;
+    this.$modalSlot.querySelectorAll(".hold-buy-btn[data-bid]").forEach((btn) => {
+      this._updateSingleBuyBtn(btn, btn.dataset.bid);
+    });
+  }
+
+  // ============== QUICK MENU (LONG-PRESS ON BUILDING) ==============
+  _renderQuickMenu() {
+    if (!this.quickMenu || !this.snap) return;
+    const { buildingId, x, y } = this.quickMenu;
+    const b = (this.snap.buildings || []).find((item) => item.id === buildingId);
+    if (!b) return;
+    const copy = CONCISE_BUILDING_COPY[buildingId] || { icon: "🏯", shortEffect: b.shortDesc };
+    const silver = this.snap.resources?.silver?.amount ?? 0;
+
+    const shellRect = this.uiRoot.getBoundingClientRect();
+    const left = Math.max(12, Math.min(shellRect.width - 260, x - shellRect.left - 124));
+    const top = Math.max(96, Math.min(shellRect.height - 230, y - shellRect.top - 95));
+
+    this.$modalSlot.innerHTML =
+      '<div class="quick-menu-backdrop" id="qm-bg">' +
+      '  <div class="quick-menu" style="left:' + left + 'px;top:' + top + 'px">' +
+      '    <div class="qm-head">' +
+      '      <span class="qm-title">' + copy.icon + ' ' + b.name + '</span>' +
+      '      <span class="qm-lv lv-live">Lv.' + b.level + '</span>' +
+      '    </div>' +
+      '    <div class="qm-stat">' + copy.shortEffect + '</div>' +
+      '    <div class="qm-btns">' +
+      '      <button class="hold-buy-btn" data-bid="' + b.id + '" ' + (silver < b.nextCost ? "disabled" : "") + '>' +
+      '        <span>升級 <span class="hold-hint">(長按連升)</span></span>' +
+      '        <span class="cost-val">' + formatNumber(b.nextCost) + ' 銀元</span>' +
+      '      </button>' +
+      '      <div class="qm-sub-row">' +
+      '        <button class="qm-sec-btn" id="qm-focus">🔍 聚焦特寫</button>' +
+      '        <button class="qm-sec-btn" id="qm-codex">📖 詳細圖鑑</button>' +
+      '      </div>' +
+      '    </div>' +
+      '  </div>' +
+      '</div>';
+
+    this.$modalSlot.querySelector("#qm-bg").addEventListener("click", (e) => {
+      if (e.target.id === "qm-bg") this.closeModal();
+    });
+    this._bindHoldToUpgrade(this.$modalSlot.querySelector(".hold-buy-btn"), b.id);
+    this.$modalSlot.querySelector("#qm-focus").addEventListener("click", () => {
+      this.world.focusBuilding(b.id);
+      this.closeModal();
+      this._renderFloatingBanner();
+    });
+    this.$modalSlot.querySelector("#qm-codex").addEventListener("click", () => {
+      this.codexFocusId = b.id;
+      this.quickMenu = null;
+      this.activeSheet = "codex";
+      this._renderModal();
+    });
+  }
+
+  // ============== SHEETS (BUILDINGS, CARD, UPGRADES, STORY, CODEX) ==============
+  _renderModal() {
+    this.uiRoot.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === this.activeSheet);
+    });
+    if (!this.activeSheet || !this.snap) {
+      this.$modalSlot.innerHTML = "";
+      return;
+    }
+
+    let title = "";
+    let bodyHtml = "";
+
+    if (this.activeSheet === "building_card") {
+      const b = (this.snap.buildings || []).find((x) => x.id === this.selectedBuildingId);
+      if (!b) return this.closeModal();
+      title = (CONCISE_BUILDING_COPY[b.id]?.icon || "🏯") + " " + b.name;
+      bodyHtml = this._buildConciseCardHtml(b, true);
+    } else if (this.activeSheet === "buildings") {
+      title = "🏯 第一時代・糖廍建築（長按連升）";
+      const list = (this.snap.buildings || []).filter((b) => ERA1_BUILDING_IDS.includes(b.id));
+      bodyHtml = list.map((b) => this._buildConciseCardHtml(b, false)).join("");
+    } else if (this.activeSheet === "upgrades") {
+      title = "📜 製糖工藝改良";
+      const ups = (this.snap.upgrades || []).filter((u) => !u.purchased && u.era === 1).slice(0, 8);
+      if (ups.length === 0) {
+        bodyHtml = '<div class="codex-block">第一時代已解鎖的工藝改良皆已完成！持續升級建築可開啟更多里程碑。</div>';
+      } else {
+        const silver = this.snap.resources?.silver?.amount ?? 0;
+        bodyHtml = ups
+          .map(
+            (u) =>
+              '<div class="b-card">' +
+              '  <div class="b-card-top"><div class="b-name">' + u.name + '</div><span class="b-lv">工藝</span></div>' +
+              '  <p class="b-short">' + (u.effectDesc || u.shortDesc || "提升糖廍整體製糖效率。") + '</p>' +
+              '  <div class="b-actions">' +
+              '    <button class="hold-buy-btn upg-buy-btn" data-uid="' + u.id + '" ' + (silver < u.cost ? "disabled" : "") + '>' +
+              '      <span>研發改良</span><span>' + formatNumber(u.cost) + ' 銀元</span>' +
+              '    </button>' +
+              '  </div>' +
+              '</div>'
+          )
+          .join("");
+      }
+    } else if (this.activeSheet === "story") {
+      title = "🎬 主線劇情漫畫・臺灣糖業三時代";
+      const chaptersHtml = COMIC_CHAPTERS.map((ch) => {
+        const unlocked = this._isChapterUnlocked(ch);
+        return (
+          '<div class="story-card ' + (unlocked ? "" : "locked") + '">' +
+          '  <div>' +
+          '    <div class="b-name">' + ch.code + '〈' + ch.title + '〉</div>' +
+          '    <div class="b-short">' + ch.subtitle + (unlocked ? "" : "（建造對應建築後自動解鎖）") + '</div>' +
+          '  </div>' +
+          '  <button class="codex-mini-btn play-comic-btn" data-cid="' + ch.id + '" ' + (unlocked ? "" : "disabled") + '>' +
+          (unlocked ? "▶ 觀看漫畫" : "🔒 未解鎖") +
+          '  </button>' +
+          '</div>'
+        );
+      }).join("");
+      const arcHtml = STORY_ARC_OUTLINE.map(
+        (a) =>
+          '<div class="codex-block"><h4>' + a.title + '（' + a.years + '）</h4>' + a.summary + '</div>'
+      ).join("");
+      bodyHtml = chaptersHtml + arcHtml;
+    } else if (this.activeSheet === "codex") {
+      title = "📖 臺灣糖業史實圖鑑";
+      const list = (this.snap.buildings || []).filter((b) => ERA1_BUILDING_IDS.includes(b.id));
+      bodyHtml = list
+        .map((b) => {
+          const highlight = this.codexFocusId === b.id ? ' style="border:2px solid #C23B2B"' : "";
+          return (
+            '<div class="codex-block"' + highlight + '>' +
+            '  <h4>' + (CONCISE_BUILDING_COPY[b.id]?.icon || "🏯") + ' ' + b.name + '（Lv.' + b.level + '）</h4>' +
+            '  <div><b>歷史考據：</b>' + (b.historyFact || b.shortDesc) + '</div>' +
+            '  <div style="margin-top:4px"><b>經營建議：</b>' + (b.strategyTip || "") + ' ' + (b.buyTiming || "") + '</div>' +
+            (b.source ? '<div class="codex-src">參考來源：' + b.source + '</div>' : "") +
+            '</div>'
+          );
+        })
+        .join("");
+      this.codexFocusId = null;
+    }
+
+    this.$modalSlot.innerHTML =
+      '<div class="sheet-backdrop" id="sheet-bg">' +
+      '  <div class="sheet">' +
+      '    <div class="sheet-head">' +
+      '      <div class="sheet-title">' + title + '</div>' +
+      '      <button class="close-btn" id="sheet-close">✕</button>' +
+      '    </div>' +
+      '    <div class="sheet-body">' + bodyHtml + '</div>' +
+      '  </div>' +
+      '</div>';
+
+    this.$modalSlot.querySelector("#sheet-bg").addEventListener("click", (e) => {
+      if (e.target.id === "sheet-bg") this.closeModal();
+    });
+    this.$modalSlot.querySelector("#sheet-close").addEventListener("click", () => this.closeModal());
+
+    // Bind hold-to-upgrade on building buttons
+    this.$modalSlot.querySelectorAll(".hold-buy-btn[data-bid]").forEach((btn) => {
+      this._bindHoldToUpgrade(btn, btn.dataset.bid);
+    });
+
+    // Bind codex jump buttons
+    this.$modalSlot.querySelectorAll(".open-codex-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.codexFocusId = btn.dataset.bid;
+        this.activeSheet = "codex";
+        this._renderModal();
+      });
+    });
+
+    // Bind focus camera buttons
+    this.$modalSlot.querySelectorAll(".focus-b-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.world.focusBuilding(btn.dataset.bid);
+        this.closeModal();
+        this._renderFloatingBanner();
+      });
+    });
+
+    // Bind upgrades
+    this.$modalSlot.querySelectorAll(".upg-buy-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (this.engine.buyUpgrade(btn.dataset.uid)) {
+          const r = btn.getBoundingClientRect();
+          this.spawnFlyingCoins(r.left + r.width / 2, r.top, 4);
+          this.showToast("工藝改良研發完成！");
+          this.update(this.engine.getSnapshot());
+          this._renderModal();
+        }
+      });
+    });
+
+    // Bind comic replay buttons
+    this.$modalSlot.querySelectorAll(".play-comic-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ch = COMIC_CHAPTERS.find((c) => c.id === btn.dataset.cid);
+        if (ch) this.openComicChapter(ch);
+      });
+    });
+  }
+
+  _buildConciseCardHtml(b, showFocusBtn) {
+    const copy = CONCISE_BUILDING_COPY[b.id] || { icon: "🏯", shortEffect: b.shortDesc, whyWorth: "" };
+    const silver = this.snap.resources?.silver?.amount ?? 0;
+    const tierTag = b.level >= 5 ? "✨ 繁榮外觀" : "Lv.5 外觀升級";
+    return (
+      '<div class="b-card">' +
+      '  <div class="b-card-top">' +
+      '    <div class="b-name-wrap">' +
+      '      <div class="b-ico">' + copy.icon + '</div>' +
+      '      <div>' +
+      '        <div class="b-name">' + b.name + '</div>' +
+      '        <span class="b-lv lv-live">Lv.' + b.level + '</span> <span style="font-size:11px;color:#8A693E">' + tierTag + '</span>' +
+      '      </div>' +
+      '    </div>' +
+      (showFocusBtn ? '<button class="codex-mini-btn focus-b-btn" data-bid="' + b.id + '">🔍 特寫</button>' : "") +
+      '  </div>' +
+      '  <p class="b-short">' + copy.shortEffect + ' ' + copy.whyWorth + '</p>' +
+      '  <div class="b-actions">' +
+      '    <button class="hold-buy-btn" data-bid="' + b.id + '" ' + (silver < b.nextCost ? "disabled" : "") + '>' +
+      '      <span>升級 <span class="hold-hint">(長按加速)</span></span>' +
+      '      <span class="cost-val">' + formatNumber(b.nextCost) + ' 銀元</span>' +
+      '    </button>' +
+      '    <button class="codex-mini-btn open-codex-btn" data-bid="' + b.id + '">📖 圖鑑</button>' +
+      '  </div>' +
+      '</div>'
+    );
+  }
+
+  _isChapterUnlocked(ch) {
+    if (ch.trigger?.type === "start") return true;
+    if (ch.trigger?.type === "building" && this.snap) {
+      const b = (this.snap.buildings || []).find((x) => x.id === ch.trigger.buildingId);
+      return b && b.level >= ch.trigger.level;
+    }
+    return false;
+  }
+
+  // ============== COMIC STORY PLAYER ==============
+  _renderComicOverlay() {
+    if (!this.activeComic) return;
+    const { chapter, panelIndex } = this.activeComic;
+    const panel = chapter.panels[panelIndex];
+    const isLast = panelIndex >= chapter.panels.length - 1;
+
+    const dots = chapter.panels
+      .map((_, i) => '<div class="comic-dot ' + (i === panelIndex ? "active" : "") + '"></div>')
+      .join("");
+
+    this.$modalSlot.innerHTML =
+      '<div class="comic-overlay" id="comic-overlay">' +
+      '  <div class="comic-top">' +
+      '    <div class="comic-ch-tag">' + chapter.code + '〈' + chapter.title + '〉・' + (panelIndex + 1) + '/' + chapter.panels.length + '</div>' +
+      '    <button class="comic-skip-btn" id="comic-skip">跳過 ✕</button>' +
+      '  </div>' +
+      '  <div class="comic-stage" id="comic-stage">' +
+      '    <img class="comic-panel-img" src="' + this.baseUrl + panel.image + '" alt="' + chapter.title + '" />' +
+      '    <div class="comic-narration">' + panel.narration + '</div>' +
+      '    <div class="comic-bubble">' +
+      '      <div class="comic-speaker ' + panel.speakerRole + '">' + panel.speaker + '</div>' +
+      '      <div class="comic-dialogue">' + panel.dialogue + '</div>' +
+      '    </div>' +
+      '  </div>' +
+      '  <div class="comic-foot">' +
+      '    <div class="comic-dots">' + dots + '</div>' +
+      '    <div class="comic-nav-btns">' +
+      (panelIndex > 0 ? '<button class="comic-btn secondary" id="comic-prev">上一格</button>' : "") +
+      '      <button class="comic-btn" id="comic-next">' + (isLast ? "進入糖廍 ▶" : "下一格 ▶") + '</button>' +
+      '    </div>' +
+      '  </div>' +
+      '</div>';
+
+    const goNext = () => {
+      if (isLast) {
+        this.closeModal();
+      } else {
+        this.activeComic.panelIndex++;
+        this._renderComicOverlay();
+      }
+    };
+
+    this.$modalSlot.querySelector("#comic-skip").addEventListener("click", () => this.closeModal());
+    this.$modalSlot.querySelector("#comic-stage").addEventListener("click", goNext);
+    this.$modalSlot.querySelector("#comic-next").addEventListener("click", goNext);
+    const prevBtn = this.$modalSlot.querySelector("#comic-prev");
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        this.activeComic.panelIndex = Math.max(0, this.activeComic.panelIndex - 1);
+        this._renderComicOverlay();
+      });
+    }
+  }
+
+  // ============== FLYING COINS & JUICE FX ==============
+  spawnFlyingCoins(startX, startY, count = 3) {
+    if (this.world.powerSave) return;
+    const targetRect = this.$silverPill.getBoundingClientRect();
+    const endX = targetRect.left + 26;
+    const endY = targetRect.top + targetRect.height * 0.5;
+
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement("div");
+      el.className = "fly-coin";
+      el.textContent = "銀";
+      this.fxRoot.appendChild(el);
+
+      const cpX = (startX + endX) * 0.5 + (Math.random() - 0.5) * 120;
+      const cpY = Math.min(startY, endY) - 40 - Math.random() * 60;
+      const dur = 480 + i * 75;
+      const t0 = performance.now();
+
+      const anim = (now) => {
+        const p = Math.min(1, (now - t0) / dur);
+        const ease = 1 - Math.pow(1 - p, 2.2);
+        const inv = 1 - ease;
+        const x = inv * inv * startX + 2 * inv * ease * cpX + ease * ease * endX;
+        const y = inv * inv * startY + 2 * inv * ease * cpY + ease * ease * endY;
+        const sc = 0.75 + Math.sin(p * Math.PI) * 0.45;
+        el.style.transform = "translate(" + (x - 11).toFixed(1) + "px, " + (y - 11).toFixed(1) + "px) scale(" + sc.toFixed(2) + ")";
+        el.style.opacity = p > 0.85 ? String((1 - p) / 0.15) : "1";
+        if (p < 1) {
+          requestAnimationFrame(anim);
+        } else {
+          el.remove();
+          this._popSilverPill();
+        }
+      };
+      requestAnimationFrame(anim);
+    }
+  }
+
+  _popSilverPill() {
+    this.$silverPill.classList.remove("pop");
+    void this.$silverPill.offsetWidth;
+    this.$silverPill.classList.add("pop");
+    setTimeout(() => this.$silverPill.classList.remove("pop"), 160);
+  }
+
+  spawnFloatText(x, y, text) {
+    const el = document.createElement("div");
+    el.className = "float-txt";
+    el.textContent = text;
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    this.fxRoot.appendChild(el);
+    setTimeout(() => el.remove(), 920);
+  }
+
+  showToast(msg) {
+    const el = document.createElement("div");
+    el.className = "toast-msg";
+    el.textContent = msg;
+    this.fxRoot.appendChild(el);
+    setTimeout(() => el.remove(), 1800);
+  }
+
+  showOfflineModal(report) {
+    if (!report || !report.silverEarned) return;
+    this.showToast("離線收益：+" + formatNumber(report.silverEarned) + " 銀元");
+  }
+}

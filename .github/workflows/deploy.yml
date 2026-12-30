@@ -24,18 +24,22 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: "npm"
-          cache-dependency-path: sugar-railway/package-lock.json
-      - name: Install & Build sugar-railway
+      - name: Install & Build sugar-railway (2.5D)
         working-directory: sugar-railway
+        run: |
+          npm install
+          npm run build
+      - name: Install & Build sugar-railway-3d (3D Archive)
+        working-directory: sugar-railway-3d
         run: |
           npm ci
           npm run build
       - name: Assemble GitHub Pages artifact
         run: |
-          mkdir -p _site/sugar-railway
+          mkdir -p _site/sugar-railway _site/sugar-railway-3d
           cp index.html _site/index.html
           cp -r sugar-railway/dist/* _site/sugar-railway/
+          cp -r sugar-railway-3d/dist/* _site/sugar-railway-3d/
           touch _site/.nojekyll
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
