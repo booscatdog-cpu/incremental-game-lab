@@ -180,11 +180,16 @@ export class BoutiqueUI {
     }
   }
 
+    _getRes(id) {
+    if (!this.snap || !Array.isArray(this.snap.resources)) return { amount: 0, producedRate: 0, netRate: 0, text: { name: id } };
+    return this.snap.resources.find((r) => r.id === id) || { amount: 0, producedRate: 0, netRate: 0, text: { name: id } };
+  }
+
   _startNumberRollLoop() {
     const step = () => {
       requestAnimationFrame(step);
       if (!this.snap) return;
-      const target = this.snap.resources?.silver?.amount ?? 0;
+      const target = this._getRes("silver").amount;
       const diff = target - this.displayedSilver;
       if (Math.abs(diff) > 0.05) {
         this.displayedSilver += diff * 0.24;
@@ -205,7 +210,7 @@ export class BoutiqueUI {
 
   update(snap) {
     this.snap = snap;
-    const silverRate = snap.resources?.silver?.rate ?? 0;
+    const silverRate = this._getRes("silver").producedRate;
     this.$silverRate.textContent = "+" + formatNumber(silverRate) + " /秒";
 
     // Sync world building levels & check comic chapter milestones
@@ -225,23 +230,22 @@ export class BoutiqueUI {
     const showRes = ["cane", "juice", "rawSugar", "whiteSugar"];
     this.$resChips.innerHTML = showRes
       .map((rid) => {
-        const r = snap.resources?.[rid];
-        if (!r) return "";
-        return '<div class="res-chip">' + r.name + '<b>' + formatNumber(r.amount) + '</b></div>';
+        const r = this._getRes(rid);
+        return '<div class="res-chip">' + (r.text?.name || rid) + '<b>' + formatNumber(r.amount) + '</b></div>';
       })
       .join("");
 
     // Next Era-1 Objective Strip
     const nextB = (snap.buildings || []).find((b) => ERA1_BUILDING_IDS.includes(b.id) && b.level === 0);
     if (nextB) {
-      const silver = snap.resources?.silver?.amount ?? 0;
-      const pct = Math.min(100, Math.round((silver / Math.max(1, nextB.nextCost)) * 100));
-      this.$goalTitle.textContent = "建造「" + nextB.name + "」(" + formatNumber(nextB.nextCost) + " 銀元)";
+      const silver = this._getRes("silver").amount;
+      const pct = Math.min(100, Math.round((silver / Math.max(1, nextB.cost)) * 100));
+      this.$goalTitle.textContent = "建造「" + (nextB.text?.name || nextB.id) + "」(" + formatNumber(nextB.cost) + " 銀元)";
       this.$goalFill.style.width = pct + "%";
     } else {
       const upgTarget = (snap.buildings || []).find((b) => ERA1_BUILDING_IDS.includes(b.id) && b.level < 5);
       if (upgTarget) {
-        this.$goalTitle.textContent = "將「" + upgTarget.name + "」升至 Lv.5 解鎖進階外觀 (" + upgTarget.level + "/5)";
+        this.$goalTitle.textContent = "將「" + (upgTarget.text?.name || upgTarget.id) + "」升至 Lv.5 解鎖進階外觀 (" + upgTarget.level + "/5)";
         this.$goalFill.style.width = Math.round((upgTarget.level / 5) * 100) + "%";
       } else {
         this.$goalTitle.textContent = "第一時代糖廍全面繁榮！累計銀元邁向改良糖廍";
@@ -255,11 +259,8 @@ export class BoutiqueUI {
     this._renderFloatingBanner();
 
     // Refresh open modal dynamic numbers without recreating DOM if holding upgrade
-    if (this.activeSheet && !this._holdTimer) {
+    if ((this.activeSheet || this.quickMenu) && !this._holdTimer) {
       this._updateOpenSheetValues();
-    }
-    if (this.quickMenu && !this._holdTimer) {
-      this._renderQuickMenu();
     }
   }
 
@@ -390,11 +391,11 @@ export class BoutiqueUI {
     if (!this.snap) return;
     const b = (this.snap.buildings || []).find((x) => x.id === buildingId);
     if (!b) return;
-    const silver = this.snap.resources?.silver?.amount ?? 0;
-    const canAfford = silver >= b.nextCost;
+    const silver = this._getRes("silver").amount;
+    const canAfford = silver >= b.cost;
     btn.disabled = !canAfford;
     const costEl = btn.querySelector(".cost-val");
-    if (costEl) costEl.textContent = formatNumber(b.nextCost) + " 銀元";
+    if (costEl) costEl.textContent = formatNumber(b.cost) + " 銀元";
     const lvEl = btn.closest(".b-card, .quick-menu")?.querySelector(".lv-live");
     if (lvEl) lvEl.textContent = "Lv." + b.level;
   }
@@ -412,8 +413,8 @@ export class BoutiqueUI {
     const { buildingId, x, y } = this.quickMenu;
     const b = (this.snap.buildings || []).find((item) => item.id === buildingId);
     if (!b) return;
-    const copy = CONCISE_BUILDING_COPY[buildingId] || { icon: "🏯", shortEffect: b.shortDesc };
-    const silver = this.snap.resources?.silver?.amount ?? 0;
+    const copy = CONCISE_BUILDING_COPY[buildingId] || { icon: "🏯", shortEffect: (b.text?.shortDesc || "") };
+    const silver = this._getRes("silver").amount;
 
     const shellRect = this.uiRoot.getBoundingClientRect();
     const left = Math.max(12, Math.min(shellRect.width - 260, x - shellRect.left - 124));
@@ -423,14 +424,14 @@ export class BoutiqueUI {
       '<div class="quick-menu-backdrop" id="qm-bg">' +
       '  <div class="quick-menu" style="left:' + left + 'px;top:' + top + 'px">' +
       '    <div class="qm-head">' +
-      '      <span class="qm-title">' + copy.icon + ' ' + b.name + '</span>' +
+      '      <span class="qm-title">' + copy.icon + ' ' + (b.text?.name || b.id) + '</span>' +
       '      <span class="qm-lv lv-live">Lv.' + b.level + '</span>' +
       '    </div>' +
       '    <div class="qm-stat">' + copy.shortEffect + '</div>' +
       '    <div class="qm-btns">' +
-      '      <button class="hold-buy-btn" data-bid="' + b.id + '" ' + (silver < b.nextCost ? "disabled" : "") + '>' +
+      '      <button class="hold-buy-btn" data-bid="' + b.id + '" ' + (silver < b.cost ? "disabled" : "") + '>' +
       '        <span>升級 <span class="hold-hint">(長按連升)</span></span>' +
-      '        <span class="cost-val">' + formatNumber(b.nextCost) + ' 銀元</span>' +
+      '        <span class="cost-val">' + formatNumber(b.cost) + ' 銀元</span>' +
       '      </button>' +
       '      <div class="qm-sub-row">' +
       '        <button class="qm-sec-btn" id="qm-focus">🔍 聚焦特寫</button>' +
@@ -473,7 +474,7 @@ export class BoutiqueUI {
     if (this.activeSheet === "building_card") {
       const b = (this.snap.buildings || []).find((x) => x.id === this.selectedBuildingId);
       if (!b) return this.closeModal();
-      title = (CONCISE_BUILDING_COPY[b.id]?.icon || "🏯") + " " + b.name;
+      title = (CONCISE_BUILDING_COPY[b.id]?.icon || "🏯") + " " + (b.text?.name || b.id);
       bodyHtml = this._buildConciseCardHtml(b, true);
     } else if (this.activeSheet === "buildings") {
       title = "🏯 第一時代・糖廍建築（長按連升）";
@@ -481,17 +482,17 @@ export class BoutiqueUI {
       bodyHtml = list.map((b) => this._buildConciseCardHtml(b, false)).join("");
     } else if (this.activeSheet === "upgrades") {
       title = "📜 製糖工藝改良";
-      const ups = (this.snap.upgrades || []).filter((u) => !u.purchased && u.era === 1).slice(0, 8);
+      const ups = (this.snap.upgrades || []).filter((u) => !u.bought && u.era === 1).slice(0, 8);
       if (ups.length === 0) {
         bodyHtml = '<div class="codex-block">第一時代已解鎖的工藝改良皆已完成！持續升級建築可開啟更多里程碑。</div>';
       } else {
-        const silver = this.snap.resources?.silver?.amount ?? 0;
+        const silver = this._getRes("silver").amount;
         bodyHtml = ups
           .map(
             (u) =>
               '<div class="b-card">' +
-              '  <div class="b-card-top"><div class="b-name">' + u.name + '</div><span class="b-lv">工藝</span></div>' +
-              '  <p class="b-short">' + (u.effectDesc || u.shortDesc || "提升糖廍整體製糖效率。") + '</p>' +
+              '  <div class="b-card-top"><div class="b-name">' + (u.text?.name || u.id) + '</div><span class="b-lv">工藝</span></div>' +
+              '  <p class="b-short">' + (u.text?.effectDesc || u.text?.shortDesc || "提升糖廍整體製糖效率。") + '</p>' +
               '  <div class="b-actions">' +
               '    <button class="hold-buy-btn upg-buy-btn" data-uid="' + u.id + '" ' + (silver < u.cost ? "disabled" : "") + '>' +
               '      <span>研發改良</span><span>' + formatNumber(u.cost) + ' 銀元</span>' +
@@ -530,10 +531,10 @@ export class BoutiqueUI {
           const highlight = this.codexFocusId === b.id ? ' style="border:2px solid #C23B2B"' : "";
           return (
             '<div class="codex-block"' + highlight + '>' +
-            '  <h4>' + (CONCISE_BUILDING_COPY[b.id]?.icon || "🏯") + ' ' + b.name + '（Lv.' + b.level + '）</h4>' +
-            '  <div><b>歷史考據：</b>' + (b.historyFact || b.shortDesc) + '</div>' +
-            '  <div style="margin-top:4px"><b>經營建議：</b>' + (b.strategyTip || "") + ' ' + (b.buyTiming || "") + '</div>' +
-            (b.source ? '<div class="codex-src">參考來源：' + b.source + '</div>' : "") +
+            '  <h4>' + (CONCISE_BUILDING_COPY[b.id]?.icon || "🏯") + ' ' + (b.text?.name || b.id) + '（Lv.' + b.level + '）</h4>' +
+            '  <div><b>歷史考據：</b>' + (b.text?.historyFact || (b.text?.shortDesc || "")) + '</div>' +
+            '  <div style="margin-top:4px"><b>經營建議：</b>' + (b.text?.strategyTip || "") + ' ' + (b.text?.buyTiming || "") + '</div>' +
+            (b.text?.source ? '<div class="codex-src">參考來源：' + b.text?.source + '</div>' : "") +
             '</div>'
           );
         })
@@ -603,8 +604,8 @@ export class BoutiqueUI {
   }
 
   _buildConciseCardHtml(b, showFocusBtn) {
-    const copy = CONCISE_BUILDING_COPY[b.id] || { icon: "🏯", shortEffect: b.shortDesc, whyWorth: "" };
-    const silver = this.snap.resources?.silver?.amount ?? 0;
+    const copy = CONCISE_BUILDING_COPY[b.id] || { icon: "🏯", shortEffect: (b.text?.shortDesc || ""), whyWorth: "" };
+    const silver = this._getRes("silver").amount;
     const tierTag = b.level >= 5 ? "✨ 繁榮外觀" : "Lv.5 外觀升級";
     return (
       '<div class="b-card">' +
@@ -612,7 +613,7 @@ export class BoutiqueUI {
       '    <div class="b-name-wrap">' +
       '      <div class="b-ico">' + copy.icon + '</div>' +
       '      <div>' +
-      '        <div class="b-name">' + b.name + '</div>' +
+      '        <div class="b-name">' + (b.text?.name || b.id) + '</div>' +
       '        <span class="b-lv lv-live">Lv.' + b.level + '</span> <span style="font-size:11px;color:#8A693E">' + tierTag + '</span>' +
       '      </div>' +
       '    </div>' +
@@ -620,9 +621,9 @@ export class BoutiqueUI {
       '  </div>' +
       '  <p class="b-short">' + copy.shortEffect + ' ' + copy.whyWorth + '</p>' +
       '  <div class="b-actions">' +
-      '    <button class="hold-buy-btn" data-bid="' + b.id + '" ' + (silver < b.nextCost ? "disabled" : "") + '>' +
+      '    <button class="hold-buy-btn" data-bid="' + b.id + '" ' + (silver < b.cost ? "disabled" : "") + '>' +
       '      <span>升級 <span class="hold-hint">(長按加速)</span></span>' +
-      '      <span class="cost-val">' + formatNumber(b.nextCost) + ' 銀元</span>' +
+      '      <span class="cost-val">' + formatNumber(b.cost) + ' 銀元</span>' +
       '    </button>' +
       '    <button class="codex-mini-btn open-codex-btn" data-bid="' + b.id + '">📖 圖鑑</button>' +
       '  </div>' +
