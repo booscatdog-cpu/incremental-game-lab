@@ -180,7 +180,7 @@ export class BoutiqueUI {
     }
   }
 
-    _getRes(id) {
+  _getRes(id) {
     if (!this.snap || !Array.isArray(this.snap.resources)) return { amount: 0, producedRate: 0, netRate: 0, text: { name: id } };
     return this.snap.resources.find((r) => r.id === id) || { amount: 0, producedRate: 0, netRate: 0, text: { name: id } };
   }

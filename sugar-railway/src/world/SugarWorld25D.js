@@ -898,3 +898,256 @@ export class SugarWorld25D {
       const pivY = oy + p.y + p.h * pyRatio + dy;
       ctx.save();
       ctx.translate(pivX, pivY);
+      ctx.rotate(angle);
+      ctx.drawImage(img, -p.w * pxRatio, -p.h * pyRatio, p.w, p.h);
+      ctx.restore();
+    };
+
+    // Slight shade darkening when on the shaded back arc inside the dome
+    if (depthSin < -0.15) {
+      ctx.globalAlpha = 0.92;
+    }
+
+    // Back-layer limbs
+    drawPart("buf_leg_bl", "leg_bl", 0.5, 0.12, swingB, -bob * 0.3);
+    drawPart("buf_leg_fl", "leg_fl", 0.5, 0.12, swingA, -bob * 0.3);
+    // Tail
+    drawPart("buf_tail", "tail", 0.85, 0.14, tailSwish, -bob);
+    // Torso
+    drawPart("buf_body", "body", 0.5, 0.5, Math.sin(gait) * 0.025, -bob);
+    // Front-layer limbs
+    drawPart("buf_leg_br", "leg_br", 0.5, 0.12, swingA, -bob * 0.3);
+    drawPart("buf_leg_fr", "leg_fr", 0.45, 0.12, swingB, -bob * 0.3);
+    // Head + horns + wooden yoke
+    drawPart("buf_head", "head", 0.18, 0.58, headNod, -bob * 1.1);
+
+    ctx.restore();
+  }
+
+  _renderWorkers(ctx) {
+    const t = this.elapsed;
+
+    const drawWorker = (img, x, y, scale, facing, leanAngle, bobY, squashX = 1) => {
+      if (!img) return;
+      ctx.save();
+      ctx.translate(x, y);
+      // Ground shadow
+      ctx.fillStyle = "rgba(35, 22, 12, 0.34)";
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 24 * scale * 1.8, 8 * scale * 1.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.translate(0, bobY);
+      ctx.rotate(leanAngle);
+      ctx.scale(facing * scale * squashX, scale);
+      ctx.drawImage(img, -img.width * 0.5, -img.height);
+      ctx.restore();
+    };
+
+    // 1. 蔗農 (Cane Farmer) — cutting sugarcane beside left foreground rows
+    const chopCycle = Math.sin(t * 3.6);
+    const chopLean = chopCycle > 0.3 ? (chopCycle - 0.3) * 0.22 : chopCycle * 0.06;
+    drawWorker(this.images.w_farmer, 268, 1262, 0.44, -1, -chopLean, Math.abs(chopCycle) * -2.2);
+
+    // 2. 牛車夫 (Ox-Cart Driver) — walking back and forth loading sugarcane onto the ox-cart
+    const walkPhase = t * 0.62;
+    const walkX = 602 + Math.sin(walkPhase) * 22;
+    const walkDir = Math.cos(walkPhase) >= 0 ? 1 : -1;
+    const stepBob = Math.abs(Math.sin(t * 5.2)) * -3.5;
+    drawWorker(this.images.w_driver, walkX, 1326, 0.46, walkDir, Math.sin(t * 5.2) * 0.035, stepBob);
+
+    // 3. 熬糖師傅 (Sugar Master) — stirring the boiling furnace cauldron with wooden ladle
+    const stir = Math.sin(t * 2.9);
+    drawWorker(this.images.w_master, 552, 1052, 0.46, 1, stir * 0.085, Math.abs(stir) * -1.8);
+
+    // 4. 糖漏工人 (Sugar-Funnel Worker) — tending & clay-capping terracotta funnels at sugar_funnel shed
+    const tend = Math.sin(t * 2.0 + 1.2);
+    drawWorker(this.images.w_funnel, 638, 696, 0.39, 1, tend * 0.07, Math.abs(tend) * -1.4);
+  }
+
+  _renderHearthAndSteam(ctx) {
+    const t = this.elapsed;
+    const flicker = 0.78 + 0.22 * Math.sin(t * 14.5) * Math.cos(t * 9.2);
+
+    // Warm glowing firelight pulsing from the boiling house firebox (636, 986)
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    const r = (this.timeOfDay === "night" ? 95 : 62) * (0.94 + 0.08 * flicker);
+    const g = ctx.createRadialGradient(636, 986, 6, 636, 986, r);
+    g.addColorStop(0, "rgba(255, 195, 90, " + (0.42 * flicker).toFixed(3) + ")");
+    g.addColorStop(0.5, "rgba(255, 110, 30, " + (0.22 * flicker).toFixed(3) + ")");
+    g.addColorStop(1, "rgba(255, 80, 10, 0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(636, 986, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rising orange embers
+    for (const e of this.embers) {
+      const a = 1 - e.age / e.life;
+      ctx.fillStyle = "rgba(255, 200, 90, " + (a * 0.9).toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.r * a, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Soft boiling steam wisps
+    ctx.save();
+    for (const st of this.steam) {
+      const p = st.age / st.life;
+      const a = Math.sin(p * Math.PI) * 0.24;
+      const sg = ctx.createRadialGradient(st.x, st.y, 2, st.x, st.y, st.r);
+      sg.addColorStop(0, "rgba(255, 250, 240, " + a.toFixed(3) + ")");
+      sg.addColorStop(1, "rgba(255, 250, 240, 0)");
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _renderSmoke(ctx) {
+    ctx.save();
+    for (const s of this.smoke) {
+      const p = s.age / s.life;
+      const fade = p < 0.15 ? p / 0.15 : 1 - (p - 0.15) / 0.85;
+      const a = s.alpha * Math.max(0, fade);
+      const sg = ctx.createRadialGradient(s.x - s.r * 0.2, s.y - s.r * 0.2, s.r * 0.1, s.x, s.y, s.r);
+      if (this.timeOfDay === "night") {
+        sg.addColorStop(0, "rgba(210, 200, 190, " + (a * 0.65).toFixed(3) + ")");
+        sg.addColorStop(1, "rgba(180, 175, 175, 0)");
+      } else {
+        sg.addColorStop(0, "rgba(255, 248, 236, " + a.toFixed(3) + ")");
+        sg.addColorStop(0.6, "rgba(235, 224, 210, " + (a * 0.55).toFixed(3) + ")");
+        sg.addColorStop(1, "rgba(220, 210, 195, 0)");
+      }
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _renderBuildingFeedback(ctx) {
+    // Active tap/upgrade pulse rings on buildings
+    for (const h of BUILDING_HOTSPOTS) {
+      const p = this.pulses[h.id];
+      if (p && p.t > 0) {
+        const inv = 1 - p.t;
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 226, 130, " + (p.t * 0.85).toFixed(3) + ")";
+        ctx.lineWidth = 5 * p.t;
+        ctx.beginPath();
+        ctx.ellipse(h.cx, h.cy + 30, h.rx * (0.65 + inv * 0.32), h.ry * (0.5 + inv * 0.28), 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Courtyard tap ripples
+    for (const rp of this.ripples) {
+      ctx.save();
+      ctx.strokeStyle = rp.color;
+      ctx.globalAlpha = Math.max(0, rp.alpha);
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Ox-cart subtle visual highlight bounce when cartBounce > 0
+    if (this.cartBounce > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = this.cartBounce * 0.32;
+      ctx.fillStyle = "#FFE082";
+      ctx.beginPath();
+      ctx.ellipse(425, 1260, 135, 72, 0.28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  _renderAmbientParticles(ctx) {
+    // Floating sunlight motes
+    ctx.save();
+    for (const m of this.motes) {
+      const a = 0.22 + 0.18 * Math.sin(this.elapsed * 2.2 + m.phase);
+      ctx.fillStyle = this.timeOfDay === "night"
+        ? "rgba(255, 232, 130, " + (a * 1.4).toFixed(3) + ")"
+        : "rgba(255, 246, 200, " + a.toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Cut cane leaves near farmer
+    for (const lf of this.leaves) {
+      const a = 1 - lf.age / lf.life;
+      ctx.save();
+      ctx.translate(lf.x, lf.y);
+      ctx.rotate(lf.rot);
+      ctx.fillStyle = "rgba(125, 168, 72, " + (a * 0.85).toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 9, 2.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  _renderTimeGrading(ctx) {
+    if (this.timeOfDay === "dusk") return; // Base art is already golden-hour dusk!
+    ctx.save();
+    if (this.timeOfDay === "morning") {
+      ctx.globalCompositeOperation = "soft-light";
+      ctx.fillStyle = "rgba(215, 242, 255, 0.34)";
+      ctx.fillRect(0, 0, SCENE_W, SCENE_H);
+    } else if (this.timeOfDay === "night") {
+      ctx.globalCompositeOperation = "multiply";
+      ctx.fillStyle = "rgba(38, 48, 86, 0.72)";
+      ctx.fillRect(0, 0, SCENE_W, SCENE_H);
+
+      // Warm glowing lantern & hearth light pools at night
+      ctx.globalCompositeOperation = "screen";
+      const lights = [
+        { x: 636, y: 986, r: 190, c: "rgba(255, 155, 55, 0.65)" },
+        { x: 348, y: 845, r: 175, c: "rgba(255, 180, 85, 0.45)" },
+        { x: 745, y: 585, r: 120, c: "rgba(255, 195, 105, 0.32)" },
+      ];
+      for (const l of lights) {
+        const g = ctx.createRadialGradient(l.x, l.y, 10, l.x, l.y, l.r);
+        g.addColorStop(0, l.c);
+        g.addColorStop(1, "rgba(255, 140, 40, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(l.x, l.y, l.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  _renderHoldRing(ctx) {
+    const x = this.pointer.lastX;
+    const y = this.pointer.lastY;
+    const p = this.pointer.holdProgress;
+    ctx.save();
+    ctx.scale(this.dpr, this.dpr);
+    ctx.beginPath();
+    ctx.arc(x, y, 32, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(42, 28, 16, 0.45)";
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(x, y, 32, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p);
+    ctx.strokeStyle = "#FFD166";
+    ctx.lineWidth = 6;
+    ctx.lineCap = "round";
+    ctx.stroke();
+    ctx.restore();
+  }
+}
