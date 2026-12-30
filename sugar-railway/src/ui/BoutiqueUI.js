@@ -156,7 +156,6 @@ export class BoutiqueUI {
     this.$btnEra.addEventListener("click", () => {
       const next = (this.world.currentEra % 3) + 1;
       this.world.setEra(next);
-      this._checkPhotobookAchievements(snap);
     this._renderFloatingBanner();
     });
 
@@ -283,6 +282,7 @@ export class BoutiqueUI {
     const pressGain = snap.manualPressSilver ?? 1.2;
     this.$ctaGain.textContent = "+" + pressGain.toFixed(1) + " 銀元";
 
+    this._checkPhotobookAchievements(snap);
     this._renderFloatingBanner();
 
     // Refresh open modal dynamic numbers without recreating DOM if holding upgrade
