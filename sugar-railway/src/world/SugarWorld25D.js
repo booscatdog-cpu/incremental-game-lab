@@ -793,10 +793,10 @@ export class SugarWorld25D {
   }
 
   _renderMillAndBuffaloes(ctx) {
-    const cx = 348;
+    const cx = 342;
     const cy = 878;
-    const rx = 62;
-    const ry = 22;
+    const rx = 52;
+    const ry = 20;
     const millLv = this.buildingLevels.stone_mill || 0;
     const count = millLv >= 8 ? 2 : 1;
 
@@ -947,14 +947,14 @@ export class SugarWorld25D {
     // 1. 蔗農 (Cane Farmer) — cutting sugarcane beside left foreground rows
     const chopCycle = Math.sin(t * 3.6);
     const chopLean = chopCycle > 0.3 ? (chopCycle - 0.3) * 0.22 : chopCycle * 0.06;
-    drawWorker(this.images.w_farmer, 268, 1262, 0.44, -1, -chopLean, Math.abs(chopCycle) * -2.2);
+    drawWorker(this.images.w_farmer, 224, 1085, 0.42, -1, -chopLean, Math.abs(chopCycle) * -2.2);
 
     // 2. 牛車夫 (Ox-Cart Driver) — walking back and forth loading sugarcane onto the ox-cart
     const walkPhase = t * 0.62;
-    const walkX = 602 + Math.sin(walkPhase) * 22;
+    const walkX = 485 + Math.sin(walkPhase) * 28;
     const walkDir = Math.cos(walkPhase) >= 0 ? 1 : -1;
     const stepBob = Math.abs(Math.sin(t * 5.2)) * -3.5;
-    drawWorker(this.images.w_driver, walkX, 1326, 0.46, walkDir, Math.sin(t * 5.2) * 0.035, stepBob);
+    drawWorker(this.images.w_driver, walkX, 1152, 0.45, walkDir, Math.sin(t * 5.2) * 0.035, stepBob);
 
     // 3. 熬糖師傅 (Sugar Master) — stirring the boiling furnace cauldron with wooden ladle
     const stir = Math.sin(t * 2.9);

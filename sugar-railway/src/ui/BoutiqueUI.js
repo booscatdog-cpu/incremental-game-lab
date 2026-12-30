@@ -124,7 +124,7 @@ export class BoutiqueUI {
       const sx = rect.left + rect.width * (0.35 + Math.random() * 0.3);
       const sy = rect.top + 8;
       this.world.cartBounce = 1.0;
-      this.spawnFloatText(sx, sy - 12, "+" + res.silver.toFixed(1) + " 銀元");
+      this.spawnFloatText(sx, sy - 12, "+" + (res.silverGain ?? res.silver ?? 1.2).toFixed(1) + " 銀元");
       this.spawnFlyingCoins(sx, sy, 3);
       this.update(this.engine.getSnapshot());
     });

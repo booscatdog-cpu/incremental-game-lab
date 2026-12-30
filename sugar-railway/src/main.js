@@ -32,7 +32,7 @@ async function boot() {
     onManualPress(pos) {
       const res = engine.manualPressCane();
       if (ui && pos) {
-        ui.spawnFloatText(pos.x, pos.y - 14, "+" + res.silver.toFixed(1) + " 銀元");
+        ui.spawnFloatText(pos.x, pos.y - 14, "+" + (res.silverGain ?? res.silver ?? 1.2).toFixed(1) + " 銀元");
         ui.spawnFlyingCoins(pos.x, pos.y, 2);
       }
     },

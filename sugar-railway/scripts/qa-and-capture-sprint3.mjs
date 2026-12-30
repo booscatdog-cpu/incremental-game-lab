@@ -87,7 +87,7 @@ async function main() {
   }
   // Seed extra silver so we can demo long-press continuous accelerating upgrades smoothly
   await page.evaluate(() => {
-    window.__SUGAR_GAME__.engine.state.resources.silver.amount += 6000;
+    window.__SUGAR_GAME__.engine.state.resources.silver += 6000; window.__SUGAR_GAME__.ui.update(window.__SUGAR_GAME__.engine.getSnapshot());
   });
   await page.waitForTimeout(350);
 
@@ -140,7 +140,7 @@ async function main() {
   // 8. Upgrade all 4 buildings to Lv.6 & test Night Mode visual!
   await page.evaluate(() => {
     const eng = window.__SUGAR_GAME__.engine;
-    eng.state.resources.silver.amount += 500000;
+    eng.state.resources.silver += 500000;
     for (const id of ["cane_farmer", "stone_mill", "kongming_pots", "sugar_funnel"]) {
       for (let k = 0; k < 6; k++) eng.buyBuilding(id, 1);
     }
