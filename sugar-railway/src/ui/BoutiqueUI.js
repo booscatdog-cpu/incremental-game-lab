@@ -141,6 +141,7 @@ export class BoutiqueUI {
     // Manual Press CTA with flying coins & bounce
     this.uiRoot.querySelector("#btn-press").addEventListener("click", (e) => {
       const res = this.engine.manualPressCane();
+      if (!this.photoMeta) this.photoMeta = { manualPresses: 0, peakSilver: 0 };
       this.photoMeta.manualPresses = (this.photoMeta.manualPresses || 0) + 1;
       this._savePhotos();
       const rect = e.currentTarget.getBoundingClientRect();
@@ -925,6 +926,8 @@ export class BoutiqueUI {
   }
 
   _checkPhotobookAchievements(snap) {
+    if (!this.photoMeta) this.photoMeta = { manualPresses: 0, peakSilver: 0 };
+    if (!this.unlockedPhotos) this.unlockedPhotos = new Set();
     const silver = this._getRes("silver").amount;
     if (silver > (this.photoMeta.peakSilver || 0)) {
       this.photoMeta.peakSilver = silver;
