@@ -1033,10 +1033,10 @@ export class SugarWorld25D {
     // Front sugarcane leaves & stalks naturally occlude her lower legs/hem for true 2.5D depth!
     const chopCycle = Math.sin(t * 3.5);
     const chopLean = chopCycle > 0.3 ? (chopCycle - 0.3) * 0.2 : chopCycle * 0.05;
-    const farmerY = 1125;
+    const farmerY = 1118;
     queue.push({
       sortY: farmerY,
-      draw: () => drawWorker(this.images.w_farmer, 308, farmerY, -1, -chopLean, Math.abs(chopCycle) * -2.0),
+      draw: () => drawWorker(this.images.w_farmer, 344, farmerY, -1, -chopLean, Math.abs(chopCycle) * -2.0),
     });
 
     // 5. Foreground 2.5D occlusion layers (cut from era1_base.webp)
