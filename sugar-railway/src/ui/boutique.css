@@ -379,7 +379,7 @@ html, body {
 
 .nav-bar {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 6px;
   background: linear-gradient(180deg, rgba(48, 32, 19, 0.94), rgba(29, 19, 11, 0.96));
   border: 1.5px solid var(--gold-border);

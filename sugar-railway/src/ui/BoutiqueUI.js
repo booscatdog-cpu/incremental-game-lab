@@ -10,7 +10,7 @@
  */
 
 import { formatNumber } from "../engine/format.js";
-import { CONCISE_BUILDING_COPY, COMIC_CHAPTERS, STORY_ARC_OUTLINE } from "../content/storyData.js";
+import { CONCISE_BUILDING_COPY, COMIC_CHAPTERS, STORY_ARC_OUTLINE, PHOTOBOOK_ENTRIES } from "../content/storyData.js";
 
 const ERA1_BUILDING_IDS = ["cane_farmer", "stone_mill", "kongming_pots", "sugar_funnel"];
 const COMIC_SEEN_KEY = "sugar25d_comics_seen_v1";
