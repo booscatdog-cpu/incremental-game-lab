@@ -194,6 +194,10 @@ export class SugarWorld25D {
       ["w_driver", "art/workers/driver.webp"],
       ["w_master", "art/workers/master.webp"],
       ["w_funnel", "art/workers/funnel_worker.webp"],
+      ["occl_cane_left_fg", "art/occl_cane_left_fg.webp"],
+      ["occl_oxcart", "art/occl_oxcart.webp"],
+      ["occl_cane_right_fg", "art/occl_cane_right_fg.webp"],
+      ["occl_boiling_eave", "art/occl_boiling_eave.webp"],
     ];
 
     let loaded = 0;
@@ -514,7 +518,7 @@ export class SugarWorld25D {
       if (m.y < 220) m.y = 1320;
     }
 
-    // Chimney smoke emission from EXACT exterior red-brick chimney rim (x=808, y=732)
+    // Chimney smoke emission from EXACT exterior red-brick chimney rim (x=806, y=714)
     const potLv = this.buildingLevels.kongming_pots || 0;
     const smokeRate = this.powerSave ? 3.5 : 7.0 + Math.min(6, potLv * 0.5);
     if (Math.random() < smokeRate * dt) {
@@ -891,11 +895,20 @@ export class SugarWorld25D {
     ctx.save();
     ctx.translate(x, y);
 
-    // Grounded elliptical contact shadow
-    ctx.fillStyle = "rgba(32, 20, 10, 0.38)";
+    // Soft radial grounded contact shadow
+    const bsRx = 60 * scale * 2.2;
+    const bsRy = 15 * scale * 2.2;
+    ctx.save();
+    ctx.scale(1, bsRy / bsRx);
+    const bsg = ctx.createRadialGradient(0, 2, bsRx * 0.12, 0, 2, bsRx);
+    bsg.addColorStop(0, "rgba(28, 16, 8, 0.44)");
+    bsg.addColorStop(0.55, "rgba(28, 16, 8, 0.20)");
+    bsg.addColorStop(1, "rgba(28, 16, 8, 0)");
+    ctx.fillStyle = bsg;
     ctx.beginPath();
-    ctx.ellipse(0, 2, 58 * scale * 2.2, 14 * scale * 2.2, 0, 0, Math.PI * 2);
+    ctx.arc(0, 2, bsRx, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
 
     // Flip horizontally to match walking direction (facing = +1 right, -1 left)
     ctx.scale(facing * scale, scale);
@@ -937,45 +950,128 @@ export class SugarWorld25D {
     ctx.restore();
   }
 
+  _perspectiveScale(y) {
+    // True 2.5D perspective scaling across Era 1 courtyard (far y=680 -> 0.36, near y=1520 -> 0.64)
+    const t = Math.max(0, Math.min(1, (y - 680) / (1520 - 680)));
+    return 0.36 + t * 0.28;
+  }
+
+  _drawGroundedShadow(ctx, x, y, scale) {
+    const rx = 28 * scale * 1.75;
+    const ry = 8.5 * scale * 1.75;
+    ctx.save();
+    ctx.translate(x, y + 1);
+    ctx.scale(1, ry / rx);
+    const g = ctx.createRadialGradient(0, 0, rx * 0.1, 0, 0, rx);
+    g.addColorStop(0, "rgba(32, 18, 8, 0.46)");
+    g.addColorStop(0.55, "rgba(32, 18, 8, 0.20)");
+    g.addColorStop(1, "rgba(32, 18, 8, 0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   _renderWorkers(ctx) {
     const t = this.elapsed;
 
-    const drawWorker = (img, x, y, scale, facing, leanAngle, bobY, squashX = 1) => {
+    const drawWorker = (img, x, y, facing, leanAngle, bobY, scaleBias = 1.0) => {
       if (!img) return;
-      ctx.save();
-      ctx.translate(x, y);
-      // Ground shadow
-      ctx.fillStyle = "rgba(35, 22, 12, 0.34)";
-      ctx.beginPath();
-      ctx.ellipse(0, 2, 24 * scale * 1.8, 8 * scale * 1.8, 0, 0, Math.PI * 2);
-      ctx.fill();
+      const scale = this._perspectiveScale(y) * scaleBias;
+      // Soft grounded contact shadow stays pinned to walkable dirt at (x, y)
+      this._drawGroundedShadow(ctx, x, y, scale);
 
-      ctx.translate(0, bobY);
+      ctx.save();
+      ctx.translate(x, y + bobY);
       ctx.rotate(leanAngle);
-      ctx.scale(facing * scale * squashX, scale);
-      ctx.drawImage(img, -img.width * 0.5, -img.height);
+      ctx.scale(facing * scale, scale);
+      // Anchor feet baseline at (0, 0)
+      ctx.drawImage(img, -img.width * 0.5, -img.height + 4);
       ctx.restore();
     };
 
-    // 1. 蔗農 (Cane Farmer) — cutting sugarcane beside left foreground rows
-    const chopCycle = Math.sin(t * 3.6);
-    const chopLean = chopCycle > 0.3 ? (chopCycle - 0.3) * 0.22 : chopCycle * 0.06;
-    drawWorker(this.images.w_farmer, 224, 1085, 0.42, -1, -chopLean, Math.abs(chopCycle) * -2.2);
+    const drawOccluder = (imgKey, meta) => {
+      const img = this.images[imgKey];
+      if (!img || !meta) return;
+      ctx.drawImage(img, meta.x, meta.y, meta.w, meta.h);
+    };
 
-    // 2. 牛車夫 (Ox-Cart Driver) — walking back and forth loading sugarcane onto the ox-cart
-    const walkPhase = t * 0.62;
-    const walkX = 485 + Math.sin(walkPhase) * 28;
-    const walkDir = Math.cos(walkPhase) >= 0 ? 1 : -1;
-    const stepBob = Math.abs(Math.sin(t * 5.2)) * -3.5;
-    drawWorker(this.images.w_driver, walkX, 1152, 0.45, walkDir, Math.sin(t * 5.2) * 0.035, stepBob);
+    // Build unified 2.5D depth-sorted render queue (sorted strictly by foot/base sortY!)
+    const queue = [];
 
-    // 3. 熬糖師傅 (Sugar Master) — stirring the boiling furnace cauldron with wooden ladle
-    const stir = Math.sin(t * 2.9);
-    drawWorker(this.images.w_master, 552, 1052, 0.46, 1, stir * 0.085, Math.abs(stir) * -1.8);
-
-    // 4. 糖漏工人 (Sugar-Funnel Worker) — tending & clay-capping terracotta funnels at sugar_funnel shed
+    // 1. 女糖漏工人 — firmly on sunlit dirt courtyard in front of sugar-funnel shed
     const tend = Math.sin(t * 2.0 + 1.2);
-    drawWorker(this.images.w_funnel, 638, 696, 0.39, 1, tend * 0.07, Math.abs(tend) * -1.4);
+    const funnelY = 738;
+    queue.push({
+      sortY: funnelY,
+      draw: () => drawWorker(this.images.w_funnel, 612, funnelY, 1, tend * 0.065, Math.abs(tend) * -1.3),
+    });
+
+    // 2. 女熬糖師傅 — firmly on cobblestone/dirt courtyard in front of boiling house doorway
+    const stir = Math.sin(t * 2.9);
+    const masterY = 1084;
+    queue.push({
+      sortY: masterY,
+      draw: () => drawWorker(this.images.w_master, 576, masterY, 1, stir * 0.08, Math.abs(stir) * -1.6),
+    });
+
+    // 3. 女牛車夫 — patrols strictly along open dirt road from mill courtyard (378, 1028) toward behind ox-cart (490, 1118)
+    // Never climbs onto ox-cart! When reaching y~1118, occl_oxcart (sortY=1435) cleanly occludes her lower legs.
+    const walkPhase = t * 0.58;
+    const walkRatio = (Math.sin(walkPhase) + 1) * 0.5; // 0..1
+    const driverX = 378 + walkRatio * (490 - 378);
+    const driverY = 1028 + walkRatio * (1118 - 1028);
+    const driverDir = Math.cos(walkPhase) >= 0 ? 1 : -1;
+    const stepBob = Math.abs(Math.sin(t * 5.0)) * -3.0;
+    queue.push({
+      sortY: driverY,
+      draw: () => drawWorker(this.images.w_driver, driverX, driverY, driverDir, Math.sin(t * 5.0) * 0.03, stepBob),
+    });
+
+    // 4. 女蔗農 — grounded on dirt furrow (308, 1125) behind front-row left sugarcane (sortY=1220)
+    // Front sugarcane leaves & stalks naturally occlude her lower legs/hem for true 2.5D depth!
+    const chopCycle = Math.sin(t * 3.5);
+    const chopLean = chopCycle > 0.3 ? (chopCycle - 0.3) * 0.2 : chopCycle * 0.05;
+    const farmerY = 1125;
+    queue.push({
+      sortY: farmerY,
+      draw: () => drawWorker(this.images.w_farmer, 308, farmerY, -1, -chopLean, Math.abs(chopCycle) * -2.0),
+    });
+
+    // 5. Foreground 2.5D occlusion layers (cut from era1_base.webp)
+    const occls = this.manifest?.occluders;
+    if (occls) {
+      if (occls.boiling_eave) {
+        queue.push({
+          sortY: occls.boiling_eave.sortY,
+          draw: () => drawOccluder("occl_boiling_eave", occls.boiling_eave),
+        });
+      }
+      if (occls.cane_left_fg) {
+        queue.push({
+          sortY: occls.cane_left_fg.sortY,
+          draw: () => drawOccluder("occl_cane_left_fg", occls.cane_left_fg),
+        });
+      }
+      if (occls.oxcart) {
+        queue.push({
+          sortY: occls.oxcart.sortY,
+          draw: () => drawOccluder("occl_oxcart", occls.oxcart),
+        });
+      }
+      if (occls.cane_right_fg) {
+        queue.push({
+          sortY: occls.cane_right_fg.sortY,
+          draw: () => drawOccluder("occl_cane_right_fg", occls.cane_right_fg),
+        });
+      }
+    }
+
+    queue.sort((a, b) => a.sortY - b.sortY);
+    for (const item of queue) {
+      item.draw();
+    }
   }
 
   _renderHearthAndSteam(ctx) {
