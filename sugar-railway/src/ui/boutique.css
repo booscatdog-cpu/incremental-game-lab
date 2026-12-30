@@ -850,3 +850,95 @@ html, body {
 #fx-layer.fx-hidden { display: none !important; visibility: hidden !important; }
 .comic-top { padding-top: 2px; min-height: 36px; }
 
+
+/* === Phase 2: jf open 粉圓 (Huninn) 可愛圓體 ＋ 柔和賽璐璐漫畫對話框與介面統一 === */
+html, body, button, input, .sheet-title, .b-name, .qm-title, .press-cta, .comic-ch-tag, .comic-speaker, .comic-dialogue, .comic-narration, .float-txt, .load-card h1 {
+  font-family: "Huninn", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+.comic-ch-tag {
+  background: rgba(255, 246, 229, 0.16);
+  border: 1.5px solid rgba(255, 226, 152, 0.65);
+  border-radius: 99px;
+  padding: 5px 14px;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: #FFE9A8;
+}
+
+.comic-stage {
+  border-radius: 22px;
+  border: 3.5px solid #FFF5E1;
+}
+
+.comic-narration {
+  top: 12px; left: 12px; right: 12px;
+  background: rgba(66, 44, 28, 0.86);
+  border: 2px solid rgba(255, 224, 150, 0.72);
+  border-left: 5px solid #FFD166;
+  border-radius: 16px;
+  padding: 9px 13px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #FFF8EB;
+  box-shadow: 0 4px 14px rgba(32, 18, 8, 0.35);
+}
+
+.comic-bubble {
+  bottom: 14px; left: 14px; right: 14px;
+  background: linear-gradient(180deg, #FFFDF7 0%, #FFF3DE 100%);
+  border: 3px solid #5C3A21;
+  border-radius: 22px;
+  padding: 13px 16px 14px;
+  color: #3A2416;
+  box-shadow: 0 8px 22px rgba(36, 20, 8, 0.36), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+}
+/* Cute speech bubble tail pointing up toward the character */
+.comic-bubble::before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: 34px;
+  width: 0; height: 0;
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-bottom: 13px solid #5C3A21;
+}
+.comic-bubble::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 37px;
+  width: 0; height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-bottom: 10px solid #FFFDF7;
+}
+.comic-speaker {
+  background: #D9534F;
+  border: 2px solid #5C3A21;
+  border-radius: 99px;
+  padding: 2px 12px;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  box-shadow: 0 2px 0 rgba(92, 58, 33, 0.25);
+}
+.comic-speaker::after { content: " ✦"; font-size: 10px; opacity: 0.9; }
+.comic-speaker.mentor { background: #A66A38; }
+.comic-speaker.sister { background: #3E9270; }
+.comic-speaker.narrator { background: #6D5442; }
+.comic-dialogue {
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: #3A2416;
+}
+
+.b-card, .story-card, .codex-block {
+  border-radius: 20px;
+  border-color: rgba(122, 82, 48, 0.32);
+}
+.float-txt {
+  color: #FFF2B8;
+  -webkit-text-stroke: 0.8px #5C3A21;
+  text-shadow: 0 3px 6px rgba(42, 22, 8, 0.78);
+}

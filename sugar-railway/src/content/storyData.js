@@ -1,6 +1,7 @@
 /**
  * 《蔗煙五分車：臺灣糖業紀事》主線劇情漫畫資料 & 精簡卡片說明
- * 貫穿三時代的主線角色：林阿水（主角）、陳老師傅、林秀蘭
+ * 貫穿三時代的主線角色（全成年女性・6 頭身日系賽璐璐）：
+ * 林阿水（主角，24 歲女廍主）、陳師傅（42 歲資深女熬糖師傅）、林秀蘭（21 歲妹妹）
  * 史實考據來源：臺大臺灣舊照片資料庫、臺灣糖業史、國立臺灣歷史博物館（無中資新聞來源）
  */
 
@@ -32,14 +33,14 @@ export const STORY_ARC_OUTLINE = [
     era: 1,
     years: "1880–1904",
     title: "第一時代・舊式糖廍",
-    summary: "少年林阿水接手風雨飄搖的家傳草寮糖廍，與陳老師傅、妹妹秀蘭齊力點燃孔明鼎火，煉出府城糖郊認可的一號白糖。",
+    summary: "林阿水接手風雨飄搖的家傳草寮糖廍，與資深熬糖師傅陳師傅、妹妹秀蘭齊力點燃孔明鼎火，煉出府城糖郊認可的一號白糖。",
     status: "playable",
   },
   {
     era: 2,
     years: "1905–1907",
     title: "第二時代・紅磚改良糖廍",
-    summary: "歐式鐵磨與蒸汽機傳入嘉南平原。陳老師傅擔心失了古法靈魂，阿水與秀蘭必須在傳統與機械化間找出活路。",
+    summary: "歐式鐵磨與蒸汽機傳入嘉南平原。陳師傅擔心失了古法靈魂，阿水與秀蘭必須在傳統與機械化間找出活路。",
     status: "coming_soon",
   },
   {
@@ -69,8 +70,8 @@ export const COMIC_CHAPTERS = [
       },
       {
         image: "art/comics/ch0_p1.webp",
-        narration: "茅草糖廍裡，六十歲的陳老師傅正輕撫著那對沉甸甸的花崗岩雙石車。",
-        speaker: "陳老師傅",
+        narration: "茅草糖廍裡，資深的陳師傅正輕撫著那對沉甸甸的花崗岩雙石車。",
+        speaker: "陳師傅",
         speakerRole: "mentor",
         dialogue: "阿水，別慌。只要雙石車還沒裂、灶裡的火還沒斷，咱們牛掛廍就能再轉起來。",
       },
@@ -79,14 +80,14 @@ export const COMIC_CHAPTERS = [
         narration: "妹妹秀蘭翻開家裡的宣紙帳簿，眉頭微皺地撥著算盤。",
         speaker: "林秀蘭",
         speakerRole: "sister",
-        dialogue: "哥，府城糖郊催得緊，月底前得交出像樣的赤糖和白糖，不然明年借不到蔗種錢了。",
+        dialogue: "姊，府城糖郊催得緊，月底前得交出像樣的赤糖和白糖，不然明年借不到蔗種錢了。",
       },
       {
         image: "art/comics/ch0_p3.webp",
-        narration: "夕陽灑在阿水堅定的臉龐上，他俐落地捲起靛藍布衫袖口。",
+        narration: "夕陽灑在阿水堅定的臉龐上，她俐落地捲起靛藍大襟衫袖口。",
         speaker: "林阿水",
         speakerRole: "protagonist",
-        dialogue: "好！先收甘蔗、套水牛、點灶火——這座糖廍，由我們兄妹和師傅一起救回來！",
+        dialogue: "好！先收甘蔗、套水牛、點灶火——這座糖廍，由我們姊妹和陳師傅一起救回來！",
       },
     ],
   },
@@ -121,10 +122,10 @@ export const COMIC_CHAPTERS = [
       },
       {
         image: "art/comics/ch1_p3.webp",
-        narration: "陳老師傅沾了一滴生蔗汁細細品嘗，眼角笑出深深的紋路。",
-        speaker: "陳老師傅",
+        narration: "陳師傅沾了一滴生蔗汁細細品嘗，眼角露出滿意的溫柔笑容。",
+        speaker: "陳師傅",
         speakerRole: "mentor",
-        dialogue: "甜度夠厚！阿水，快把熬糖寮的五口孔明鼎架起來，趁新鮮熬成赤糖！",
+        dialogue: "甜度夠厚！阿水、秀蘭，快把熬糖寮的五口孔明鼎架起來，趁新鮮熬成赤糖！",
       },
     ],
   },
@@ -141,12 +142,12 @@ export const COMIC_CHAPTERS = [
         narration: "曬乾的蔗渣成為最省錢的柴火，阿水將一捆捆蔗渣送入紅磚灶口。",
         speaker: "林阿水",
         speakerRole: "protagonist",
-        dialogue: "榨完的蔗渣曬乾當柴燒，一點都不浪費！師傅，火候夠旺了嗎？",
+        dialogue: "榨完的蔗渣曬乾當柴燒，一點都不浪費！陳師傅，火候夠旺了嗎？",
       },
       {
         image: "art/comics/ch2_p1.webp",
-        narration: "五口鐵鼎一字排開，陳老師傅揮舞長柄木杓，將滾沸的糖漿逐鍋移煮濃縮。",
-        speaker: "陳老師傅",
+        narration: "五口鐵鼎一字排開，陳師傅揮舞長柄木杓，將滾沸的糖漿逐鍋移煮濃縮。",
+        speaker: "陳師傅",
         speakerRole: "mentor",
         dialogue: "一鍋去雜、三鍋收濃、五鍋起糖！看準氣泡翻湧的顏色，差一息就焦了。",
       },
@@ -159,7 +160,7 @@ export const COMIC_CHAPTERS = [
       },
       {
         image: "art/comics/ch2_p3.webp",
-        narration: "秀蘭端起剛冷卻的赤糖碗，算盤珠子劈啪作響，眼裡閃著光。",
+        narration: "秀蘭端起剛冷卻的赤糖碗，算盤珠子劈啪作響，眼裡閃著星光。",
         speaker: "林秀蘭",
         speakerRole: "sister",
         dialogue: "赤糖已經能賣出好價錢！但若能搭起糖漏間煉成白糖，一斤能翻上兩倍價呢！",
@@ -183,8 +184,8 @@ export const COMIC_CHAPTERS = [
       },
       {
         image: "art/comics/ch3_p1.webp",
-        narration: "陳老師傅細心在糖漏頂端覆上一層細緻濕潤的溪泥，阿水屏息凝神學著手法。",
-        speaker: "陳老師傅",
+        narration: "陳師傅細心在糖漏頂端覆上一層細緻濕潤的溪泥，阿水屏息凝神學著手法。",
+        speaker: "陳師傅",
         speakerRole: "mentor",
         dialogue: "濕泥的水分會慢慢滲下，把雜質與糖蜜一起帶走，這就叫「蓋泥脫色」。",
       },
@@ -193,7 +194,7 @@ export const COMIC_CHAPTERS = [
         narration: "數日後揭開泥蓋，陽光斜照進棚內——漏口頂端竟凝出如雪般晶瑩的一號白糖！",
         speaker: "林秀蘭",
         speakerRole: "sister",
-        dialogue: "哥、師傅，成功了！這批白糖送上府城糖郊，咱們家再也不用看人臉色了！",
+        dialogue: "姊、陳師傅，成功了！這批白糖送上府城糖郊，咱們家再也不用看人臉色了！",
       },
       {
         image: "art/comics/ch3_p3.webp",
