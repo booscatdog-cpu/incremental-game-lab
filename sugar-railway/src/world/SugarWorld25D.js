@@ -953,7 +953,7 @@ export class SugarWorld25D {
   _perspectiveScale(y) {
     // True 2.5D perspective scaling across Era 1 courtyard (far y=680 -> 0.36, near y=1520 -> 0.64)
     const t = Math.max(0, Math.min(1, (y - 680) / (1520 - 680)));
-    return 0.36 + t * 0.28;
+    return 0.40 + t * 0.30;
   }
 
   _drawGroundedShadow(ctx, x, y, scale) {
