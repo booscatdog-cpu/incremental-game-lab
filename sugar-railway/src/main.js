@@ -69,6 +69,11 @@ async function boot() {
     onManualPress(pos) {
       doManualPress(pos);
     },
+    onTimeOfDayChange(period, elapsed, isManual) {
+      engine.setTimeOfDay(period, elapsed);
+      if (ui) ui.syncTimeButton(period);
+      engine.save();
+    },
   });
 
   await world.init();
@@ -80,6 +85,11 @@ async function boot() {
     initLevels[b.id] = b.level || 0;
   }
   world.hydrateBuildingLevels(initLevels);
+  world.setTimeOfDay(initSnap.timeOfDay || "dusk", {
+    instant: true,
+    silent: true,
+    elapsed: initSnap.timeOfDayElapsed || 0,
+  });
 
   ui = new BoutiqueUI(uiRoot, fxRoot, engine, world);
   ui.hydrateInitialState(initSnap, Boolean(loadRes && loadRes.ok));
@@ -89,7 +99,10 @@ async function boot() {
 
   // Always flush save on page hide / reload / background switch
   const flushSave = () => {
-    try { engine.save(); } catch {}
+    try {
+      engine.setTimeOfDay(world.timeOfDay, world.timeOfDayElapsed);
+      engine.save();
+    } catch {}
   };
   window.addEventListener("pagehide", flushSave);
   window.addEventListener("beforeunload", flushSave);

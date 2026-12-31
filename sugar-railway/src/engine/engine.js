@@ -648,6 +648,15 @@ export class SugarGameEngine {
     }
   }
 
+  setTimeOfDay(period, elapsed = 0) {
+    if (["morning", "noon", "dusk", "night"].includes(period)) {
+      this.state.timeOfDay = period;
+    }
+    if (typeof elapsed === "number" && Number.isFinite(elapsed)) {
+      this.state.timeOfDayElapsed = Math.max(0, Math.min(100, elapsed));
+    }
+  }
+
   // ==================== 存檔、讀檔與備份碼 ====================
 
   save() {
@@ -848,6 +857,8 @@ export class SugarGameEngine {
       highestEra: this.state.highestEra,
       eraInfo: curEraObj,
       selectedTheme: this.state.selectedTheme,
+      timeOfDay: this.state.timeOfDay || "dusk",
+      timeOfDayElapsed: this.state.timeOfDayElapsed || 0,
       buyMode: this.state.buyMode,
       unlockedTabs: [...this.state.unlockedTabs],
       storagePersistent: this.storage.available,

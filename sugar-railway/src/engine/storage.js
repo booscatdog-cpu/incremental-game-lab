@@ -27,6 +27,8 @@ export function createInitialState(data, nowMs = Date.now()) {
     era: 1,
     highestEra: 1,
     selectedTheme: data.eras[0].themeKey,
+    timeOfDay: "dusk", // "morning" | "noon" | "dusk" | "night"
+    timeOfDayElapsed: 0,
     buyMode: 1, // 1 | 10 | 100 | "max"
     resources,
     buildings,
@@ -91,6 +93,8 @@ export function migrateAndSanitizeSave(raw, data) {
   state.era = Math.max(1, Math.min(3, Math.floor(safeNum(working.era, 1))));
   state.highestEra = Math.max(state.era, Math.min(3, Math.floor(safeNum(working.highestEra, state.era))));
   state.selectedTheme = typeof working.selectedTheme === "string" ? working.selectedTheme : base.selectedTheme;
+  state.timeOfDay = ["morning", "noon", "dusk", "night"].includes(working.timeOfDay) ? working.timeOfDay : base.timeOfDay;
+  state.timeOfDayElapsed = Math.max(0, Math.min(100, safeNonNeg(working.timeOfDayElapsed)));
   state.buyMode = [1, 10, 100, "max"].includes(working.buyMode) ? working.buyMode : 1;
 
   // 資源清理

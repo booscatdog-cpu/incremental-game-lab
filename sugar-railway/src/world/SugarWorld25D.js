@@ -93,7 +93,13 @@ export class SugarWorld25D {
     this.ready = false;
 
     this.currentEra = 1;
-    this.timeOfDay = "dusk"; // "morning" | "dusk" | "night"
+    this.timeOfDay = "dusk"; // "morning" | "noon" | "dusk" | "night"
+    this._prevTimeOfDay = "dusk";
+    this._todBlend = 1;
+    this._todBlendDur = 8.0;
+    this.periodDuration = 100; // ~100s per period automatic cycle
+    this.timeOfDayElapsed = 0;
+    this.timeCycleSpeed = 1;
     this.powerSave = false;
 
     // Building levels & visual states
@@ -596,10 +602,40 @@ export class SugarWorld25D {
     this.resetCamera();
   }
 
-  setTimeOfDay(mode) {
-    if (["morning", "noon", "dusk", "night"].includes(mode)) {
+  setTimeOfDay(mode, opts = {}) {
+    if (!["morning", "noon", "dusk", "night"].includes(mode)) return;
+    const prev = this.timeOfDay;
+    if (opts.instant) {
       this.timeOfDay = mode;
+      this._prevTimeOfDay = mode;
+      this._todBlend = 1;
+    } else if (mode !== prev) {
+      this._prevTimeOfDay = prev;
+      this.timeOfDay = mode;
+      this._todBlend = 0;
+      this._todBlendDur = opts.manual ? 1.6 : 8.0;
     }
+    if (typeof opts.elapsed === "number" && Number.isFinite(opts.elapsed)) {
+      this.timeOfDayElapsed = Math.max(0, Math.min(this.periodDuration, opts.elapsed));
+    } else if (opts.manual || !opts.keepTimer) {
+      this.timeOfDayElapsed = 0;
+    }
+    if (!opts.silent && this.cb.onTimeOfDayChange) {
+      this.cb.onTimeOfDayChange(this.timeOfDay, this.timeOfDayElapsed, Boolean(opts.manual));
+    }
+  }
+
+  _getTodWeights() {
+    const w = { morning: 0, noon: 0, dusk: 0, night: 0 };
+    const t = Math.max(0, Math.min(1, this._todBlend));
+    const s = t * t * (3 - 2 * t); // smoothstep
+    if (this._prevTimeOfDay === this.timeOfDay || s >= 0.999) {
+      w[this.timeOfDay] = 1;
+    } else {
+      w[this._prevTimeOfDay] = (w[this._prevTimeOfDay] || 0) + (1 - s);
+      w[this.timeOfDay] = (w[this.timeOfDay] || 0) + s;
+    }
+    return w;
   }
 
   setPowerSave(flag) {
@@ -782,6 +818,29 @@ export class SugarWorld25D {
     }
 
     if (this.cartBounce > 0) this.cartBounce = Math.max(0, this.cartBounce - dt * 2.8);
+
+    // Smooth automatic time-of-day cycle (~100s per period: morning -> noon -> dusk -> night)
+    const speed = Math.max(0, this.timeCycleSpeed || 1);
+    if (speed > 0 && this.periodDuration > 0) {
+      this.timeOfDayElapsed += dt * speed;
+      if (this.timeOfDayElapsed >= this.periodDuration) {
+        const order = ["morning", "noon", "dusk", "night"];
+        const curIdx = Math.max(0, order.indexOf(this.timeOfDay));
+        const nextPeriod = order[(curIdx + 1) % order.length];
+        this.timeOfDayElapsed -= this.periodDuration;
+        this._prevTimeOfDay = this.timeOfDay;
+        this.timeOfDay = nextPeriod;
+        this._todBlend = 0;
+        this._todBlendDur = 8.0;
+        if (this.cb.onTimeOfDayChange) {
+          this.cb.onTimeOfDayChange(this.timeOfDay, this.timeOfDayElapsed, false);
+        }
+      }
+    }
+    if (this._todBlend < 1) {
+      const blendRate = Math.max(0.1, this._todBlendDur || 8.0);
+      this._todBlend = Math.min(1, this._todBlend + (dt * Math.max(1, speed > 1 ? Math.min(speed * 0.35, 8) : 1)) / blendRate);
+    }
 
     // Tap-to-work decay (work for ~4.5s after tap, then smoothly return to slow-life idle!)
     if (this.workBoostTimer > 0) {
@@ -1432,7 +1491,7 @@ export class SugarWorld25D {
       },
       dusk: {
         farmer: [
-          { x: 235, y: 1035, dwell: 4.8, clip: "farmer_wash_canal", facing: -1, act: "wash_hands" },
+          { x: 332, y: 1155, dwell: 5.2, clip: "farmer_wash_canal", facing: 1, act: "wash_hands" },
           { x: 315, y: 1110, dwell: 5.5, clip: "farmer_idle1", facing: 1, act: "chat_in_pairs" },
         ],
         driver: [
@@ -1683,7 +1742,15 @@ export class SugarWorld25D {
       const drawX = w.st.x, drawY = w.st.y, drawF = w.st.facing, drawA = w.st.alpha, drawSh = w.chosenSheet, drawBob = w.bobY;
       queue.push({
         sortY: drawY,
-        draw: () => drawCustomSheet(drawSh, w.id, drawX, drawY, drawF, drawA, drawBob),
+        draw: () => {
+          if (drawSh === "farmer_wash_canal") {
+            this._drawWoodenWashBasin(ctx, drawX, drawY + 8, drawA, "back");
+          }
+          drawCustomSheet(drawSh, w.id, drawX, drawY, drawF, drawA, drawBob);
+          if (drawSh === "farmer_wash_canal") {
+            this._drawWoodenWashBasin(ctx, drawX, drawY + 8, drawA, "front");
+          }
+        },
       });
     }
 
@@ -1852,35 +1919,143 @@ export class SugarWorld25D {
     ctx.restore();
   }
 
-  _renderTimeGrading(ctx) {
-    if (this.timeOfDay === "dusk") return;
+  _drawWoodenWashBasin(ctx, x, y, alpha = 1, pass = "back") {
+    if (alpha <= 0.02) return;
     ctx.save();
-    if (this.timeOfDay === "morning") {
+    ctx.globalAlpha = alpha;
+    const rx = 25; // half-width of wooden wash basin (木盆)
+    const ry = 9.5; // rim ellipse height
+    const h = 15; // tub height
+
+    if (pass === "back") {
+      // Soft ground contact shadow under wooden basin
+      const sh = ctx.createRadialGradient(x, y + 6, 4, x, y + 6, rx + 9);
+      sh.addColorStop(0, "rgba(26, 16, 8, 0.36)");
+      sh.addColorStop(0.68, "rgba(26, 16, 8, 0.16)");
+      sh.addColorStop(1, "rgba(26, 16, 8, 0)");
+      ctx.fillStyle = sh;
+      ctx.beginPath();
+      ctx.ellipse(x, y + 6, rx + 9, ry + 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Back interior wood rim
+      ctx.fillStyle = "#7D522D";
+      ctx.strokeStyle = "#3E2614";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(x, y - h + 4, rx, ry, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Shimmering water surface inside basin
+      const wg = ctx.createRadialGradient(x - 4, y - h + 3, 2, x, y - h + 5, rx - 2);
+      wg.addColorStop(0, "#9ED1DC");
+      wg.addColorStop(0.55, "#6AA2B8");
+      wg.addColorStop(1, "#4A7A91");
+      ctx.fillStyle = wg;
+      ctx.beginPath();
+      ctx.ellipse(x, y - h + 5, rx - 2.2, ry - 1.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Gentle animated water ripples where her hands dip
+      const rp1 = (this.elapsed * 0.9) % 1;
+      const rp2 = (this.elapsed * 0.9 + 0.5) % 1;
+      for (const rp of [rp1, rp2]) {
+        ctx.strokeStyle = "rgba(235, 250, 255, " + ((1 - rp) * 0.58).toFixed(3) + ")";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.ellipse(x, y - h + 5.2, 4 + rp * (rx - 9), 1.6 + rp * (ry - 4.2), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else {
+      // Front wooden tub body (warm painted cedar staves)
+      const bodyGrad = ctx.createLinearGradient(x - rx, y - h, x + rx, y + 3);
+      bodyGrad.addColorStop(0, "#8B5A32");
+      bodyGrad.addColorStop(0.32, "#B8824E");
+      bodyGrad.addColorStop(0.7, "#9E6A3B");
+      bodyGrad.addColorStop(1, "#6C4323");
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.ellipse(x, y - h + 4, rx, ry, 0, 0, Math.PI);
+      ctx.lineTo(x - rx + 4, y + 1);
+      ctx.ellipse(x, y + 1, rx - 4, ry * 0.78, 0, Math.PI, 0, true);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#3E2614";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Vertical wooden stave lines
+      ctx.strokeStyle = "rgba(62, 38, 20, 0.42)";
+      ctx.lineWidth = 1.0;
+      for (const frac of [-0.62, -0.32, 0.0, 0.32, 0.62]) {
+        const tx = x + frac * (rx - 2);
+        const bx = x + frac * (rx - 5);
+        const topY = y - h + 4 + Math.sqrt(Math.max(0, 1 - frac * frac)) * ry;
+        const botY = y + 1 + Math.sqrt(Math.max(0, 1 - frac * frac)) * (ry * 0.78);
+        ctx.beginPath();
+        ctx.moveTo(tx, topY);
+        ctx.lineTo(bx, botY);
+        ctx.stroke();
+      }
+
+      // Dark woven bamboo/iron hoop bands around the wooden tub
+      ctx.strokeStyle = "#4A301B";
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.ellipse(x, y - h * 0.52 + 3, rx - 1.6, ry * 0.9, 0, 0.06, Math.PI - 0.06);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(x, y - 2.2, rx - 3.3, ry * 0.82, 0, 0.08, Math.PI - 0.08);
+      ctx.stroke();
+
+      // Front wooden rim highlight
+      ctx.strokeStyle = "#D4A672";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(x, y - h + 4.2, rx - 0.6, ry - 0.4, 0, 0.06, Math.PI - 0.06);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  _renderTimeGrading(ctx) {
+    const w = this._getTodWeights();
+    ctx.save();
+
+    if (w.morning > 0.005) {
       ctx.globalCompositeOperation = "soft-light";
-      ctx.fillStyle = "rgba(210, 240, 255, 0.32)";
+      ctx.fillStyle = "rgba(210, 240, 255, " + (0.32 * w.morning).toFixed(3) + ")";
       ctx.fillRect(0, 0, SCENE_W, SCENE_H);
-    } else if (this.timeOfDay === "noon") {
+    }
+    if (w.noon > 0.005) {
       ctx.globalCompositeOperation = "screen";
-      ctx.fillStyle = "rgba(255, 250, 224, 0.14)";
+      ctx.fillStyle = "rgba(255, 250, 224, " + (0.14 * w.noon).toFixed(3) + ")";
       ctx.fillRect(0, 0, SCENE_W, SCENE_H);
-    } else if (this.timeOfDay === "night") {
+    }
+    if (w.night > 0.005) {
       ctx.globalCompositeOperation = "multiply";
-      ctx.fillStyle = "rgba(32, 42, 78, 0.74)";
+      // Smoothly interpolate multiply color from white (255,255,255) -> deep indigo night (32,42,78)
+      const n = w.night;
+      const mr = Math.round(255 + (32 - 255) * n);
+      const mg = Math.round(255 + (42 - 255) * n);
+      const mb = Math.round(255 + (78 - 255) * n);
+      ctx.fillStyle = "rgba(" + mr + "," + mg + "," + mb + "," + (0.74 * n).toFixed(3) + ")";
       ctx.fillRect(0, 0, SCENE_W, SCENE_H);
 
       // Warm glowing red lanterns, hearth & moving night-watch patrol lantern!
       ctx.globalCompositeOperation = "screen";
       const lights = [
-        { x: 636, y: 986, r: 195, c: "rgba(255, 150, 50, 0.68)" },
-        { x: 348, y: 845, r: 175, c: "rgba(255, 178, 82, 0.48)" },
-        { x: 745, y: 585, r: 125, c: "rgba(255, 192, 102, 0.36)" },
+        { x: 636, y: 986, r: 195, rgb: "255, 150, 50", a: 0.68 * n },
+        { x: 348, y: 845, r: 175, rgb: "255, 178, 82", a: 0.48 * n },
+        { x: 745, y: 585, r: 125, rgb: "255, 192, 102", a: 0.36 * n },
       ];
       if (this._lanternPos && this._lanternPos.active) {
-        lights.push({ x: this._lanternPos.x, y: this._lanternPos.y, r: 145, c: "rgba(255, 132, 46, 0.78)" });
+        lights.push({ x: this._lanternPos.x, y: this._lanternPos.y, r: 145, rgb: "255, 132, 46", a: 0.78 * n });
       }
       for (const l of lights) {
         const g = ctx.createRadialGradient(l.x, l.y, 8, l.x, l.y, l.r);
-        g.addColorStop(0, l.c);
+        g.addColorStop(0, "rgba(" + l.rgb + "," + l.a.toFixed(3) + ")");
         g.addColorStop(1, "rgba(255, 140, 40, 0)");
         ctx.fillStyle = g;
         ctx.beginPath();

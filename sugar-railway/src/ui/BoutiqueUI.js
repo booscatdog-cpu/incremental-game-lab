@@ -209,19 +209,20 @@ export class BoutiqueUI {
     this._renderFloatingBanner();
     });
 
-    // Time of Day toggle
-    const timeCycle = [
-      { key: "morning", ico: "🌅" },
-      { key: "noon", ico: "☀️" },
-      { key: "dusk", ico: "🌇" },
-      { key: "night", ico: "🏮" },
+    // Time of Day toggle (manual tap advances period & resets auto-cycle timer)
+    this._timeCycle = [
+      { key: "morning", ico: "🌅", label: "清晨" },
+      { key: "noon", ico: "☀️", label: "正午" },
+      { key: "dusk", ico: "🌇", label: "黃昏" },
+      { key: "night", ico: "🏮", label: "入夜" },
     ];
     this.$btnTime.addEventListener("click", () => {
-      const idx = timeCycle.findIndex((t) => t.key === this.world.timeOfDay);
-      const next = timeCycle[(idx + 1) % timeCycle.length];
-      this.world.setTimeOfDay(next.key);
-      this.$btnTime.textContent = next.ico;
+      const idx = this._timeCycle.findIndex((t) => t.key === this.world.timeOfDay);
+      const next = this._timeCycle[(idx + 1) % this._timeCycle.length];
+      this.world.setTimeOfDay(next.key, { manual: true });
+      this.syncTimeButton(next.key);
     });
+    this.syncTimeButton(this.world.timeOfDay);
 
     // Power Save toggle
     this.$btnPower.addEventListener("click", () => {
@@ -246,6 +247,13 @@ export class BoutiqueUI {
     });
 
     this._refreshBadges();
+  }
+
+  syncTimeButton(period) {
+    if (!this.$btnTime || !this._timeCycle) return;
+    const item = this._timeCycle.find((t) => t.key === period) || this._timeCycle[2];
+    this.$btnTime.textContent = item.ico;
+    this.$btnTime.title = "切換時段（目前：" + item.label + "）";
   }
 
   _refreshBadges() {
