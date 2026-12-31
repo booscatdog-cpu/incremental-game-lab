@@ -194,6 +194,9 @@ export class TechTreeView {
       } else if (parentOwned) {
         if (n.kind === "future") {
           if (this._isNodeReqMet(n, snap)) visibleMap.set(n.id, "silhouette");
+        } else if (n.kind === "upgrade") {
+          const uSnap = (snap.upgrades || []).find((x) => x.id === n.id);
+          visibleMap.set(n.id, uSnap ? "available" : "silhouette");
         } else {
           visibleMap.set(n.id, "available");
         }

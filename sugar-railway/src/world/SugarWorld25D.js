@@ -285,6 +285,7 @@ export class SugarWorld25D {
       }
     }
 
+    this._swayCache = {};
     this.resize();
     this._bindEvents();
     this.ready = true;
@@ -953,37 +954,68 @@ export class SugarWorld25D {
     ctx.restore();
   }
 
+  _getFeatheredPatch(cacheKey, srcImg, x, y, w, h) {
+    if (!this._swayCache) this._swayCache = {};
+    if (this._swayCache[cacheKey]) return this._swayCache[cacheKey];
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const g = c.getContext("2d");
+    g.drawImage(srcImg, x, y, w, h, 0, 0, w, h);
+    // Soft-feather all 4 edges with smooth destination-in gradients so ZERO rectangular hard edges ever appear!
+    g.globalCompositeOperation = "destination-in";
+    const f = Math.min(28, Math.floor(Math.min(w, h) * 0.22));
+    // Horizontal feather (skip left edge if x === 0, skip right edge if x + w >= SCENE_W)
+    const gH = g.createLinearGradient(0, 0, w, 0);
+    gH.addColorStop(0, x <= 2 ? "rgba(0,0,0,1)" : "rgba(0,0,0,0)");
+    gH.addColorStop(Math.min(0.45, f / w), "rgba(0,0,0,1)");
+    gH.addColorStop(Math.max(0.55, 1 - f / w), "rgba(0,0,0,1)");
+    gH.addColorStop(1, x + w >= SCENE_W - 2 ? "rgba(0,0,0,1)" : "rgba(0,0,0,0)");
+    g.fillStyle = gH;
+    g.fillRect(0, 0, w, h);
+    // Vertical feather
+    const gV = g.createLinearGradient(0, 0, 0, h);
+    gV.addColorStop(0, "rgba(0,0,0,0)");
+    gV.addColorStop(Math.min(0.45, f / h), "rgba(0,0,0,1)");
+    gV.addColorStop(Math.max(0.55, 1 - f / h), "rgba(0,0,0,1)");
+    gV.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gV;
+    g.fillRect(0, 0, w, h);
+    this._swayCache[cacheKey] = c;
+    return c;
+  }
+
   _renderSwayingPlants(ctx) {
     if (this.powerSave) return;
     const t = this.elapsed;
-    const src = this.images.era1_base;
+    const baseSrc = this.images.era1_base;
+    const emptySrc = this.images.era1_empty_base || baseSrc;
+    const hasFunnel = (this.buildingLevels.sugar_funnel || 0) > 0;
 
-    // Helper: draw vertical-weighted horizontal strips with smooth sine wind sway (zero hard seam at base!)
-    const swayPatch = (x, y, w, h, amp, freq, phase) => {
-      const strips = 6;
+    // Helper: draw pre-feathered patch in horizontal strips with smooth sine wind sway (zero hard seams!)
+    const swayPatch = (id, srcImg, x, y, w, h, amp, freq, phase) => {
+      const patch = this._getFeatheredPatch(id, srcImg, x, y, w, h);
+      const strips = 8;
       const sh = h / strips;
       for (let i = 0; i < strips; i++) {
         const ratio = 1 - i / strips; // top sways most, bottom anchored = 0
-        const dx = Math.sin(t * freq + phase + i * 0.28) * amp * ratio * ratio;
-        ctx.drawImage(src, x, y + i * sh, w, sh + 1, x + dx, y + i * sh, w, sh + 1);
+        const dx = Math.sin(t * freq + phase + i * 0.24) * amp * ratio * ratio;
+        ctx.drawImage(patch, 0, i * sh, w, sh + 1, x + dx, y + i * sh, w, sh + 1);
       }
     };
 
-    // Left foreground sugarcane rows
-    swayPatch(0, 960, 260, 220, 4.0, 2.1, 0.0);
-    swayPatch(0, 1280, 220, 240, 4.6, 1.9, 1.1);
-    // Right foreground sugarcane rows
-    swayPatch(635, 1140, 265, 280, 4.6, 2.0, 2.2);
-    // Upper-right & far-left sugarcane fields (always gently swaying in the breeze!)
-    swayPatch(555, 345, 345, 110, 3.2, 1.85, 0.9);
-    if ((this.buildingLevels.sugar_funnel || 0) <= 0) {
-      swayPatch(545, 490, 355, 190, 3.6, 1.95, 1.6);
+    // Lower-left sugarcane row below occl_cane_left_fg
+    swayPatch("ll_cane", baseSrc, 0, 1275, 230, 260, 4.8, 1.9, 1.1);
+    // Upper-right & far-left sugarcane fields — sample from empty base when sugar_funnel is locked so pots NEVER leak!
+    swayPatch(hasFunnel ? "ur_top_b" : "ur_top_e", hasFunnel ? baseSrc : emptySrc, 555, 340, 345, 95, 3.0, 1.85, 0.9);
+    if (!hasFunnel) {
+      swayPatch("ur_empty_cane", emptySrc, 545, 485, 355, 195, 3.6, 1.95, 1.6);
     }
-    swayPatch(0, 205, 365, 125, 2.8, 1.65, 2.5);
+    swayPatch("fl_cane", baseSrc, 0, 205, 365, 125, 2.8, 1.65, 2.5);
     // Betel nut palm crowns (upper-right)
-    swayPatch(715, 145, 185, 185, 3.6, 1.7, 0.7);
+    swayPatch("palms", baseSrc, 715, 145, 185, 185, 3.6, 1.7, 0.7);
     // Old banyan canopy subtle breath
-    swayPatch(410, 150, 315, 165, 2.2, 1.3, 1.8);
+    swayPatch("banyan", baseSrc, 410, 150, 315, 165, 2.2, 1.3, 1.8);
   }
 
   _renderSkyLife(ctx) {
@@ -1325,16 +1357,32 @@ export class SugarWorld25D {
           draw: () => drawOccluder("occl_boiling_eave", occls.boiling_eave),
         });
       }
+      const drawSwayingOccluder = (imgKey, meta, amp, freq, phase) => {
+        const img = this.images[imgKey];
+        if (!img || !meta) return;
+        if (this.powerSave) {
+          ctx.drawImage(img, meta.x, meta.y, meta.w, meta.h);
+          return;
+        }
+        const strips = 8;
+        const sh = img.height / strips;
+        const dh = meta.h / strips;
+        for (let i = 0; i < strips; i++) {
+          const ratio = 1 - i / strips;
+          const dx = Math.sin(this.elapsed * freq + phase + i * 0.25) * amp * ratio * ratio;
+          ctx.drawImage(img, 0, i * sh, img.width, sh + 1, meta.x + dx, meta.y + i * dh, meta.w, dh + 1);
+        }
+      };
       if (occls.cane_left_fg) {
         queue.push({
           sortY: occls.cane_left_fg.sortY,
-          draw: () => drawOccluder("occl_cane_left_fg", occls.cane_left_fg, 0),
+          draw: () => drawSwayingOccluder("occl_cane_left_fg", occls.cane_left_fg, 4.4, 2.05, 0.2),
         });
       }
       if (occls.cane_right_fg) {
         queue.push({
           sortY: occls.cane_right_fg.sortY,
-          draw: () => drawOccluder("occl_cane_right_fg", occls.cane_right_fg, 0),
+          draw: () => drawSwayingOccluder("occl_cane_right_fg", occls.cane_right_fg, 4.8, 1.95, 1.7),
         });
       }
     }

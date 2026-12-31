@@ -209,15 +209,14 @@
   },
   "funnel_worker_idle3": {
     "file": "funnel_worker_idle3_sheet.webp",
-    "frames": 18,
-    "cols": 6,
-    "rows": 3,
-    "cellW": 192,
+    "cellW": 106,
     "cellH": 220,
-    "anchorX": 61.0,
-    "anchorY": 215.0,
+    "cols": 6,
+    "frames": 24,
     "fps": 12,
+    "anchorX": 46,
+    "anchorY": 215,
     "nativeFacing": 1,
-    "contentRatio": 0.848
+    "contentRatio": 0.89
   }
 }

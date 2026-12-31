@@ -1417,7 +1417,7 @@ html, body, button, input, .sheet-title, .b-name, .qm-title, .press-cta, .comic-
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  padding: 132px 0 165px;
+  padding: 132px 0 265px;
   display: flex;
   flex-direction: column;
   align-items: center;

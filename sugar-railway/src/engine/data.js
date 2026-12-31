@@ -378,7 +378,7 @@ export const DEFAULT_GAME_DATA = {
       id: "upg_three_oxen_shift",
       era: 1,
       cost: 220,
-      prereq: { building: { id: "stone_mill", level: 2 } },
+      prereq: { building: { id: "stone_mill", level: 1 } },
       effect: { type: "building_mult", target: "stone_mill", mult: 1.3 },
       text: {
         name: "一犇三牛輪班制",
@@ -394,7 +394,7 @@ export const DEFAULT_GAME_DATA = {
       id: "upg_fourth_pot_lime",
       era: 1,
       cost: 850,
-      prereq: { building: { id: "kongming_pots", level: 3 } },
+      prereq: { building: { id: "kongming_pots", level: 1 } },
       effect: { type: "building_mult", target: "kongming_pots", mult: 1.35 },
       text: {
         name: "第四鍋加石灰乳",
@@ -426,7 +426,7 @@ export const DEFAULT_GAME_DATA = {
       id: "upg_wet_clay_bleach",
       era: 1,
       cost: 6500,
-      prereq: { building: { id: "sugar_funnel", level: 2 } },
+      prereq: { building: { id: "sugar_funnel", level: 1 } },
       effect: { type: "price_mult", resource: "whiteSugar", mult: 1.35 },
       text: {
         name: "濕泥矽素脫色法",
@@ -458,7 +458,7 @@ export const DEFAULT_GAME_DATA = {
       id: "upg_sugar_guild_contract",
       era: 1,
       cost: 32000,
-      prereq: { upgrade: "upg_molasses_wine_pig" },
+      prereq: { building: { id: "sugar_funnel", level: 1 } },
       effect: { type: "global_mult", mult: 1.08 },
       text: {
         name: "府城三郊包銷契約",
