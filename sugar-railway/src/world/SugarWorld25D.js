@@ -848,7 +848,11 @@ export class SugarWorld25D {
       if (m.y < 220) m.y = 1320;
     }
 
-    // Chimney smoke emission from EXACT exterior red-brick chimney rim (x=806, y=714)
+    if ((this.buildingLevels.kongming_pots || 0) <= 0) {
+      this.smoke.length = 0;
+      this.embers.length = 0;
+    }
+    // Chimney smoke emission (ONLY when 孔明鼎 is built!) from EXACT exterior red-brick chimney rim (x=806, y=714)
     const potLv = this.buildingLevels.kongming_pots || 0;
     const smokeRate = this.powerSave ? 3.5 : 7.0 + Math.min(6, potLv * 0.5);
     if (Math.random() < smokeRate * dt) {
@@ -1362,86 +1366,89 @@ export class SugarWorld25D {
   }
 
   _getDailySchedule(id, period) {
-    // Grounded waypoints at ACTUAL scene landmarks (banyan shade y~520-545, left irrigation canal x~135 y~615, courtyard y~980-1100)
+    // 100% OPEN WALKABLE GROUND waypoints — NEVER crossing the thatched mill cone (x:95..535, y:530..925)!
     const S = {
       morning: {
         farmer: [
-          { x: 435, y: 1090, dwell: 5.0, clip: "farmer_sweeping", facing: 1, act: "sweep_yard" },
-          { x: 325, y: 1050, dwell: 4.8, clip: "farmer_eat_porridge", facing: 1, act: "eat_porridge" },
+          { x: 430, y: 1095, dwell: 5.0, clip: "farmer_sweeping", facing: 1, act: "sweep_yard" },
+          { x: 270, y: 1055, dwell: 4.8, clip: "farmer_eat_porridge", facing: 1, act: "eat_porridge" },
         ],
         driver: [
-          { x: 145, y: 625, dwell: 2.4, clip: "driver_carry_water", facing: 1, act: "carry_water" },
-          { x: 420, y: 990, dwell: 5.0, clip: "driver_feed_buffalo", facing: -1, act: "feed_buffalo" },
+          { x: 545, y: 548, dwell: 2.2, clip: "driver_carry_water", facing: -1, act: "carry_water_canal" },
+          { x: 548, y: 890, dwell: 0.4, clip: "driver_carry_water", facing: -1, act: "walk_corridor" },
+          { x: 455, y: 998, dwell: 5.0, clip: "driver_feed_buffalo", facing: -1, act: "feed_buffalo" },
         ],
         master: [
-          { x: 600, y: 1068, dwell: 4.5, clip: "master_idle1", facing: 1, act: "light_stove" },
-          { x: 520, y: 1105, dwell: 5.0, clip: "master_tea_rest", facing: -1, act: "breakfast_tea" },
+          { x: 602, y: 1072, dwell: 4.5, clip: "master_idle1", facing: 1, act: "light_stove" },
+          { x: 525, y: 1118, dwell: 5.0, clip: "master_tea_rest", facing: -1, act: "breakfast_tea" },
         ],
         funnel_worker: [
-          { x: 655, y: 745, dwell: 4.0, clip: "funnel_worker_idle1", facing: 1, act: "tidy_pots" },
-          { x: 735, y: 762, dwell: 4.0, clip: "funnel_worker_idle2", facing: -1, act: "check_clay" },
+          { x: 655, y: 748, dwell: 4.0, clip: "funnel_worker_idle1", facing: 1, act: "tidy_pots" },
+          { x: 735, y: 765, dwell: 4.0, clip: "funnel_worker_idle2", facing: -1, act: "check_clay" },
         ],
       },
       noon: {
-        // Under the ACTUAL big banyan tree canopy shade (x: 375..520, y: 515..555)!
+        // Banyan-side upper canal shade reached via open right corridor (x~555), NEVER over the thatched roof!
         farmer: [
-          { x: 390, y: 538, dwell: 6.0, clip: "farmer_fan_hat", facing: 1, act: "fan_with_hat" },
-          { x: 355, y: 558, dwell: 5.0, clip: "farmer_eat_porridge", facing: 1, act: "eat_lunch" },
+          { x: 548, y: 940, dwell: 0.2, clip: "farmer_walk_life", facing: 1, act: "walk_to_shade" },
+          { x: 525, y: 530, dwell: 6.0, clip: "farmer_fan_hat", facing: -1, act: "fan_with_hat" },
+          { x: 565, y: 558, dwell: 5.0, clip: "farmer_eat_porridge", facing: -1, act: "eat_lunch" },
         ],
         driver: [
-          { x: 285, y: 565, dwell: 6.0, clip: "driver_idle2", facing: 1, act: "shade_rest" },
-          { x: 325, y: 590, dwell: 4.5, clip: "driver_idle3", facing: -1, act: "noon_break" },
+          { x: 245, y: 1015, dwell: 6.0, clip: "driver_idle2", facing: 1, act: "shade_rest" },
+          { x: 315, y: 1045, dwell: 4.5, clip: "driver_idle3", facing: -1, act: "noon_break" },
         ],
         master: [
-          { x: 495, y: 522, dwell: 6.5, clip: "master_nap_tree", facing: -1, act: "nap_under_banyan" },
-          { x: 455, y: 545, dwell: 5.5, clip: "master_tea_rest", facing: -1, act: "drink_tea_shade" },
+          { x: 565, y: 925, dwell: 0.2, clip: "master_walk_life", facing: -1, act: "walk_to_shade" },
+          { x: 485, y: 515, dwell: 6.5, clip: "master_nap_tree", facing: -1, act: "nap_under_banyan" },
+          { x: 540, y: 542, dwell: 5.5, clip: "master_tea_rest", facing: -1, act: "drink_tea_shade" },
         ],
         funnel_worker: [
-          { x: 635, y: 762, dwell: 5.5, clip: "funnel_worker_idle2", facing: -1, act: "shade_rest" },
-          { x: 705, y: 752, dwell: 5.0, clip: "funnel_worker_idle3", facing: 1, act: "sip_tea" },
+          { x: 642, y: 762, dwell: 5.5, clip: "funnel_worker_idle2", facing: -1, act: "shade_rest" },
+          { x: 715, y: 752, dwell: 5.0, clip: "funnel_worker_idle3", facing: 1, act: "sip_tea" },
         ],
       },
       dusk: {
-        // Washing hands at ACTUAL left irrigation canal (138, 618), pair chatting spaced 95px apart, lighting lanterns, carrying tools home
+        // Washing at upper canal bank (via open right corridor) + courtyard pair chatting (95px apart) + lantern lighting + carrying tools home
         farmer: [
-          { x: 138, y: 618, dwell: 5.0, clip: "farmer_wash_canal", facing: -1, act: "wash_at_canal" },
-          { x: 385, y: 1068, dwell: 5.5, clip: "farmer_idle1", facing: 1, act: "chat_in_pairs" },
+          { x: 380, y: 1072, dwell: 5.5, clip: "farmer_idle1", facing: 1, act: "chat_in_pairs" },
+          { x: 552, y: 930, dwell: 0.2, clip: "farmer_walk_life", facing: 1, act: "walk_to_canal" },
+          { x: 555, y: 545, dwell: 5.0, clip: "farmer_wash_canal", facing: -1, act: "wash_at_canal" },
         ],
         driver: [
-          { x: 482, y: 1068, dwell: 5.5, clip: "driver_idle1", facing: -1, act: "chat_in_pairs" },
-          { x: 415, y: 992, dwell: 4.2, clip: "driver_feed_buffalo", facing: -1, act: "return_buffalo" },
+          { x: 478, y: 1072, dwell: 5.5, clip: "driver_idle1", facing: -1, act: "chat_in_pairs" },
+          { x: 430, y: 998, dwell: 4.2, clip: "driver_feed_buffalo", facing: -1, act: "return_buffalo" },
         ],
         master: [
-          { x: 602, y: 1072, dwell: 2.2, clip: "master_walk_lantern", facing: -1, act: "light_lanterns" },
-          { x: 485, y: 1018, dwell: 2.2, clip: "master_walk_lantern", facing: -1, act: "light_lanterns" },
-          { x: 375, y: 1005, dwell: 2.4, clip: "master_walk_lantern", facing: 1, act: "light_lanterns" },
+          { x: 605, y: 1075, dwell: 2.2, clip: "master_walk_lantern", facing: -1, act: "light_lanterns" },
+          { x: 495, y: 1035, dwell: 2.2, clip: "master_walk_lantern", facing: -1, act: "light_lanterns" },
+          { x: 365, y: 1020, dwell: 2.4, clip: "master_walk_lantern", facing: 1, act: "light_lanterns" },
         ],
         funnel_worker: [
-          { x: 695, y: 750, dwell: 3.0, clip: "funnel_worker_idle1", facing: -1, act: "pack_tools" },
-          { x: 595, y: 810, dwell: 3.5, clip: "funnel_walk_life", facing: -1, act: "carry_tools_home" },
+          { x: 695, y: 752, dwell: 3.0, clip: "funnel_worker_idle1", facing: -1, act: "pack_tools" },
+          { x: 602, y: 812, dwell: 3.5, clip: "funnel_walk_life", facing: -1, act: "carry_tools_home" },
         ],
       },
       night: {
         farmer: [
-          { x: 342, y: 936, dwell: 99, clip: "farmer_idle1", facing: -1, act: "indoors", indoors: true },
+          { x: 335, y: 948, dwell: 99, clip: "farmer_idle1", facing: -1, act: "indoors", indoors: true },
         ],
         driver: [
-          { x: 368, y: 942, dwell: 99, clip: "driver_idle1", facing: -1, act: "indoors", indoors: true },
+          { x: 375, y: 952, dwell: 99, clip: "driver_idle1", facing: -1, act: "indoors", indoors: true },
         ],
         master: [
-          { x: 358, y: 1018, dwell: 2.0, clip: "master_walk_lantern", facing: 1, act: "night_watch_lantern" },
-          { x: 495, y: 1052, dwell: 1.8, clip: "master_walk_lantern", facing: 1, act: "night_watch_lantern" },
-          { x: 608, y: 1072, dwell: 2.0, clip: "master_walk_lantern", facing: -1, act: "night_watch_lantern" },
-          { x: 475, y: 1035, dwell: 1.8, clip: "master_walk_lantern", facing: -1, act: "night_watch_lantern" },
+          { x: 345, y: 1025, dwell: 2.0, clip: "master_walk_lantern", facing: 1, act: "night_watch_lantern" },
+          { x: 485, y: 1060, dwell: 1.8, clip: "master_walk_lantern", facing: 1, act: "night_watch_lantern" },
+          { x: 605, y: 1078, dwell: 2.0, clip: "master_walk_lantern", facing: -1, act: "night_watch_lantern" },
+          { x: 470, y: 1042, dwell: 1.8, clip: "master_walk_lantern", facing: -1, act: "night_watch_lantern" },
         ],
         funnel_worker: [
-          { x: 710, y: 734, dwell: 99, clip: "funnel_worker_idle1", facing: 1, act: "indoors", indoors: true },
+          { x: 712, y: 736, dwell: 99, clip: "funnel_worker_idle1", facing: 1, act: "indoors", indoors: true },
         ],
       },
     };
     return (S[period] || S.dusk)[id] || [];
   }
-
   _renderWorkers(ctx) {
     const dt = this._lastDt || 1 / 60;
     const isWorking = this.workBoostTimer > 0;
@@ -1632,6 +1639,24 @@ export class SugarWorld25D {
             const push = (86 - d) * 0.55;
             a.st.x += (dx / d) * push;
             a.st.y += (dy / d) * push * 0.35;
+          }
+        }
+      }
+    }
+
+    // Keep every worker strictly OFF the thatched mill roof cone (x:95..530, y:560..935) when stone_mill is built!
+    if (millLv > 0) {
+      for (const w of activeWorkers) {
+        const rx = 218, ry = 182, cx = 318, cy = 755;
+        const nx = (w.st.x - cx) / rx;
+        const ny = (w.st.y - cy) / ry;
+        const d2 = nx * nx + ny * ny;
+        if (d2 < 1.0 && w.st.mode !== "indoors") {
+          // Push smoothly to the nearest open ground corridor (right corridor x~545 or front courtyard y~950)
+          if (w.st.y > 835) {
+            w.st.y = Math.max(w.st.y, 948);
+          } else {
+            w.st.x = Math.max(w.st.x, 542);
           }
         }
       }
