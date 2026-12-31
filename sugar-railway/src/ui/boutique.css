@@ -1126,8 +1126,10 @@ html, body, button, input, .sheet-title, .b-name, .qm-title, .press-cta, .comic-
   padding: 0 11px !important;
 }
 
-.top-hud, .bottom-dock { z-index: 16 !important; }
-#modal-slot { position: relative; z-index: 25; }
+.top-hud { position: relative; z-index: 16 !important; }
+.bottom-dock { position: relative; margin-top: auto; z-index: 16 !important; }
+#modal-slot { position: fixed; inset: 0; pointer-events: none; z-index: 25; }
+#modal-slot > * { pointer-events: auto; }
 .tech-tree-screen {
   position: fixed;
   inset: 0;

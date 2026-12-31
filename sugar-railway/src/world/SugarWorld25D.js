@@ -1276,28 +1276,24 @@ export class SugarWorld25D {
     // 5. Foreground 2.5D occlusion layers
     const occls = this.manifest?.occluders;
     if (occls) {
-      if (occls.boiling_eave) {
+      if (occls.boiling_eave && (this.buildingLevels.kongming_pots || 0) > 0) {
         queue.push({
           sortY: occls.boiling_eave.sortY,
           draw: () => drawOccluder("occl_boiling_eave", occls.boiling_eave),
         });
       }
       if (occls.cane_left_fg) {
+        const swayL = Math.sin(this.elapsed * 1.65) * 0.032 + Math.sin(this.elapsed * 3.1) * 0.011;
         queue.push({
           sortY: occls.cane_left_fg.sortY,
-          draw: () => drawOccluder("occl_cane_left_fg", occls.cane_left_fg),
-        });
-      }
-      if (occls.oxcart) {
-        queue.push({
-          sortY: occls.oxcart.sortY,
-          draw: () => drawOccluder("occl_oxcart", occls.oxcart),
+          draw: () => drawOccluder("occl_cane_left_fg", occls.cane_left_fg, swayL),
         });
       }
       if (occls.cane_right_fg) {
+        const swayR = Math.sin(this.elapsed * 1.45 + 1.1) * 0.030 + Math.sin(this.elapsed * 2.8 + 0.5) * 0.010;
         queue.push({
           sortY: occls.cane_right_fg.sortY,
-          draw: () => drawOccluder("occl_cane_right_fg", occls.cane_right_fg),
+          draw: () => drawOccluder("occl_cane_right_fg", occls.cane_right_fg, swayR),
         });
       }
     }
