@@ -328,6 +328,7 @@ export class SugarWorld25D {
   _hitTestBuilding(sx, sy) {
     if (this.currentEra !== 1) return null;
     for (const h of BUILDING_HOTSPOTS) {
+      if ((this.buildingLevels[h.id] || 0) <= 0) continue;
       const dx = (sx - h.cx) / h.rx;
       const dy = (sy - h.cy) / h.ry;
       if (dx * dx + dy * dy <= 1.0) return h;
@@ -467,18 +468,17 @@ export class SugarWorld25D {
     }
   }
 
-  triggerWorkBoost(seconds = 4.8) {
+  triggerWorkBoost(seconds = 4.5) {
     this.workBoostTimer = Math.max(this.workBoostTimer, seconds);
-    // Spawn subtle oxcart wheel dust on tap
-    for (let i = 0; i < 3; i++) {
+    if (this.dustPuffs.length < 10) {
       this.dustPuffs.push({
-        x: 355 + (Math.random() - 0.5) * 90,
-        y: 1355 + (Math.random() - 0.5) * 28,
-        vx: (Math.random() - 0.5) * 18,
-        vy: -10 - Math.random() * 14,
-        r: 7 + Math.random() * 7,
+        x: 412 + (Math.random() - 0.5) * 28,
+        y: 1392 + (Math.random() - 0.5) * 10,
+        vx: (Math.random() - 0.5) * 16,
+        vy: -12 - Math.random() * 10,
+        r: 4 + Math.random() * 4,
         age: 0,
-        life: 0.75 + Math.random() * 0.35,
+        life: 0.45 + Math.random() * 0.18,
       });
     }
   }
@@ -623,9 +623,47 @@ export class SugarWorld25D {
 
     if (this.cartBounce > 0) this.cartBounce = Math.max(0, this.cartBounce - dt * 2.8);
 
-    // Buffalo orbit speed scales with stone_mill level
+    // Tap-to-work decay (work for ~4.5s after tap, then smoothly return to slow-life idle!)
+    if (this.workBoostTimer > 0) {
+      this.workBoostTimer = Math.max(0, this.workBoostTimer - dt);
+    }
+
+    // Advance building rising-from-foundation reveal animations and clean up when done!
+    for (const id of Object.keys(this.revealAnims)) {
+      const anim = this.revealAnims[id];
+      anim.t += dt / (anim.dur || 1.35);
+      if (anim.t >= 1) delete this.revealAnims[id];
+    }
+
+    // Age & remove dust puffs and reveal sparkles (prevents permanent buildup!)
+    for (let i = this.dustPuffs.length - 1; i >= 0; i--) {
+      const d = this.dustPuffs[i];
+      d.age += dt;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      d.r += 5 * dt;
+      if (d.age >= d.life) this.dustPuffs.splice(i, 1);
+    }
+    for (let i = this.sparkles.length - 1; i >= 0; i--) {
+      const sp = this.sparkles[i];
+      sp.age += dt;
+      sp.y += sp.vy * dt;
+      if (sp.age >= sp.life) this.sparkles.splice(i, 1);
+    }
+    for (const bf of this.butterflies) {
+      bf.phase += dt * 2.6;
+      bf.x += Math.cos(bf.phase * 0.7) * bf.speed * dt;
+      bf.y += Math.sin(bf.phase * 1.1) * bf.speed * 0.65 * dt;
+      if (bf.x < 120) bf.x = 780;
+      if (bf.x > 800) bf.x = 140;
+      if (bf.y < 680) bf.y = 1140;
+      if (bf.y > 1180) bf.y = 700;
+    }
+
+    // Buffalo orbit speed: calm slow-life stroll when idle, brisk work pace on tap!
     const millLv = this.buildingLevels.stone_mill || 0;
-    const orbitSpeed = 0.42 + Math.min(0.45, millLv * 0.025);
+    const isWorkingNow = this.workBoostTimer > 0;
+    const orbitSpeed = (isWorkingNow ? 0.62 : 0.24) + Math.min(0.28, millLv * 0.015);
     this.buffaloTheta = (this.buffaloTheta + dt * orbitSpeed) % (Math.PI * 2);
 
     // Clouds & birds
@@ -932,10 +970,16 @@ export class SugarWorld25D {
     };
 
     // Left foreground sugarcane rows
-    swayPatch(0, 960, 290, 220, 4.2, 2.2, 0.0);
-    swayPatch(0, 1280, 220, 240, 5.0, 2.0, 1.1);
+    swayPatch(0, 960, 260, 220, 4.0, 2.1, 0.0);
+    swayPatch(0, 1280, 220, 240, 4.6, 1.9, 1.1);
     // Right foreground sugarcane rows
-    swayPatch(620, 1140, 280, 280, 4.8, 2.1, 2.2);
+    swayPatch(635, 1140, 265, 280, 4.6, 2.0, 2.2);
+    // Upper-right & far-left sugarcane fields (always gently swaying in the breeze!)
+    swayPatch(555, 345, 345, 110, 3.2, 1.85, 0.9);
+    if ((this.buildingLevels.sugar_funnel || 0) <= 0) {
+      swayPatch(545, 490, 355, 190, 3.6, 1.95, 1.6);
+    }
+    swayPatch(0, 205, 365, 125, 2.8, 1.65, 2.5);
     // Betel nut palm crowns (upper-right)
     swayPatch(715, 145, 185, 185, 3.6, 1.7, 0.7);
     // Old banyan canopy subtle breath
@@ -1006,12 +1050,12 @@ export class SugarWorld25D {
       const facing = tx >= 0 ? 1 : -1;
       const depthSin = Math.sin(theta);
       const absSin = Math.abs(depthSin);
-      const turnZone = 0.28;
+      const turnZone = 0.22;
       let turnScaleX = 1.0;
       if (absSin < turnZone) {
         const u = absSin / turnZone;
         const ease = u * u * (3 - 2 * u);
-        turnScaleX = 0.28 + 0.72 * ease;
+        turnScaleX = 0.72 + 0.28 * ease;
       }
       list.push({ theta, x, y, dx: tx, facing, depthSin, turnScaleX, index: i });
       if (i === 0) {
@@ -1047,9 +1091,9 @@ export class SugarWorld25D {
 
   _drawArticulatedBuffalo(ctx, x, y, facing, turnScaleX, depthSin, _theta, idx = 0) {
     const sp = this.sprites.buffalo;
-    // Believable scale (~62..72px tall, ~115..130px wide) fitting naturally under the 165px thatched mill doorway!
-    const worldH = 66 + depthSin * 5;
-    const scaleNorm = worldH / 66;
+    // Realistic water buffalo shoulder height (~104..114 scene px = ~0.80 of adult worker height, fitting cleanly inside 165px mill doorway!)
+    const worldH = 108 + depthSin * 6;
+    const scaleNorm = worldH / 108;
 
     // Wooden sweep beam connecting granite roller top (348, 796) to buffalo yoke
     const yokeX = x + facing * turnScaleX * 26 * scaleNorm;
@@ -1124,7 +1168,7 @@ export class SugarWorld25D {
       ctx.restore();
     }
     for (const d of this.dustPuffs) {
-      const a = Math.max(0, 1 - d.age / d.life) * 0.38;
+      const a = Math.max(0, 1 - d.age / d.life) * 0.22;
       ctx.save();
       ctx.fillStyle = "rgba(218, 178, 122, " + a.toFixed(3) + ")";
       ctx.beginPath();
@@ -1147,11 +1191,10 @@ export class SugarWorld25D {
     const dt = this._lastDt || 1 / 60;
     const isWorking = this.workBoostTimer > 0;
 
-    // Believable human-to-building scale (~88px far funnel shed -> ~114px near boiling house & cart)
-    // Adult woman = ~0.75 of hut eave/doorframe height and clearly smaller than the 185px oxcart cane load!
+    // Consistent adult worker true visual height (122px far funnel -> 144px near cart; cart wheel = ~88px = 0.60x person!)
     const workerWorldH = (y, bias = 1.0) => {
       const u = Math.max(0, Math.min(1, (y - 720) / (1150 - 720)));
-      return (88 + u * 26) * bias;
+      return (122 + u * 22) * bias;
     };
 
     const drawActorWorker = (actorId, fallbackImg, x, y, desiredFacing, extraDy = 0, bias = 1.0, turnScaleX = 1.0) => {
@@ -1283,17 +1326,15 @@ export class SugarWorld25D {
         });
       }
       if (occls.cane_left_fg) {
-        const swayL = Math.sin(this.elapsed * 1.65) * 0.032 + Math.sin(this.elapsed * 3.1) * 0.011;
         queue.push({
           sortY: occls.cane_left_fg.sortY,
-          draw: () => drawOccluder("occl_cane_left_fg", occls.cane_left_fg, swayL),
+          draw: () => drawOccluder("occl_cane_left_fg", occls.cane_left_fg, 0),
         });
       }
       if (occls.cane_right_fg) {
-        const swayR = Math.sin(this.elapsed * 1.45 + 1.1) * 0.030 + Math.sin(this.elapsed * 2.8 + 0.5) * 0.010;
         queue.push({
           sortY: occls.cane_right_fg.sortY,
-          draw: () => drawOccluder("occl_cane_right_fg", occls.cane_right_fg, swayR),
+          draw: () => drawOccluder("occl_cane_right_fg", occls.cane_right_fg, 0),
         });
       }
     }

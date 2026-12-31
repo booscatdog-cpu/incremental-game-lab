@@ -39,7 +39,7 @@ export class SpriteSheet {
     const sx = col * m.cellW;
     const sy = row * m.cellH;
 
-    const scale = worldHeight / (m.cellH || 220);
+    const scale = worldHeight / ((m.cellH || 220) * (m.contentRatio || 0.90));
     const native = m.nativeFacing || 1;
     const flipX = (desiredFacing >= 0 ? 1 : -1) * (native >= 0 ? 1 : -1);
 

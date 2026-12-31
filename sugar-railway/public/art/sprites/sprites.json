@@ -9,7 +9,8 @@
     "anchorX": 98.0,
     "anchorY": 215.0,
     "fps": 14,
-    "nativeFacing": 1
+    "nativeFacing": 1,
+    "contentRatio": 0.75
   },
   "master": {
     "file": "master_sheet.webp",
@@ -21,7 +22,8 @@
     "anchorX": 76.3,
     "anchorY": 215.0,
     "fps": 14,
-    "nativeFacing": 1
+    "nativeFacing": 1,
+    "contentRatio": 0.724
   },
   "driver": {
     "file": "driver_sheet.webp",
@@ -33,7 +35,8 @@
     "anchorX": 78.3,
     "anchorY": 215.0,
     "fps": 14,
-    "nativeFacing": -1
+    "nativeFacing": -1,
+    "contentRatio": 0.947
   },
   "funnel_worker": {
     "file": "funnel_worker_sheet.webp",
@@ -45,7 +48,8 @@
     "anchorX": 91.6,
     "anchorY": 215.0,
     "fps": 14,
-    "nativeFacing": 1
+    "nativeFacing": 1,
+    "contentRatio": 0.95
   },
   "buffalo": {
     "file": "buffalo_sheet.webp",
@@ -57,7 +61,8 @@
     "anchorX": 169.5,
     "anchorY": 175.0,
     "fps": 14,
-    "nativeFacing": 1
+    "nativeFacing": 1,
+    "contentRatio": 0.897
   },
   "farmer_idle1": {
     "file": "farmer_idle1_sheet.webp",
@@ -69,7 +74,8 @@
     "anchorX": 75.0,
     "anchorY": 215.0,
     "fps": 12,
-    "nativeFacing": 1
+    "nativeFacing": 1,
+    "contentRatio": 0.902
   },
   "farmer_idle2": {
     "file": "farmer_idle2_sheet.webp",
@@ -81,7 +87,8 @@
     "anchorX": 59.0,
     "anchorY": 215.0,
     "fps": 12,
-    "nativeFacing": 1
+    "nativeFacing": 1,
+    "contentRatio": 0.889
   },
   "farmer_idle3": {
     "file": "farmer_idle3_sheet.webp",
@@ -93,7 +100,8 @@
     "anchorX": 72.0,
     "anchorY": 215.0,
     "fps": 12,
-    "nativeFacing": 1
+    "nativeFacing": 1,
+    "contentRatio": 0.911
   },
   "master_idle1": {
     "file": "master_idle1_sheet.webp",
@@ -105,7 +113,8 @@
     "anchorX": 72.0,
     "anchorY": 215.0,
     "fps": 12,
-    "nativeFacing": 1
+    "nativeFacing": 1,
+    "contentRatio": 0.906
   },
   "master_idle2": {
     "file": "master_idle2_sheet.webp",
@@ -117,7 +126,8 @@
     "anchorX": 51.0,
     "anchorY": 215.0,
     "fps": 12,
-    "nativeFacing": 1
+    "nativeFacing": 1,
+    "contentRatio": 0.916
   },
   "master_idle3": {
     "file": "master_idle3_sheet.webp",
@@ -129,7 +139,8 @@
     "anchorX": 91.0,
     "anchorY": 215.0,
     "fps": 12,
-    "nativeFacing": 1
+    "nativeFacing": 1,
+    "contentRatio": 0.911
   },
   "driver_idle1": {
     "file": "driver_idle1_sheet.webp",
@@ -141,7 +152,8 @@
     "anchorX": 60.0,
     "anchorY": 215.0,
     "fps": 12,
-    "nativeFacing": -1
+    "nativeFacing": -1,
+    "contentRatio": 0.872
   },
   "driver_idle2": {
     "file": "driver_idle2_sheet.webp",
@@ -153,7 +165,8 @@
     "anchorX": 71.0,
     "anchorY": 215.0,
     "fps": 12,
-    "nativeFacing": -1
+    "nativeFacing": -1,
+    "contentRatio": 0.917
   },
   "driver_idle3": {
     "file": "driver_idle3_sheet.webp",
@@ -165,7 +178,8 @@
     "anchorX": 76.5,
     "anchorY": 215.0,
     "fps": 12,
-    "nativeFacing": -1
+    "nativeFacing": -1,
+    "contentRatio": 0.909
   },
   "funnel_worker_idle1": {
     "file": "funnel_worker_idle1_sheet.webp",
@@ -177,7 +191,8 @@
     "anchorX": 46.0,
     "anchorY": 215.0,
     "fps": 12,
-    "nativeFacing": 1
+    "nativeFacing": 1,
+    "contentRatio": 0.898
   },
   "funnel_worker_idle2": {
     "file": "funnel_worker_idle2_sheet.webp",
@@ -189,7 +204,8 @@
     "anchorX": 50.0,
     "anchorY": 215.0,
     "fps": 12,
-    "nativeFacing": 1
+    "nativeFacing": 1,
+    "contentRatio": 0.913
   },
   "funnel_worker_idle3": {
     "file": "funnel_worker_idle3_sheet.webp",
@@ -201,6 +217,7 @@
     "anchorX": 61.0,
     "anchorY": 215.0,
     "fps": 12,
-    "nativeFacing": 1
+    "nativeFacing": 1,
+    "contentRatio": 0.848
   }
 }

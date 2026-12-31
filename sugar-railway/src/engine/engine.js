@@ -743,6 +743,7 @@ export class SugarGameEngine {
     const mods = computeModifiers(this.state, this.data);
     const econ = this._lastEconomy || stepEconomy(this.state, this.data, 0);
     const silverRate = safeNonNeg(econ.producedRate.silver || 0);
+    const manualPressSilver = safeNonNeg(this.data.constants.manualPressBaseSilver * mods.manualMult * mods.globalPriceMult * Math.max(1, Math.sqrt(mods.globalProdMult)));
     const curEraObj = this.data.eras.find((e) => e.id === this.state.era) || this.data.eras[0];
 
     const resources = this.data.resources.map((r) => ({
@@ -837,7 +838,8 @@ export class SugarGameEngine {
       text: a.text,
     }));
 
-    const nextGoal = computeNextGoal(this.state, this.data, silverRate, mods);
+    const nextGoal = computeNextGoal(this.state, this.data, silverRate,
+      manualPressSilver, mods);
 
     return {
       era: this.state.era,

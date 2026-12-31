@@ -29,7 +29,10 @@ export class BoutiqueUI {
     this.activeSheet = null;
     this.viewMode = "tree"; // "tree" | "scene"
     this._hydrated = false;
-    this.revealedUI = new Set(); // null | "buildings" | "upgrades" | "story" | "codex" | "building_card"
+    this.revealedUI = new Set();
+    this._pendingComicTimers = new Set();
+    this._toastQueue = [];
+    this._toastActive = 0; // null | "buildings" | "upgrades" | "story" | "codex" | "building_card"
     this.selectedBuildingId = null;
     this.codexFocusId = null;
     this.quickMenu = null; // { buildingId, x, y }
@@ -94,7 +97,7 @@ export class BoutiqueUI {
       '      </div>',
       '    </div>',
       '    <div class="hud-tools">',
-      '      <button class="icon-pill view-toggle-pill" id="btn-view-toggle" style="display:none" title="切換糖業發展樹與實景">🏯 實景</button>',
+      '      <button class="icon-pill view-toggle-pill" id="btn-view-toggle" style="display:none" title="切換蔗節成長與實景">🏯 實景</button>',
       '      <button class="icon-pill" id="btn-era" style="display:none" title="切換時代預覽">第一時代</button>',
       '      <button class="icon-pill" id="btn-time" title="切換日夜光影">🌇</button>',
       '      <button class="icon-pill" id="btn-power" title="省電模式">⚡</button>',
@@ -125,6 +128,7 @@ export class BoutiqueUI {
       '    <button class="nav-btn" data-tab="photobook" id="nav-photo" style="display:none"><span class="nav-ico">📸</span><span>寫真集</span><span class="badge-dot photo-dot" id="photo-dot" style="display:none"></span></button>',
       '  </div>',
       '</div>',
+      '<div id="toast-stack" class="toast-stack"></div>',
       '<div id="modal-slot"></div>',
     ].join("\n");
 
@@ -135,6 +139,7 @@ export class BoutiqueUI {
     this.$goalTitle = this.uiRoot.querySelector("#goal-title");
     this.$goalFill = this.uiRoot.querySelector("#goal-bar-fill");
     this.$bannerSlot = this.uiRoot.querySelector("#floating-banner-slot");
+    this.$toastStack = this.uiRoot.querySelector("#toast-stack");
     this.$modalSlot = this.uiRoot.querySelector("#modal-slot");
     this.$btnEra = this.uiRoot.querySelector("#btn-era");
     this.$btnTime = this.uiRoot.querySelector("#btn-time");
@@ -279,9 +284,19 @@ export class BoutiqueUI {
     }
   }
 
-  hydrateInitialState(snap) {
+  hydrateInitialState(snap, isLoadedSave = false) {
     this.snap = snap;
     this._hydrated = true;
+    if (isLoadedSave) {
+      for (const b of snap.buildings || []) {
+        if ((b.level || 0) >= 1) {
+          const ch = COMIC_CHAPTERS.find(
+            (c) => c.trigger?.type === "building" && c.trigger.buildingId === b.id && b.level >= c.trigger.level
+          );
+          if (ch) this.seenComics.add(ch.id);
+        }
+      }
+    }
     const lv = (id) => (snap.buildings || []).find((b) => b.id === id)?.level || 0;
     const hasAnyBuilding = ERA1_BUILDING_IDS.some((id) => lv(id) > 0);
     // Pre-mark already unlocked UI elements silently (no pop/toast flood on old saves!)
@@ -316,7 +331,7 @@ export class BoutiqueUI {
     this.viewMode = mode === "tree" ? "tree" : "scene";
     this.treeView.setVisible(this.viewMode === "tree");
     if (this.$btnViewToggle) {
-      this.$btnViewToggle.textContent = this.viewMode === "tree" ? "🏯 實景" : "🌳 發展樹";
+      this.$btnViewToggle.textContent = this.viewMode === "tree" ? "🏯 實景" : "🎋 蔗節";
     }
     if (this.viewMode === "tree") {
       this.closeModal();
@@ -349,7 +364,7 @@ export class BoutiqueUI {
     const hasEra2 = (snap.era || 1) >= 2 || lv("sugar_funnel") >= 5;
 
     if (hasFarmer) {
-      reveal("view_toggle", this.$btnViewToggle, "🔓 解鎖「發展樹 ⇄ 糖廍實景」切換");
+      reveal("view_toggle", this.$btnViewToggle, "🔓 解鎖「蔗節成長 ⇄ 糖廍實景」切換");
       reveal("nav_bar", this.$navBar, null);
       reveal("tab_buildings", this.uiRoot.querySelector('.nav-btn[data-tab="buildings"]'), null);
     }
@@ -380,8 +395,14 @@ export class BoutiqueUI {
         const ch = COMIC_CHAPTERS.find(
           (c) => c.trigger?.type === "building" && c.trigger.buildingId === b.id && b.level >= c.trigger.level
         );
-        if (ch && !this.seenComics.has(ch.id) && !this.activeComic) {
-          this.openComicChapter(ch);
+        if (ch && !this.seenComics.has(ch.id) && !this.activeComic && !this._pendingComicTimers.has(ch.id)) {
+          this._pendingComicTimers.add(ch.id);
+          setTimeout(() => {
+            this._pendingComicTimers.delete(ch.id);
+            if (!this.seenComics.has(ch.id) && !this.activeComic) {
+              this.openComicChapter(ch);
+            }
+          }, 2200);
         }
       }
     }
@@ -742,7 +763,9 @@ export class BoutiqueUI {
           '</div>'
         );
       }).join("");
-      const arcHtml = STORY_ARC_OUTLINE.map(
+      const curEra = this.snap?.era || 1;
+      const visibleArcs = STORY_ARC_OUTLINE.filter((_, idx) => idx < curEra);
+      const arcHtml = visibleArcs.map(
         (a) =>
           '<div class="codex-block"><h4>' + a.title + '（' + a.years + '）</h4>' + a.summary + '</div>'
       ).join("");
@@ -767,8 +790,9 @@ export class BoutiqueUI {
     } else if (this.activeSheet === "photobook") {
       this.unreadPhoto = false;
       this._refreshBadges();
-      const totalUnlocked = this.unlockedPhotos.size;
-      title = "📸 主角寫真集（" + totalUnlocked + "/" + PHOTOBOOK_ENTRIES.length + "）";
+      const readyPhotos = PHOTOBOOK_ENTRIES.filter((p) => Boolean(p.photoImage));
+      const unlockedReady = readyPhotos.filter((p) => this.unlockedPhotos.has(p.id));
+      title = "📸 主角寫真集（已收藏 " + unlockedReady.length + " 張）";
       const filters = [
         { id: "all", label: "全部" },
         { id: "ashui", label: "林阿水" },
@@ -791,34 +815,31 @@ export class BoutiqueUI {
           .join("") +
         "</div>";
 
-      const visible = PHOTOBOOK_ENTRIES.filter((p) => this.photoFilter === "all" || p.charId === this.photoFilter);
-      const cardsHtml =
-        '<div class="pb-grid">' +
-        visible
-          .map((p) => {
-            const unlocked = this.unlockedPhotos.has(p.id);
-            const imgSrc = this.baseUrl + (unlocked ? (p.photoImage || p.refImage) : p.silhouette);
-            const badge = unlocked
-              ? (p.photoImage ? '<span class="pb-tag unlocked">✨ 已解鎖</span>' : '<span class="pb-tag pending">🎨 寫真補繪中</span>')
-              : '<span class="pb-tag locked">🔒 未解鎖</span>';
-            return (
-              '<div class="pb-card ' + (unlocked ? "is-unlocked" : "is-locked") + '" data-pid="' + p.id + '">' +
-              '  <div class="pb-thumb-wrap">' +
-              '    <img class="pb-thumb" src="' + imgSrc + '" alt="' + p.title + '" loading="lazy" />' +
-              badge +
-              '  </div>' +
-              '  <div class="pb-info">' +
-              '    <div class="pb-char">' + p.charName + '</div>' +
-              '    <div class="pb-title">〈' + p.title + '〉</div>' +
-              '    <div class="pb-cond">' + (unlocked ? p.caption : "條件：" + p.conditionText) + '</div>' +
-              '  </div>' +
-              '</div>'
-            );
-          })
-          .join("") +
-        "</div>";
+      const visible = unlockedReady.filter((p) => this.photoFilter === "all" || p.charId === this.photoFilter);
+      const cardsHtml = visible.length
+        ? '<div class="pb-grid">' +
+          visible
+            .map((p) => {
+              const imgSrc = this.baseUrl + p.photoImage;
+              return (
+                '<div class="pb-card is-unlocked" data-pid="' + p.id + '">' +
+                '  <div class="pb-thumb-wrap">' +
+                '    <img class="pb-thumb" src="' + imgSrc + '" alt="' + p.title + '" loading="lazy" />' +
+                '    <span class="pb-tag unlocked">✨ 已收藏</span>' +
+                '  </div>' +
+                '  <div class="pb-info">' +
+                '    <div class="pb-char">' + p.charName + '</div>' +
+                '    <div class="pb-title">〈' + p.title + '〉</div>' +
+                '    <div class="pb-cond">' + p.caption + '</div>' +
+                '  </div>' +
+                '</div>'
+              );
+            })
+            .join("") +
+          "</div>"
+        : '<div class="pb-empty">持續經營糖廍、壓榨甘蔗與研發工藝，即可解鎖更多女主角專屬寫真！</div>';
       bodyHtml =
-        '<div class="pb-intro">達成糖廍經營成就即可收藏三位成年女主角的專屬可愛寫真！點擊已解鎖卡片可全螢幕欣賞。</div>' +
+        '<div class="pb-intro">已收藏 ' + unlockedReady.length + ' / ' + readyPhotos.length + ' 張專屬寫真・點擊卡片可全螢幕欣賞。</div>' +
         filterHtml +
         cardsHtml;
     }
@@ -1047,12 +1068,30 @@ export class BoutiqueUI {
   }
 
   showToast(msg) {
-    if (this.activeComic) return;
-    const el = document.createElement("div");
-    el.className = "toast-msg";
-    el.textContent = msg;
-    this.fxRoot.appendChild(el);
-    setTimeout(() => el.remove(), 1800);
+    if (this.activeComic || !msg) return;
+    if (this._toastQueue.includes(msg)) return;
+    this._toastQueue.push(msg);
+    this._drainToastQueue();
+  }
+
+  _drainToastQueue() {
+    if (!this.$toastStack) return;
+    while (this._toastActive < 2 && this._toastQueue.length > 0) {
+      const msg = this._toastQueue.shift();
+      this._toastActive++;
+      const el = document.createElement("div");
+      el.className = "toast-msg";
+      el.textContent = msg;
+      this.$toastStack.appendChild(el);
+      setTimeout(() => {
+        el.classList.add("toast-out");
+        setTimeout(() => {
+          el.remove();
+          this._toastActive = Math.max(0, this._toastActive - 1);
+          this._drainToastQueue();
+        }, 220);
+      }, 1900);
+    }
   }
 
   showOfflineModal(report) {
@@ -1082,6 +1121,7 @@ export class BoutiqueUI {
     }
     let newlyUnlocked = null;
     for (const p of PHOTOBOOK_ENTRIES) {
+      if (!p.photoImage) continue;
       if (!this.unlockedPhotos.has(p.id) && p.check(snap, this.photoMeta)) {
         this.unlockedPhotos.add(p.id);
         newlyUnlocked = p;
@@ -1098,7 +1138,8 @@ export class BoutiqueUI {
   _showPhotoUnlockCelebration(entry) {
     if (this.activeComic) return;
     // Sparkling celebration banner at top
-    const old = this.uiRoot.querySelector(".pb-unlock-banner");
+    const host = this.$toastStack || this.uiRoot;
+    const old = host.querySelector(".pb-unlock-banner");
     if (old) old.remove();
     const banner = document.createElement("button");
     banner.className = "pb-unlock-banner";
@@ -1110,8 +1151,8 @@ export class BoutiqueUI {
       this.activeSheet = "photobook";
       this._renderModal();
     });
-    this.uiRoot.appendChild(banner);
-    setTimeout(() => { if (banner.isConnected) banner.remove(); }, 5200);
+    host.prepend(banner);
+    setTimeout(() => { if (banner.isConnected) banner.remove(); }, 4200);
 
     // Sparkle burst in fxLayer
     if (this.fxLayer && !this.fxLayer.classList.contains("fx-hidden")) {

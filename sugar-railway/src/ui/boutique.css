@@ -1326,3 +1326,301 @@ html, body, button, input, .sheet-title, .b-name, .qm-title, .press-cta, .comic-
   z-index: 12;
   animation: treeTapRing 0.5s ease-out forwards;
 }
+
+
+/* === Sprint 6B: Non-overlapping Queued Toast Stack & Photobook Banner === */
+.toast-stack {
+  position: fixed;
+  left: 50%;
+  bottom: 148px;
+  transform: translateX(-50%);
+  width: min(380px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  z-index: 65;
+  pointer-events: none;
+}
+.toast-stack .toast-msg {
+  position: static !important;
+  transform: none !important;
+  left: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  max-width: 100%;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(34, 22, 12, 0.92);
+  border: 1px solid rgba(240, 198, 116, 0.55);
+  color: #FFF4D6;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+  animation: toastSlideIn 0.22s ease-out;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+.toast-stack .toast-msg.toast-out {
+  opacity: 0;
+  transform: translateY(-6px) !important;
+}
+.toast-stack .pb-unlock-banner {
+  position: static !important;
+  transform: none !important;
+  left: auto !important;
+  top: auto !important;
+  width: 100%;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #4A2418, #7A3520);
+  border: 1.5px solid #F6C96E;
+  color: #FFF6DD;
+  font-size: 12.5px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+  cursor: pointer;
+}
+.pb-empty {
+  padding: 24px 16px;
+  text-align: center;
+  color: #6B533E;
+  font-size: 13.5px;
+  background: rgba(255, 248, 232, 0.65);
+  border-radius: 12px;
+  border: 1px dashed rgba(139, 98, 56, 0.35);
+}
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* === Sprint 6B: Original 「蔗節成長」 Sugarcane Stalk Screen (fits 412px cleanly!) === */
+.cane-growth-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 22;
+  background:
+    radial-gradient(ellipse at 50% 85%, rgba(92, 134, 52, 0.28), transparent 62%),
+    radial-gradient(circle at 50% 18%, rgba(236, 192, 102, 0.14), transparent 55%),
+    linear-gradient(180deg, #161F12 0%, #1F2B17 48%, #281E12 100%);
+  pointer-events: auto;
+  overflow: hidden;
+}
+.cane-scroll-wrap {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 132px 0 165px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.cane-hint-pill {
+  position: sticky;
+  top: 6px;
+  z-index: 5;
+  padding: 6px 14px;
+  margin-bottom: 8px;
+  border-radius: 999px;
+  background: rgba(24, 34, 18, 0.88);
+  border: 1px solid rgba(173, 214, 118, 0.42);
+  color: #E7F5CC;
+  font-size: 11.5px;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+.cane-stage {
+  position: relative;
+  flex: 0 0 auto;
+  max-width: 100vw;
+}
+.cane-svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cane-seg {
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+.cane-seg.silhouette {
+  stroke-width: 10;
+  stroke-dasharray: 8 8;
+}
+.cane-joint-ring {
+  stroke: rgba(248, 255, 224, 0.72);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+.cane-leaf-stem {
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+.cane-leaf-stem.owned {
+  stroke: #8AC957;
+}
+.cane-leaf-stem.available {
+  stroke: #E8C066;
+  stroke-dasharray: 6 5;
+}
+.cane-rail-stub {
+  stroke: rgba(220, 200, 165, 0.42);
+  stroke-width: 2.5;
+  stroke-dasharray: 5 5;
+}
+.cane-rail-tie {
+  stroke: rgba(190, 165, 130, 0.35);
+  stroke-width: 2;
+}
+.cane-grow-up {
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+  animation: caneGrowUp 0.65s ease-out forwards;
+}
+.cane-unfurl {
+  stroke-dasharray: 200;
+  stroke-dashoffset: 200;
+  animation: caneGrowUp 0.55s ease-out forwards;
+}
+@keyframes caneGrowUp {
+  to { stroke-dashoffset: 0; }
+}
+.cane-nodes {
+  position: absolute;
+  inset: 0;
+}
+.cane-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 112px;
+  background: none;
+  border: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.cane-node-orb {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #4E7A34, #253B19);
+  border: 2.5px solid #9BD468;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+  transition: transform 0.14s ease, box-shadow 0.2s ease;
+}
+.cane-node.is-leaf .cane-node-orb {
+  width: 48px;
+  height: 48px;
+  border-radius: 44% 56% 44% 56%;
+  background: radial-gradient(circle at 35% 30%, #5B8C3B, #2A451C);
+}
+.cane-node:active .cane-node-orb {
+  transform: scale(0.92);
+}
+.cane-node.available .cane-node-orb {
+  background: radial-gradient(circle at 35% 30%, #5A4726, #302412);
+  border-color: rgba(236, 196, 110, 0.65);
+}
+.cane-node.affordable .cane-node-orb {
+  border-color: #FFE07A;
+  box-shadow: 0 0 0 4px rgba(255, 224, 122, 0.22), 0 0 18px rgba(255, 214, 92, 0.55);
+  animation: caneOrbPulse 1.6s ease-in-out infinite;
+}
+.cane-node.silhouette .cane-node-orb {
+  background: rgba(40, 56, 32, 0.38);
+  border: 2px dashed rgba(185, 220, 155, 0.32);
+  box-shadow: none;
+  opacity: 0.62;
+}
+.cane-node-ico {
+  font-size: 24px;
+  line-height: 1;
+}
+.cane-node.is-leaf .cane-node-ico {
+  font-size: 20px;
+}
+.cane-node-badge {
+  position: absolute;
+  bottom: -6px;
+  right: -6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #C9462D;
+  border: 1px solid #FFE2A8;
+  color: #FFF8E6;
+  font-size: 10px;
+  font-weight: 800;
+}
+.cane-node-lbl {
+  margin-top: 6px;
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: rgba(18, 26, 14, 0.86);
+  color: #F7FBE8;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  max-width: 118px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cane-node.silhouette .cane-node-lbl {
+  color: rgba(210, 232, 190, 0.58);
+}
+.cane-node-sub {
+  margin-top: 2px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(44, 32, 16, 0.82);
+  color: #F5D996;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cane-node.silhouette .cane-node-sub {
+  background: rgba(24, 34, 18, 0.55);
+  color: rgba(190, 214, 170, 0.52);
+}
+.cane-node.fresh-pop {
+  animation: caneNodePop 0.42s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+.cane-tap-ripple {
+  position: fixed;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  margin-top: -11px;
+  border-radius: 50%;
+  border: 2px solid #FFE694;
+  pointer-events: none;
+  z-index: 40;
+  animation: caneRipple 0.45s ease-out forwards;
+}
+@keyframes caneOrbPulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(255, 224, 122, 0.2), 0 0 14px rgba(255, 214, 92, 0.45); }
+  50%      { box-shadow: 0 0 0 7px rgba(255, 224, 122, 0.34), 0 0 24px rgba(255, 214, 92, 0.72); }
+}
+@keyframes caneNodePop {
+  0%   { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+@keyframes caneRipple {
+  0%   { transform: scale(0.5); opacity: 0.95; }
+  100% { transform: scale(3.2); opacity: 0; }
+}
