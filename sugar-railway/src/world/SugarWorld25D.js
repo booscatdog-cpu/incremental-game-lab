@@ -25,10 +25,10 @@ export const BUILDING_HOTSPOTS = [
   {
     id: "stone_mill",
     label: "舊式糖廍・花崗岩石車",
-    cx: 330,
-    cy: 710,
-    rx: 235,
-    ry: 215,
+    cx: 325,
+    cy: 745,
+    rx: 195,
+    ry: 165,
     focus: { x: 350, y: 845, zoom: 2.15 },
     upgradeLevel: 5,
     patchKey: "upg_stone_mill",
@@ -58,10 +58,10 @@ export const BUILDING_HOTSPOTS = [
   {
     id: "cane_farmer",
     label: "蔗田畦與牛車路",
-    cx: 410,
-    cy: 1245,
-    rx: 250,
-    ry: 155,
+    cx: 415,
+    cy: 1325,
+    rx: 135,
+    ry: 82,
     focus: { x: 420, y: 1230, zoom: 1.75 },
     upgradeLevel: 5,
     patchKey: "upg_cane_farmer",
@@ -512,10 +512,14 @@ export class SugarWorld25D {
 
       if (wasMoved || wasLong) return;
 
-      // Double-tap to zoom in (1.75x) or reset (1.0x)!
+      // Double-tap cancels single-tap press/work boost cleanly!
       const now = performance.now();
-      if (now - this._lastTapTs < 300 && Math.hypot(e.clientX - this._lastTapX, e.clientY - this._lastTapY) < 34) {
+      if (now - this._lastTapTs < 270 && Math.hypot(e.clientX - this._lastTapX, e.clientY - this._lastTapY) < 36) {
         this._lastTapTs = 0;
+        if (this._singleTapTimer) {
+          clearTimeout(this._singleTapTimer);
+          this._singleTapTimer = null;
+        }
         if (this.camTarget.zoom > 1.18) {
           this.resetCamera();
         } else {
@@ -531,21 +535,27 @@ export class SugarWorld25D {
       this._lastTapX = e.clientX;
       this._lastTapY = e.clientY;
 
-      const pt = this.screenToScene(e.clientX, e.clientY);
-      if (hit && this.currentEra === 1) {
-        this.pulseBuilding(hit.id);
-        this.selectedBuilding = hit.id;
-        if (this.cb.onBuildingTap) {
-          this.cb.onBuildingTap(hit.id, { x: e.clientX, y: e.clientY });
+      const tapX = e.clientX;
+      const tapY = e.clientY;
+      const pt = this.screenToScene(tapX, tapY);
+      if (this._singleTapTimer) clearTimeout(this._singleTapTimer);
+      this._singleTapTimer = setTimeout(() => {
+        this._singleTapTimer = null;
+        if (hit && this.currentEra === 1) {
+          this.pulseBuilding(hit.id);
+          this.selectedBuilding = hit.id;
+          if (this.cb.onBuildingTap) {
+            this.cb.onBuildingTap(hit.id, { x: tapX, y: tapY });
+          }
+        } else {
+          this.selectedBuilding = null;
+          this.spawnTapRipple(pt.x, pt.y, "#FFE082");
+          this.triggerWorkBoost(4.5);
+          if (this.cb.onManualPress) {
+            this.cb.onManualPress({ x: tapX, y: tapY, sceneX: pt.x, sceneY: pt.y });
+          }
         }
-      } else {
-        this.selectedBuilding = null;
-        this.spawnTapRipple(pt.x, pt.y, "#FFE082");
-        this.triggerWorkBoost(4.5);
-        if (this.cb.onManualPress) {
-          this.cb.onManualPress({ x: e.clientX, y: e.clientY, sceneX: pt.x, sceneY: pt.y });
-        }
-      }
+      }, 220);
     };
 
     this.canvas.addEventListener("pointerup", onEnd);
@@ -732,6 +742,18 @@ export class SugarWorld25D {
 
   _update(dt, now) {
     this.elapsed += dt;
+
+    // P0 FIX: Always advance stage crossfade & pan inertia every frame!
+    if (this._stageFade < 1) {
+      this._stageFade = Math.min(1, this._stageFade + dt * 1.45);
+    }
+    if (!this.pointer.active && !this._pinchState && (Math.abs(this._panVelX) > 0.08 || Math.abs(this._panVelY) > 0.08)) {
+      const clamped = this._clampCam(this.camTarget.x + this._panVelX, this.camTarget.y + this._panVelY, this.camTarget.zoom);
+      this.camTarget.x = clamped.x;
+      this.camTarget.y = clamped.y;
+      this._panVelX *= 0.86;
+      this._panVelY *= 0.86;
+    }
 
     // Smooth camera tween
     const k = Math.min(1, dt * 7.5);
@@ -1022,13 +1044,13 @@ export class SugarWorld25D {
     this._renderSkyLife(ctx);
 
     // 6. Articulated Water Buffalo(s) inside the Conical Thatched Sugar Mill with TRUE 2.5D Occlusion!
-    this._renderMillAndBuffaloes(ctx);
+    // Water buffalo(s) are now unified into _renderWorkers(ctx) for true Y-sorting & actor spacing!
 
     // 7. Four Animated Late-Qing Workers (with grounded shadows & action cycles)
     this._renderWorkers(ctx);
 
     // 8. Hearth flickering firelight, rising embers, boiling steam & exterior chimney smoke (only when unlocked!)
-    if ((this.buildingLevels.kongming_pots || 0) > 0) {
+    if ((this.buildingLevels.kongming_pots || 0) > 0 && this._stageFade >= 0.7) {
       this._renderHearthAndSteam(ctx);
       this._renderSmoke(ctx);
     }
@@ -1340,79 +1362,80 @@ export class SugarWorld25D {
   }
 
   _getDailySchedule(id, period) {
-    // Grounded waypoints (x, y) & authentic late-Qing Taiwanese sugar-mill daily activities per period!
+    // Grounded waypoints at ACTUAL scene landmarks (banyan shade y~520-545, left irrigation canal x~135 y~615, courtyard y~980-1100)
     const S = {
       morning: {
         farmer: [
-          { x: 425, y: 1095, dwell: 5.5, clip: "farmer_sweeping", facing: 1, act: "sweep_yard" },
-          { x: 315, y: 1020, dwell: 3.5, clip: "farmer_idle1", facing: -1, act: "canal_morning" },
-          { x: 465, y: 1070, dwell: 4.5, clip: "farmer_sweeping", facing: -1, act: "sweep_yard" },
+          { x: 435, y: 1090, dwell: 5.0, clip: "farmer_sweeping", facing: 1, act: "sweep_yard" },
+          { x: 325, y: 1050, dwell: 4.8, clip: "farmer_eat_porridge", facing: 1, act: "eat_porridge" },
         ],
         driver: [
-          { x: 350, y: 1000, dwell: 3.5, clip: "driver_idle1", facing: -1, act: "feed_buffalo" },
-          { x: 475, y: 1045, dwell: 3.0, clip: "driver_idle2", facing: 1, act: "carry_water" },
+          { x: 145, y: 625, dwell: 2.4, clip: "driver_carry_water", facing: 1, act: "carry_water" },
+          { x: 420, y: 990, dwell: 5.0, clip: "driver_feed_buffalo", facing: -1, act: "feed_buffalo" },
         ],
         master: [
-          { x: 590, y: 1068, dwell: 4.5, clip: "master_idle1", facing: 1, act: "light_stove" },
-          { x: 530, y: 1085, dwell: 5.0, clip: "master_tea_rest", facing: -1, act: "breakfast_porridge" },
+          { x: 600, y: 1068, dwell: 4.5, clip: "master_idle1", facing: 1, act: "light_stove" },
+          { x: 520, y: 1105, dwell: 5.0, clip: "master_tea_rest", facing: -1, act: "breakfast_tea" },
         ],
         funnel_worker: [
-          { x: 660, y: 748, dwell: 4.0, clip: "funnel_worker_idle1", facing: 1, act: "tidy_pots" },
-          { x: 718, y: 760, dwell: 4.0, clip: "funnel_worker_idle2", facing: -1, act: "check_clay" },
+          { x: 655, y: 745, dwell: 4.0, clip: "funnel_worker_idle1", facing: 1, act: "tidy_pots" },
+          { x: 735, y: 762, dwell: 4.0, clip: "funnel_worker_idle2", facing: -1, act: "check_clay" },
         ],
       },
       noon: {
+        // Under the ACTUAL big banyan tree canopy shade (x: 375..520, y: 515..555)!
         farmer: [
-          { x: 468, y: 952, dwell: 6.5, clip: "farmer_idle2", facing: 1, act: "banyan_shade_rest" },
-          { x: 440, y: 975, dwell: 5.0, clip: "farmer_idle3", facing: 1, act: "fan_with_hat" },
+          { x: 390, y: 538, dwell: 6.0, clip: "farmer_fan_hat", facing: 1, act: "fan_with_hat" },
+          { x: 355, y: 558, dwell: 5.0, clip: "farmer_eat_porridge", facing: 1, act: "eat_lunch" },
         ],
         driver: [
-          { x: 408, y: 985, dwell: 6.0, clip: "driver_idle2", facing: 1, act: "shade_fanning" },
-          { x: 452, y: 1005, dwell: 4.5, clip: "driver_idle3", facing: -1, act: "lunch_break" },
+          { x: 285, y: 565, dwell: 6.0, clip: "driver_idle2", facing: 1, act: "shade_rest" },
+          { x: 325, y: 590, dwell: 4.5, clip: "driver_idle3", facing: -1, act: "noon_break" },
         ],
         master: [
-          { x: 525, y: 960, dwell: 7.0, clip: "master_tea_rest", facing: -1, act: "drink_tea_shade" },
-          { x: 558, y: 992, dwell: 4.5, clip: "master_idle2", facing: -1, act: "noon_nap_rest" },
+          { x: 495, y: 522, dwell: 6.5, clip: "master_nap_tree", facing: -1, act: "nap_under_banyan" },
+          { x: 455, y: 545, dwell: 5.5, clip: "master_tea_rest", facing: -1, act: "drink_tea_shade" },
         ],
         funnel_worker: [
-          { x: 638, y: 762, dwell: 5.5, clip: "funnel_worker_idle2", facing: -1, act: "shade_rest" },
-          { x: 678, y: 752, dwell: 5.0, clip: "funnel_worker_idle3", facing: 1, act: "sip_tea" },
+          { x: 635, y: 762, dwell: 5.5, clip: "funnel_worker_idle2", facing: -1, act: "shade_rest" },
+          { x: 705, y: 752, dwell: 5.0, clip: "funnel_worker_idle3", facing: 1, act: "sip_tea" },
         ],
       },
       dusk: {
+        // Washing hands at ACTUAL left irrigation canal (138, 618), pair chatting spaced 95px apart, lighting lanterns, carrying tools home
         farmer: [
-          { x: 418, y: 1062, dwell: 5.5, clip: "farmer_idle1", facing: 1, act: "chat_in_pairs" },
-          { x: 325, y: 1018, dwell: 4.0, clip: "farmer_idle3", facing: -1, act: "wash_at_canal" },
+          { x: 138, y: 618, dwell: 5.0, clip: "farmer_wash_canal", facing: -1, act: "wash_at_canal" },
+          { x: 385, y: 1068, dwell: 5.5, clip: "farmer_idle1", facing: 1, act: "chat_in_pairs" },
         ],
         driver: [
-          { x: 468, y: 1064, dwell: 5.5, clip: "driver_idle1", facing: -1, act: "chat_in_pairs" },
-          { x: 382, y: 992, dwell: 4.0, clip: "driver_idle3", facing: -1, act: "return_buffalo" },
+          { x: 482, y: 1068, dwell: 5.5, clip: "driver_idle1", facing: -1, act: "chat_in_pairs" },
+          { x: 415, y: 992, dwell: 4.2, clip: "driver_feed_buffalo", facing: -1, act: "return_buffalo" },
         ],
         master: [
-          { x: 595, y: 1065, dwell: 2.5, clip: "master_walk_lantern", facing: -1, act: "light_lanterns" },
-          { x: 495, y: 1015, dwell: 2.5, clip: "master_walk_lantern", facing: -1, act: "light_lanterns" },
-          { x: 392, y: 998, dwell: 2.8, clip: "master_walk_lantern", facing: 1, act: "light_lanterns" },
+          { x: 602, y: 1072, dwell: 2.2, clip: "master_walk_lantern", facing: -1, act: "light_lanterns" },
+          { x: 485, y: 1018, dwell: 2.2, clip: "master_walk_lantern", facing: -1, act: "light_lanterns" },
+          { x: 375, y: 1005, dwell: 2.4, clip: "master_walk_lantern", facing: 1, act: "light_lanterns" },
         ],
         funnel_worker: [
-          { x: 682, y: 752, dwell: 3.5, clip: "funnel_worker_idle1", facing: -1, act: "pack_tools" },
-          { x: 618, y: 805, dwell: 4.0, clip: "funnel_worker_idle3", facing: -1, act: "walk_home" },
+          { x: 695, y: 750, dwell: 3.0, clip: "funnel_worker_idle1", facing: -1, act: "pack_tools" },
+          { x: 595, y: 810, dwell: 3.5, clip: "funnel_walk_life", facing: -1, act: "carry_tools_home" },
         ],
       },
       night: {
         farmer: [
-          { x: 348, y: 938, dwell: 99, clip: "farmer_idle1", facing: -1, act: "indoors", indoors: true },
+          { x: 342, y: 936, dwell: 99, clip: "farmer_idle1", facing: -1, act: "indoors", indoors: true },
         ],
         driver: [
-          { x: 362, y: 942, dwell: 99, clip: "driver_idle1", facing: -1, act: "indoors", indoors: true },
+          { x: 368, y: 942, dwell: 99, clip: "driver_idle1", facing: -1, act: "indoors", indoors: true },
         ],
         master: [
-          { x: 372, y: 1010, dwell: 2.2, clip: "master_walk_lantern", facing: 1, act: "night_watch_lantern" },
-          { x: 505, y: 1045, dwell: 1.8, clip: "master_walk_lantern", facing: 1, act: "night_watch_lantern" },
-          { x: 602, y: 1068, dwell: 2.2, clip: "master_walk_lantern", facing: -1, act: "night_watch_lantern" },
-          { x: 485, y: 1030, dwell: 1.8, clip: "master_walk_lantern", facing: -1, act: "night_watch_lantern" },
+          { x: 358, y: 1018, dwell: 2.0, clip: "master_walk_lantern", facing: 1, act: "night_watch_lantern" },
+          { x: 495, y: 1052, dwell: 1.8, clip: "master_walk_lantern", facing: 1, act: "night_watch_lantern" },
+          { x: 608, y: 1072, dwell: 2.0, clip: "master_walk_lantern", facing: -1, act: "night_watch_lantern" },
+          { x: 475, y: 1035, dwell: 1.8, clip: "master_walk_lantern", facing: -1, act: "night_watch_lantern" },
         ],
         funnel_worker: [
-          { x: 706, y: 734, dwell: 99, clip: "funnel_worker_idle1", facing: 1, act: "indoors", indoors: true },
+          { x: 710, y: 734, dwell: 99, clip: "funnel_worker_idle1", facing: 1, act: "indoors", indoors: true },
         ],
       },
     };
@@ -1424,24 +1447,26 @@ export class SugarWorld25D {
     const isWorking = this.workBoostTimer > 0;
     const period = this.timeOfDay || "dusk";
 
-    // Consistent adult worker true visual height with smooth perspective depth (118px far -> 146px near)
+    // Perspective height scaling across the full ground plane (from far banyan shade y~520 to near courtyard y~1150)
     const workerWorldH = (y, bias = 1.0) => {
-      const u = Math.max(0, Math.min(1, (y - 720) / (1150 - 720)));
-      return (118 + u * 28) * bias;
+      const u = Math.max(0, Math.min(1, (y - 500) / (1150 - 500)));
+      return (88 + u * 58) * bias;
     };
 
     const workHomes = {
-      farmer:        { x: 386, y: 1106, facing: 1 },
-      driver:        { x: 448, y: 1052, facing: 1 },
-      master:        { x: 578, y: 1074, facing: 1 },
-      funnel_worker: { x: 682, y: 746, facing: 1 },
+      farmer:        { x: 355, y: 1112, facing: 1 },
+      driver:        { x: 472, y: 1055, facing: -1 },
+      master:        { x: 598, y: 1078, facing: 1 },
+      funnel_worker: { x: 688, y: 748, facing: 1 },
     };
 
+    // EVERY worker has a REAL dedicated walk cycle (ZERO sliding with idle frames!)
     const walkClipFor = (id, periodNow) => {
-      if (id === "master" && (periodNow === "dusk" || periodNow === "night")) return "master_walk_lantern";
-      if (id === "driver") return "driver";
+      if (id === "master") return (periodNow === "dusk" || periodNow === "night") ? "master_walk_lantern" : "master_walk_life";
+      if (id === "driver") return periodNow === "morning" ? "driver_carry_water" : "driver";
       if (id === "farmer") return "farmer_walk_life";
-      return id + "_idle1";
+      if (id === "funnel_worker") return "funnel_walk_life";
+      return id;
     };
 
     const drawCustomSheet = (sheetName, fallbackId, x, y, facing, alpha, extraDy = 0) => {
@@ -1459,6 +1484,46 @@ export class SugarWorld25D {
     const queue = [];
     this._lanternPos.active = false;
 
+    // 1. Prepare water buffalo(s) into the SAME unified Y-sorted queue!
+    const buffaloActors = [];
+    const millLv = this.buildingLevels.stone_mill || 0;
+    if (millLv > 0) {
+      const cx = 345, cy = 964, rx = 64, ry = 18;
+      const count = millLv >= 8 ? 2 : 1;
+      const isNightRest = period === "night" && !isWorking;
+      const leadSin = Math.abs(Math.sin(this.buffaloTheta));
+      const strideMult = isNightRest ? 0.12 : (0.72 + 0.36 * leadSin) * (isWorking ? 1.32 : 0.45);
+      if (this.sprites.buffalo) this.sprites.buffalo.step(dt, strideMult);
+
+      for (let i = 0; i < count; i++) {
+        const theta = isNightRest ? 0.6 : (this.buffaloTheta + i * Math.PI) % (Math.PI * 2);
+        const bx = cx + Math.cos(theta) * rx;
+        const by = cy + Math.sin(theta) * ry;
+        const tx = -rx * Math.sin(theta);
+        const facing = tx >= 0 ? 1 : -1;
+        const depthSin = Math.sin(theta);
+        const absSin = Math.abs(depthSin);
+        let turnScaleX = 1.0;
+        if (absSin < 0.22) {
+          const u = absSin / 0.22;
+          turnScaleX = 0.74 + 0.26 * (u * u * (3 - 2 * u));
+        }
+        buffaloActors.push({ x: bx, y: by });
+        if (i === 0) {
+          this.buffaloDebug = {
+            theta: Number(theta.toFixed(2)), facing, dx: Number(tx.toFixed(2)),
+            y: Number(by.toFixed(1)), turnScaleX: Number(turnScaleX.toFixed(2)),
+            mode: isNightRest ? "night_rest" : isWorking ? "work_fast" : "idle_slow",
+          };
+        }
+        queue.push({
+          sortY: by,
+          draw: () => this._drawArticulatedBuffalo(ctx, bx, by, facing, turnScaleX, depthSin, theta, i),
+        });
+      }
+    }
+
+    // 2. Step all 4 unlocked workers along their daily waypoints / work stations
     const specs = [
       { id: "funnel_worker", unlocked: (this.buildingLevels.sugar_funnel || 0) > 0 },
       { id: "master",        unlocked: (this.buildingLevels.kongming_pots || 0) > 0 },
@@ -1467,6 +1532,7 @@ export class SugarWorld25D {
     ];
 
     this.workerScheduleDebug = {};
+    const activeWorkers = [];
 
     for (const sp of specs) {
       if (!sp.unlocked) continue;
@@ -1477,20 +1543,18 @@ export class SugarWorld25D {
       let bobY = 0;
 
       if (isWorking) {
-        // Smoothly walk/return to work station & play energetic work loop!
         const home = workHomes[sp.id];
         const dx = home.x - st.x;
         const dy = home.y - st.y;
         const dist = Math.hypot(dx, dy);
         st.alpha = Math.min(1, st.alpha + dt * 2.4);
         if (dist > 8) {
-          const spd = 92;
-          const step = Math.min(dist, spd * dt);
+          const step = Math.min(dist, 98 * dt);
           st.x += (dx / dist) * step;
           st.y += (dy / dist) * step;
           st.facing = dx >= 0 ? 1 : -1;
           chosenSheet = walkClipFor(sp.id, period);
-          bobY = Math.abs(Math.sin(this.elapsed * 9.5)) * -3.0;
+          bobY = Math.abs(Math.sin(this.elapsed * 9.5)) * -2.8;
           st.mode = "walking_to_work";
         } else {
           st.facing = home.facing;
@@ -1498,7 +1562,6 @@ export class SugarWorld25D {
           st.mode = "working";
         }
       } else {
-        // Authentic Time-of-Day Daily Routine along grounded waypoints!
         const wps = this._getDailySchedule(sp.id, period);
         if (wps.length > 0) {
           const wp = wps[st.wpIdx % wps.length];
@@ -1506,20 +1569,19 @@ export class SugarWorld25D {
           const dy = wp.y - st.y;
           const dist = Math.hypot(dx, dy);
           if (dist > 6) {
-            const spd = period === "night" ? 34 : 44;
+            const spd = period === "night" ? 38 : 54;
             const step = Math.min(dist, spd * dt);
             st.x += (dx / dist) * step;
             st.y += (dy / dist) * step;
             if (Math.abs(dx) > 1.5) st.facing = dx >= 0 ? 1 : -1;
-            st.alpha = Math.min(1, st.alpha + dt * 1.4);
+            st.alpha = Math.min(1, st.alpha + dt * 1.6);
             chosenSheet = walkClipFor(sp.id, period);
-            bobY = Math.abs(Math.sin(this.elapsed * 6.8)) * -2.6;
+            bobY = Math.abs(Math.sin(this.elapsed * 6.8)) * -2.4;
             st.mode = "walking:" + wp.act;
           } else {
             st.facing = wp.facing || st.facing;
             if (wp.indoors) {
-              // Smoothly fade indoors into doorway at night!
-              st.alpha = Math.max(0, st.alpha - dt * 1.1);
+              st.alpha = Math.max(0, st.alpha - dt * 1.2);
               chosenSheet = wp.clip;
               st.mode = "indoors";
             } else {
@@ -1536,36 +1598,68 @@ export class SugarWorld25D {
         }
       }
 
-      if (sp.id === "master" && (period === "night" || period === "dusk") && !isWorking) {
-        this._lanternPos = { x: st.x + st.facing * 18, y: st.y - 44, active: true };
+      activeWorkers.push({ id: sp.id, st, chosenSheet, bobY });
+    }
+
+    // 3. Enforce minimum pairwise separation (>= 82px between workers, >= 88px from buffalo) so characters NEVER overlap!
+    const MIN_W_DIST = 82;
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 0; i < activeWorkers.length; i++) {
+        const a = activeWorkers[i];
+        if (a.st.alpha < 0.25) continue;
+        for (let j = i + 1; j < activeWorkers.length; j++) {
+          const b = activeWorkers[j];
+          if (b.st.alpha < 0.25) continue;
+          const dx = b.st.x - a.st.x;
+          const dy = b.st.y - a.st.y;
+          const d = Math.hypot(dx, dy);
+          if (d < MIN_W_DIST) {
+            const push = (MIN_W_DIST - d) * 0.5;
+            const nx = d > 0.1 ? dx / d : (i % 2 === 0 ? 1 : -1);
+            const ny = d > 0.1 ? dy / d : 0;
+            a.st.x -= nx * push;
+            a.st.y -= ny * push * 0.35;
+            b.st.x += nx * push;
+            b.st.y += ny * push * 0.35;
+          }
+        }
+        // Keep comfortable clearance from water buffalo
+        for (const buf of buffaloActors) {
+          const dx = a.st.x - buf.x;
+          const dy = a.st.y - buf.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 86 && d > 0.1) {
+            const push = (86 - d) * 0.55;
+            a.st.x += (dx / d) * push;
+            a.st.y += (dy / d) * push * 0.35;
+          }
+        }
       }
+    }
 
-      this.workerScheduleDebug[sp.id] = {
+    for (const w of activeWorkers) {
+      if (w.id === "master" && (period === "night" || period === "dusk") && !isWorking) {
+        this._lanternPos = { x: w.st.x + w.st.facing * 18, y: w.st.y - 44, active: true };
+      }
+      this.workerScheduleDebug[w.id] = {
         period,
-        mode: st.mode,
-        clip: chosenSheet,
-        x: Math.round(st.x),
-        y: Math.round(st.y),
-        alpha: Number(st.alpha.toFixed(2)),
+        mode: w.st.mode,
+        clip: w.chosenSheet,
+        x: Math.round(w.st.x),
+        y: Math.round(w.st.y),
+        alpha: Number(w.st.alpha.toFixed(2)),
       };
-
-      const drawX = st.x;
-      const drawY = st.y;
-      const drawF = st.facing;
-      const drawA = st.alpha;
-      const drawSh = chosenSheet;
-      const drawBob = bobY;
+      const drawX = w.st.x, drawY = w.st.y, drawF = w.st.facing, drawA = w.st.alpha, drawSh = w.chosenSheet, drawBob = w.bobY;
       queue.push({
         sortY: drawY,
-        draw: () => drawCustomSheet(drawSh, sp.id, drawX, drawY, drawF, drawA, drawBob),
+        draw: () => drawCustomSheet(drawSh, w.id, drawX, drawY, drawF, drawA, drawBob),
       });
     }
 
-    // 5. Foreground 2.5D occlusion layers with subtle pan parallax & feathered bottom-anchored wind sway
+    // 4. Foreground 2.5D cane occluders with subtle pan parallax & feathered wind sway
     const parallaxFgX = (this.cam.x - SCENE_W * 0.5) * -0.045;
     const occls = this.manifest?.occluders;
     if (occls) {
-      // boiling_eave omitted: whole seamless stage bases already contain the intact boiling house roof!
       const drawSwayingOccluder = (imgKey, meta, amp, freq, phase) => {
         const img = this.images[imgKey];
         if (!img || !meta) return;
@@ -1596,6 +1690,7 @@ export class SugarWorld25D {
       }
     }
 
+    // Unified Y-sort of buffalo + all 4 workers + foreground occluders!
     queue.sort((a, b) => a.sortY - b.sortY);
     for (const item of queue) item.draw();
   }

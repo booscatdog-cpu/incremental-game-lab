@@ -765,6 +765,8 @@ export class SugarGameEngine {
       const preview = previewBuildingPurchase(b, lv, this.state.resources.silver, mods.costDiscount[b.id], this.state.buyMode);
       const ms = calcMilestoneMultiplier(lv, b.milestones);
       const m = econ.buildingMetrics[b.id] || { utilization: 1, actualOutput: {}, actualInput: {} };
+      const outValues = Object.values(m.actualOutput || {});
+      const prodPerSec = outValues.reduce((sum, v) => sum + safeNonNeg(v), 0);
       return {
         id: b.id,
         era: b.era,
@@ -780,6 +782,7 @@ export class SugarGameEngine {
         nextMilestone: ms.nextMilestone,
         utilization: m.utilization,
         utilizationText: formatPercent(m.utilization),
+        prodPerSec,
         actualOutput: m.actualOutput,
         actualInput: m.actualInput,
         text: b.text,

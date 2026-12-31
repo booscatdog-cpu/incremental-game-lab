@@ -52,6 +52,41 @@ export class TechTreeView {
     this._holdCount = 0;
 
     this._build();
+    window.addEventListener("resize", () => this._syncSafeZones());
+  }
+
+  _syncSafeZones() {
+    if (!this.$scroll) return;
+    const hud = document.querySelector(".top-hud");
+    const goal = document.querySelector(".goal-strip") || document.querySelector("#goal-strip");
+    const chips = document.querySelector("#res-chips");
+    let topBlock = 112;
+    for (const el of [hud, chips, goal]) {
+      if (el && el.offsetParent !== null) {
+        const r = el.getBoundingClientRect();
+        if (r.height > 0) topBlock = Math.max(topBlock, Math.ceil(r.bottom));
+      }
+    }
+    const press = document.querySelector("#btn-press");
+    const pressTop = press && press.offsetParent !== null ? Math.floor(press.getBoundingClientRect().top) : window.innerHeight - 130;
+    const botBlock = Math.max(150, window.innerHeight - pressTop + 28);
+
+    this._safeTop = topBlock + 36;
+    this._safeBot = botBlock + 56;
+    this.$scroll.style.paddingTop = this._safeTop + "px";
+    this.$scroll.style.paddingBottom = this._safeBot + "px";
+    if (this.$hint) {
+      this.$hint.style.top = (topBlock + 8) + "px";
+    }
+    // Crisp viewport mask so scrolled-past nodes fade out smoothly BEFORE touching HUD or #btn-press!
+    const vh = window.innerHeight || 915;
+    const t0 = Math.max(0, topBlock + 2);
+    const t1 = Math.min(vh, topBlock + 30);
+    const b0 = Math.max(t1 + 40, pressTop - 28);
+    const b1 = Math.max(b0 + 4, pressTop - 2);
+    const mask = `linear-gradient(to bottom, transparent 0px, transparent ${t0}px, black ${t1}px, black ${b0}px, transparent ${b1}px, transparent 100%)`;
+    this.$scroll.style.webkitMaskImage = mask;
+    this.$scroll.style.maskImage = mask;
   }
 
   _build() {
@@ -290,7 +325,12 @@ export class TechTreeView {
     if (!targetNode) targetNode = NODE_BY_ID.sugar_funnel;
     const viewH = this.$scroll.clientHeight || 640;
     // Account for top padding (205px)
-    const desiredTop = Math.max(0, (targetNode.y + 205) - viewH * 0.62);
+    this._syncSafeZones();
+    const safeTop = this._safeTop || 190;
+    const press = document.querySelector("#btn-press");
+    const pressTop = press && press.offsetParent !== null ? press.getBoundingClientRect().top : viewH - 150;
+    const midY = (safeTop + pressTop) * 0.5;
+    const desiredTop = Math.max(0, (targetNode.y + safeTop) - midY);
     this.$scroll.scrollTo({ top: desiredTop, behavior: instant ? "auto" : "smooth" });
   }
 
@@ -304,6 +344,7 @@ export class TechTreeView {
 
   update(snap) {
     this.snap = snap;
+    this._syncSafeZones();
     const stage = this._computeBgStage(snap);
     this._updateBackgroundStage(stage);
     this._render(snap);
@@ -522,10 +563,18 @@ export class TechTreeView {
 
       htmlParts.push(
         '<button type="button" class="' + cls + '" data-id="' + n.id + '" data-kind="' + n.kind + '" style="left:' + n.x + "px;top:" + n.y + 'px;">' +
-          '<div class="cane-orb">' +
-            '<span class="cane-icon">' + (st === "silhouette" ? "？" : n.icon) + "</span>" +
-            (levelBadge ? '<span class="cane-lv">' + levelBadge + "</span>" : "") +
-          "</div>" +
+          (n.kind === "upgrade"
+            ? '<div class="cane-leaf-badge ' + (n.side === "left" ? "leaf-l" : "leaf-r") + '">' +
+                '<svg class="cane-leaf-svg" viewBox="0 0 88 46" aria-hidden="true">' +
+                  '<path d="M 4 32 Q 26 2 84 10 Q 58 44 4 32 Z" class="cane-leaf-blade"/>' +
+                  '<path d="M 8 30 Q 42 18 78 12" class="cane-leaf-vein"/>' +
+                '</svg>' +
+                '<span class="cane-leaf-icon">' + (st === "silhouette" ? "？" : n.icon) + "</span>" +
+              "</div>"
+            : '<div class="cane-orb">' +
+                '<span class="cane-icon">' + (st === "silhouette" ? "？" : n.icon) + "</span>" +
+                (levelBadge ? '<span class="cane-lv">' + levelBadge + "</span>" : "") +
+              "</div>") +
           '<div class="cane-label">' +
             '<div class="cane-title">' + title + "</div>" +
             '<div class="cane-sub">' + sub + "</div>" +

@@ -1832,3 +1832,28 @@ html, body, button, input, .sheet-title, .b-name, .qm-title, .press-cta, .comic-
 .cane-node .cane-price { color: #ffe066 !important; }
 .cane-node.silhouette .cane-title { color: rgba(240,248,225,0.75) !important; }
 .cane-node.silhouette .cane-sub   { color: rgba(215,232,190,0.62) !important; }
+
+/* Real painted curved sugarcane leaf badges (NO glossy round balls!) */
+.cane-leaf-badge {
+  position: relative;
+  width: 78px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 4px 8px rgba(16, 32, 10, 0.55));
+  transition: transform 0.16s ease;
+}
+.cane-leaf-badge.leaf-l .cane-leaf-svg { transform: scaleX(-1); }
+.cane-leaf-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cane-leaf-blade {
+  fill: #6db83a;
+  stroke: #e4f7a8;
+  stroke-width: 1.8;
+}
+.cane-node.owned .cane-leaf-blade { fill: #4f9e28; stroke: #d7f28a; }
+.cane-node.affordable .cane-leaf-blade { fill: #8cd444; stroke: #ffe46b; stroke-width: 2.3; }
+.cane-node.silhouette .cane-leaf-blade { fill: rgba(74, 102, 58, 0.45); stroke: rgba(215, 238, 185, 0.35); stroke-dasharray: 4 3; }
+.cane-leaf-vein { fill: none; stroke: rgba(246, 255, 212, 0.78); stroke-width: 1.6; stroke-linecap: round; }
+.cane-leaf-icon { position: relative; z-index: 2; font-size: 18px; line-height: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.45)); }
+.cane-node.kind-upgrade:active .cane-leaf-badge { transform: scale(0.92); }

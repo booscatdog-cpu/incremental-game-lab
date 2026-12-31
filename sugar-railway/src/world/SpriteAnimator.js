@@ -39,8 +39,12 @@ export class SpriteSheet {
     const sx = col * m.cellW;
     const sy = row * m.cellH;
 
-    const scale = worldHeight / ((m.cellH || 220) * (m.contentRatio || 0.90));
-    const native = m.nativeFacing || 1;
+    const cw = m.cellW || 220;
+    const ch = m.cellH || 220;
+    const ax = Number.isFinite(m.anchorX) ? m.anchorX : cw * 0.5;
+    const ay = Number.isFinite(m.anchorY) ? m.anchorY : ch - 4;
+    const scale = worldHeight / (ch * (m.contentRatio || 0.90));
+    const native = Number.isFinite(m.nativeFacing) ? m.nativeFacing : 1;
     const flipX = (desiredFacing >= 0 ? 1 : -1) * (native >= 0 ? 1 : -1);
 
     ctx.save();
@@ -51,8 +55,8 @@ export class SpriteSheet {
     ctx.scale(flipX * turnScaleX * scale, scale);
     ctx.drawImage(
       img,
-      sx, sy, m.cellW, m.cellH,
-      -m.anchorX, -m.anchorY, m.cellW, m.cellH
+      sx, sy, cw, ch,
+      -ax, -ay, cw, ch
     );
     ctx.restore();
   }

@@ -227,7 +227,10 @@
     "cellW": 220,
     "cellH": 220,
     "fps": 6,
-    "contentRatio": 0.897
+    "contentRatio": 0.897,
+    "anchorX": 110.0,
+    "anchorY": 216.0,
+    "nativeFacing": 1
   },
   "master_walk_lantern": {
     "file": "master_walk_lantern.webp",
@@ -237,7 +240,10 @@
     "cellW": 220,
     "cellH": 220,
     "fps": 6,
-    "contentRatio": 0.9
+    "contentRatio": 0.9,
+    "anchorX": 110.0,
+    "anchorY": 216.0,
+    "nativeFacing": 1
   },
   "farmer_sweeping": {
     "file": "farmer_sweeping.webp",
@@ -247,7 +253,10 @@
     "cellW": 220,
     "cellH": 220,
     "fps": 6,
-    "contentRatio": 0.857
+    "contentRatio": 0.857,
+    "anchorX": 110.0,
+    "anchorY": 216.0,
+    "nativeFacing": 1
   },
   "master_tea_rest": {
     "file": "master_tea_rest.webp",
@@ -257,6 +266,113 @@
     "cellW": 220,
     "cellH": 220,
     "fps": 5,
+    "contentRatio": 0.9,
+    "anchorX": 110.0,
+    "anchorY": 216.0,
+    "nativeFacing": 1
+  },
+  "driver_carry_water": {
+    "file": "driver_carry_water.webp",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "cellW": 220,
+    "cellH": 220,
+    "anchorX": 110.0,
+    "anchorY": 216.0,
+    "fps": 6,
+    "nativeFacing": 1,
+    "contentRatio": 0.887
+  },
+  "farmer_eat_porridge": {
+    "file": "farmer_eat_porridge.webp",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "cellW": 220,
+    "cellH": 220,
+    "anchorX": 110.0,
+    "anchorY": 216.0,
+    "fps": 5,
+    "nativeFacing": 1,
     "contentRatio": 0.9
+  },
+  "driver_feed_buffalo": {
+    "file": "driver_feed_buffalo.webp",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "cellW": 220,
+    "cellH": 220,
+    "anchorX": 110.0,
+    "anchorY": 216.0,
+    "fps": 5,
+    "nativeFacing": 1,
+    "contentRatio": 0.897
+  },
+  "farmer_fan_hat": {
+    "file": "farmer_fan_hat.webp",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "cellW": 220,
+    "cellH": 220,
+    "anchorX": 110.0,
+    "anchorY": 216.0,
+    "fps": 5,
+    "nativeFacing": 1,
+    "contentRatio": 0.897
+  },
+  "master_nap_tree": {
+    "file": "master_nap_tree.webp",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "cellW": 220,
+    "cellH": 220,
+    "anchorX": 110.0,
+    "anchorY": 216.0,
+    "fps": 4,
+    "nativeFacing": 1,
+    "contentRatio": 0.738
+  },
+  "farmer_wash_canal": {
+    "file": "farmer_wash_canal.webp",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "cellW": 220,
+    "cellH": 220,
+    "anchorX": 110.0,
+    "anchorY": 216.0,
+    "fps": 5,
+    "nativeFacing": 1,
+    "contentRatio": 0.675
+  },
+  "funnel_walk_life": {
+    "file": "funnel_walk_life.webp",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "cellW": 220,
+    "cellH": 220,
+    "anchorX": 110.0,
+    "anchorY": 216.0,
+    "fps": 6,
+    "nativeFacing": 1,
+    "contentRatio": 0.886
+  },
+  "master_walk_life": {
+    "file": "master_walk_life.webp",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "cellW": 220,
+    "cellH": 220,
+    "anchorX": 110.0,
+    "anchorY": 216.0,
+    "fps": 6,
+    "nativeFacing": 1,
+    "contentRatio": 0.897
   }
 }
