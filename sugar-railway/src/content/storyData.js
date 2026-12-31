@@ -219,7 +219,7 @@ export const PHOTOBOOK_ENTRIES = [
     conditionText: "手動壓榨甘蔗達 5 次",
     silhouette: "art/photos/sil_ashui.webp",
     refImage: "art/photos/ref_ashui.webp",
-    photoImage: null,
+    photoImage: "art/photos/photo_ashui_1.webp",
     check: (snap, meta) => (meta.manualPresses || 0) >= 5,
   },
   {
@@ -297,7 +297,7 @@ export const PHOTOBOOK_ENTRIES = [
     conditionText: "購買任意 1 項「工藝改良」",
     silhouette: "art/photos/sil_xiulan.webp",
     refImage: "art/photos/ref_xiulan.webp",
-    photoImage: null,
+    photoImage: "art/photos/photo_xiulan_1.webp",
     check: (snap) => ((snap.upgrades || []).filter((u) => u.purchased).length) >= 1,
   },
   {
