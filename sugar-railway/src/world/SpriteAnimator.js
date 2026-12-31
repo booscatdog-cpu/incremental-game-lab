@@ -43,7 +43,8 @@ export class SpriteSheet {
     const ch = m.cellH || 220;
     const ax = Number.isFinite(m.anchorX) ? m.anchorX : cw * 0.5;
     const ay = Number.isFinite(m.anchorY) ? m.anchorY : ch - 4;
-    const scale = worldHeight / (ch * (m.contentRatio || 0.90));
+    const scale = (worldHeight / (ch * (m.contentRatio || 0.90))) * (m.scaleMult || 1.0);
+    const aspectX = m.aspectX || 1.0;
     const native = Number.isFinite(m.nativeFacing) ? m.nativeFacing : 1;
     const flipX = (desiredFacing >= 0 ? 1 : -1) * (native >= 0 ? 1 : -1);
 
@@ -52,7 +53,7 @@ export class SpriteSheet {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     ctx.translate(x, y + extraDy);
-    ctx.scale(flipX * turnScaleX * scale, scale);
+    ctx.scale(flipX * turnScaleX * scale * aspectX, scale);
     ctx.drawImage(
       img,
       sx, sy, cw, ch,

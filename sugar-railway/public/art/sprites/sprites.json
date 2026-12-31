@@ -6,11 +6,13 @@
     "rows": 2,
     "cellW": 152,
     "cellH": 220,
-    "anchorX": 98.0,
+    "anchorX": 97.4,
     "anchorY": 215.0,
     "fps": 14,
     "nativeFacing": 1,
-    "contentRatio": 0.75
+    "contentRatio": 0.75,
+    "scaleMult": 1.12,
+    "aspectX": 1.0
   },
   "master": {
     "file": "master_sheet.webp",
@@ -19,11 +21,13 @@
     "rows": 3,
     "cellW": 186,
     "cellH": 220,
-    "anchorX": 76.3,
-    "anchorY": 215.0,
+    "anchorX": 84.5,
+    "anchorY": 214.5,
     "fps": 14,
     "nativeFacing": 1,
-    "contentRatio": 0.724
+    "contentRatio": 0.724,
+    "scaleMult": 1.0,
+    "aspectX": 1.0
   },
   "driver": {
     "file": "driver_sheet.webp",
@@ -32,11 +36,13 @@
     "rows": 3,
     "cellW": 178,
     "cellH": 220,
-    "anchorX": 78.3,
-    "anchorY": 215.0,
+    "anchorX": 68.0,
+    "anchorY": 215.1,
     "fps": 14,
     "nativeFacing": -1,
-    "contentRatio": 0.947
+    "contentRatio": 0.947,
+    "scaleMult": 1.04,
+    "aspectX": 1.0
   },
   "funnel_worker": {
     "file": "funnel_worker_sheet.webp",
@@ -45,11 +51,13 @@
     "rows": 4,
     "cellW": 288,
     "cellH": 220,
-    "anchorX": 91.6,
+    "anchorX": 118.0,
     "anchorY": 215.0,
     "fps": 14,
     "nativeFacing": 1,
-    "contentRatio": 0.95
+    "contentRatio": 0.95,
+    "scaleMult": 1.0,
+    "aspectX": 1.0
   },
   "buffalo": {
     "file": "buffalo_sheet.webp",
@@ -58,11 +66,13 @@
     "rows": 3,
     "cellW": 316,
     "cellH": 180,
-    "anchorX": 169.5,
+    "anchorX": 146.0,
     "anchorY": 175.0,
     "fps": 14,
     "nativeFacing": 1,
-    "contentRatio": 0.897
+    "contentRatio": 0.897,
+    "scaleMult": 1.0,
+    "aspectX": 1.0
   },
   "farmer_idle1": {
     "file": "farmer_idle1_sheet.webp",
@@ -71,11 +81,13 @@
     "rows": 4,
     "cellW": 112,
     "cellH": 220,
-    "anchorX": 75.0,
+    "anchorX": 69.8,
     "anchorY": 215.0,
     "fps": 12,
     "nativeFacing": 1,
-    "contentRatio": 0.902
+    "contentRatio": 0.902,
+    "scaleMult": 1.0,
+    "aspectX": 1.0
   },
   "farmer_idle2": {
     "file": "farmer_idle2_sheet.webp",
@@ -84,11 +96,13 @@
     "rows": 4,
     "cellW": 118,
     "cellH": 220,
-    "anchorX": 59.0,
+    "anchorX": 69.8,
     "anchorY": 215.0,
     "fps": 12,
     "nativeFacing": 1,
-    "contentRatio": 0.889
+    "contentRatio": 0.889,
+    "scaleMult": 1.0,
+    "aspectX": 1.0
   },
   "farmer_idle3": {
     "file": "farmer_idle3_sheet.webp",
@@ -97,11 +111,13 @@
     "rows": 4,
     "cellW": 106,
     "cellH": 220,
-    "anchorX": 72.0,
+    "anchorX": 67.3,
     "anchorY": 215.0,
     "fps": 12,
     "nativeFacing": 1,
-    "contentRatio": 0.911
+    "contentRatio": 0.911,
+    "scaleMult": 1.0,
+    "aspectX": 1.0
   },
   "master_idle1": {
     "file": "master_idle1_sheet.webp",
@@ -110,11 +126,13 @@
     "rows": 4,
     "cellW": 122,
     "cellH": 220,
-    "anchorX": 72.0,
+    "anchorX": 66.2,
     "anchorY": 215.0,
     "fps": 12,
     "nativeFacing": 1,
-    "contentRatio": 0.906
+    "contentRatio": 0.906,
+    "scaleMult": 1.0,
+    "aspectX": 1.0
   },
   "master_idle2": {
     "file": "master_idle2_sheet.webp",
@@ -123,11 +141,13 @@
     "rows": 4,
     "cellW": 106,
     "cellH": 220,
-    "anchorX": 51.0,
-    "anchorY": 215.0,
+    "anchorX": 52.9,
+    "anchorY": 215.1,
     "fps": 12,
     "nativeFacing": 1,
-    "contentRatio": 0.916
+    "contentRatio": 0.916,
+    "scaleMult": 1.0,
+    "aspectX": 1.0
   },
   "master_idle3": {
     "file": "master_idle3_sheet.webp",
@@ -136,11 +156,13 @@
     "rows": 4,
     "cellW": 146,
     "cellH": 220,
-    "anchorX": 91.0,
-    "anchorY": 215.0,
+    "anchorX": 89.2,
+    "anchorY": 215.1,
     "fps": 12,
     "nativeFacing": 1,
-    "contentRatio": 0.911
+    "contentRatio": 0.911,
+    "scaleMult": 1.0,
+    "aspectX": 1.0
   },
   "driver_idle1": {
     "file": "driver_idle1_sheet.webp",
@@ -149,11 +171,13 @@
     "rows": 4,
     "cellW": 146,
     "cellH": 220,
-    "anchorX": 60.0,
+    "anchorX": 61.7,
     "anchorY": 215.0,
     "fps": 12,
     "nativeFacing": -1,
-    "contentRatio": 0.872
+    "contentRatio": 0.872,
+    "scaleMult": 1.0,
+    "aspectX": 1.0
   },
   "driver_idle2": {
     "file": "driver_idle2_sheet.webp",
@@ -162,11 +186,13 @@
     "rows": 3,
     "cellW": 166,
     "cellH": 220,
-    "anchorX": 71.0,
+    "anchorX": 59.4,
     "anchorY": 215.0,
     "fps": 12,
     "nativeFacing": -1,
-    "contentRatio": 0.917
+    "contentRatio": 0.917,
+    "scaleMult": 1.0,
+    "aspectX": 1.0
   },
   "driver_idle3": {
     "file": "driver_idle3_sheet.webp",
@@ -175,11 +201,13 @@
     "rows": 4,
     "cellW": 158,
     "cellH": 220,
-    "anchorX": 76.5,
+    "anchorX": 72.2,
     "anchorY": 215.0,
     "fps": 12,
     "nativeFacing": -1,
-    "contentRatio": 0.909
+    "contentRatio": 0.909,
+    "scaleMult": 1.0,
+    "aspectX": 1.0
   },
   "funnel_worker_idle1": {
     "file": "funnel_worker_idle1_sheet.webp",
@@ -188,11 +216,13 @@
     "rows": 4,
     "cellW": 106,
     "cellH": 220,
-    "anchorX": 46.0,
-    "anchorY": 215.0,
+    "anchorX": 60.7,
+    "anchorY": 215.1,
     "fps": 12,
     "nativeFacing": 1,
-    "contentRatio": 0.898
+    "contentRatio": 0.898,
+    "scaleMult": 1.0,
+    "aspectX": 1.0
   },
   "funnel_worker_idle2": {
     "file": "funnel_worker_idle2_sheet.webp",
@@ -201,11 +231,13 @@
     "rows": 4,
     "cellW": 118,
     "cellH": 220,
-    "anchorX": 50.0,
+    "anchorX": 53.3,
     "anchorY": 215.0,
     "fps": 12,
     "nativeFacing": 1,
-    "contentRatio": 0.913
+    "contentRatio": 0.913,
+    "scaleMult": 1.0,
+    "aspectX": 1.0
   },
   "funnel_worker_idle3": {
     "file": "funnel_worker_idle3_sheet.webp",
@@ -214,10 +246,12 @@
     "cols": 6,
     "frames": 24,
     "fps": 12,
-    "anchorX": 46,
-    "anchorY": 215,
+    "anchorX": 51.8,
+    "anchorY": 214.0,
     "nativeFacing": 1,
-    "contentRatio": 0.89
+    "contentRatio": 0.89,
+    "scaleMult": 1.0,
+    "aspectX": 1.0
   },
   "farmer_walk_life": {
     "file": "farmer_walk_life.webp",
@@ -228,9 +262,11 @@
     "cellH": 220,
     "fps": 6,
     "contentRatio": 0.897,
-    "anchorX": 110.0,
-    "anchorY": 216.0,
-    "nativeFacing": 1
+    "anchorX": 108.7,
+    "anchorY": 214.9,
+    "nativeFacing": 1,
+    "scaleMult": 0.98,
+    "aspectX": 0.66
   },
   "master_walk_lantern": {
     "file": "master_walk_lantern.webp",
@@ -241,9 +277,11 @@
     "cellH": 220,
     "fps": 6,
     "contentRatio": 0.9,
-    "anchorX": 110.0,
-    "anchorY": 216.0,
-    "nativeFacing": 1
+    "anchorX": 110.6,
+    "anchorY": 215.0,
+    "nativeFacing": 1,
+    "scaleMult": 0.98,
+    "aspectX": 0.66
   },
   "farmer_sweeping": {
     "file": "farmer_sweeping.webp",
@@ -254,9 +292,11 @@
     "cellH": 220,
     "fps": 6,
     "contentRatio": 0.857,
-    "anchorX": 110.0,
-    "anchorY": 216.0,
-    "nativeFacing": 1
+    "anchorX": 107.9,
+    "anchorY": 214.9,
+    "nativeFacing": 1,
+    "scaleMult": 0.96,
+    "aspectX": 0.68
   },
   "master_tea_rest": {
     "file": "master_tea_rest.webp",
@@ -267,9 +307,11 @@
     "cellH": 220,
     "fps": 5,
     "contentRatio": 0.9,
-    "anchorX": 110.0,
-    "anchorY": 216.0,
-    "nativeFacing": 1
+    "anchorX": 99.3,
+    "anchorY": 215.0,
+    "nativeFacing": 1,
+    "scaleMult": 0.98,
+    "aspectX": 0.66
   },
   "driver_carry_water": {
     "file": "driver_carry_water.webp",
@@ -278,11 +320,13 @@
     "frames": 16,
     "cellW": 220,
     "cellH": 220,
-    "anchorX": 110.0,
-    "anchorY": 216.0,
+    "anchorX": 109.5,
+    "anchorY": 215.0,
     "fps": 6,
     "nativeFacing": 1,
-    "contentRatio": 0.887
+    "contentRatio": 0.887,
+    "scaleMult": 1.0,
+    "aspectX": 0.92
   },
   "farmer_eat_porridge": {
     "file": "farmer_eat_porridge.webp",
@@ -291,11 +335,13 @@
     "frames": 16,
     "cellW": 220,
     "cellH": 220,
-    "anchorX": 110.0,
-    "anchorY": 216.0,
+    "anchorX": 127.5,
+    "anchorY": 215.0,
     "fps": 5,
     "nativeFacing": 1,
-    "contentRatio": 0.9
+    "contentRatio": 0.9,
+    "scaleMult": 0.98,
+    "aspectX": 0.66
   },
   "driver_feed_buffalo": {
     "file": "driver_feed_buffalo.webp",
@@ -304,11 +350,13 @@
     "frames": 16,
     "cellW": 220,
     "cellH": 220,
-    "anchorX": 110.0,
-    "anchorY": 216.0,
+    "anchorX": 109.4,
+    "anchorY": 215.0,
     "fps": 5,
     "nativeFacing": 1,
-    "contentRatio": 0.897
+    "contentRatio": 0.897,
+    "scaleMult": 0.96,
+    "aspectX": 0.92
   },
   "farmer_fan_hat": {
     "file": "farmer_fan_hat.webp",
@@ -317,11 +365,13 @@
     "frames": 16,
     "cellW": 220,
     "cellH": 220,
-    "anchorX": 110.0,
-    "anchorY": 216.0,
+    "anchorX": 127.4,
+    "anchorY": 215.0,
     "fps": 5,
     "nativeFacing": 1,
-    "contentRatio": 0.897
+    "contentRatio": 0.897,
+    "scaleMult": 0.98,
+    "aspectX": 0.66
   },
   "master_nap_tree": {
     "file": "master_nap_tree.webp",
@@ -330,11 +380,13 @@
     "frames": 16,
     "cellW": 220,
     "cellH": 220,
-    "anchorX": 110.0,
-    "anchorY": 216.0,
+    "anchorX": 116.7,
+    "anchorY": 215.0,
     "fps": 4,
     "nativeFacing": 1,
-    "contentRatio": 0.738
+    "contentRatio": 0.9,
+    "scaleMult": 0.86,
+    "aspectX": 0.68
   },
   "farmer_wash_canal": {
     "file": "farmer_wash_canal.webp",
@@ -343,11 +395,13 @@
     "frames": 16,
     "cellW": 220,
     "cellH": 220,
-    "anchorX": 110.0,
-    "anchorY": 216.0,
+    "anchorX": 109.5,
+    "anchorY": 215.0,
     "fps": 5,
     "nativeFacing": 1,
-    "contentRatio": 0.675
+    "contentRatio": 0.9,
+    "scaleMult": 0.86,
+    "aspectX": 0.68
   },
   "funnel_walk_life": {
     "file": "funnel_walk_life.webp",
@@ -356,11 +410,13 @@
     "frames": 16,
     "cellW": 220,
     "cellH": 220,
-    "anchorX": 110.0,
-    "anchorY": 216.0,
+    "anchorX": 112.6,
+    "anchorY": 215.0,
     "fps": 6,
     "nativeFacing": 1,
-    "contentRatio": 0.886
+    "contentRatio": 0.886,
+    "scaleMult": 0.98,
+    "aspectX": 0.92
   },
   "master_walk_life": {
     "file": "master_walk_life.webp",
@@ -369,10 +425,12 @@
     "frames": 16,
     "cellW": 220,
     "cellH": 220,
-    "anchorX": 110.0,
-    "anchorY": 216.0,
+    "anchorX": 113.7,
+    "anchorY": 215.0,
     "fps": 6,
     "nativeFacing": 1,
-    "contentRatio": 0.897
+    "contentRatio": 0.897,
+    "scaleMult": 0.98,
+    "aspectX": 0.66
   }
 }

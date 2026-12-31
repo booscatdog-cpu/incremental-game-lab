@@ -71,19 +71,19 @@ export class TechTreeView {
     const pressTop = press && press.offsetParent !== null ? Math.floor(press.getBoundingClientRect().top) : window.innerHeight - 130;
     const botBlock = Math.max(150, window.innerHeight - pressTop + 28);
 
-    this._safeTop = topBlock + 36;
-    this._safeBot = botBlock + 56;
+    this._safeTop = topBlock + 76;
+    this._safeBot = botBlock + 68;
     this.$scroll.style.paddingTop = this._safeTop + "px";
     this.$scroll.style.paddingBottom = this._safeBot + "px";
     if (this.$hint) {
       this.$hint.style.top = (topBlock + 8) + "px";
     }
-    // Crisp viewport mask so scrolled-past nodes fade out smoothly BEFORE touching HUD or #btn-press!
+    // Crisp viewport mask: 100% transparent BEFORE goal bar & #btn-press so NO node is ever clipped under HUD!
     const vh = window.innerHeight || 915;
-    const t0 = Math.max(0, topBlock + 2);
-    const t1 = Math.min(vh, topBlock + 30);
-    const b0 = Math.max(t1 + 40, pressTop - 28);
-    const b1 = Math.max(b0 + 4, pressTop - 2);
+    const t0 = Math.max(0, topBlock + 16);
+    const t1 = Math.min(vh, topBlock + 56);
+    const b0 = Math.max(t1 + 40, pressTop - 44);
+    const b1 = Math.max(b0 + 4, pressTop - 8);
     const mask = `linear-gradient(to bottom, transparent 0px, transparent ${t0}px, black ${t1}px, black ${b0}px, transparent ${b1}px, transparent 100%)`;
     this.$scroll.style.webkitMaskImage = mask;
     this.$scroll.style.maskImage = mask;
@@ -531,9 +531,9 @@ export class TechTreeView {
           priceTxt = formatNumber(b.cost) + " 銀";
           if (b.level > 0) {
             levelBadge = "Lv." + b.level;
-            sub = "+" + formatNumber(b.prodPerSec) + "/秒";
+            sub = b.prodPerSec > 0 ? ("+" + formatNumber(b.prodPerSec) + "/秒") : "運轉中";
           } else {
-            sub = "抽高新蔗節";
+            sub = "";
           }
         }
       } else if (n.kind === "upgrade") {
