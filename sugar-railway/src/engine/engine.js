@@ -838,8 +838,7 @@ export class SugarGameEngine {
       text: a.text,
     }));
 
-    const nextGoal = computeNextGoal(this.state, this.data, silverRate,
-      manualPressSilver, mods);
+    const nextGoal = computeNextGoal(this.state, this.data, silverRate, mods);
 
     return {
       era: this.state.era,
@@ -852,6 +851,7 @@ export class SugarGameEngine {
       silver: safeNonNeg(this.state.resources.silver),
       silverText: formatNumber(safeNonNeg(this.state.resources.silver)),
       silverRate,
+      manualPressSilver,
       silverRateText: formatRate(silverRate),
       resources,
       buildings,
