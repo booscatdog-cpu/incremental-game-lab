@@ -1,0 +1,62 @@
+{
+  "farmer": {
+    "file": "farmer_sheet.webp",
+    "frames": 24,
+    "cols": 6,
+    "rows": 4,
+    "cellW": 184,
+    "cellH": 220,
+    "anchorX": 103.4,
+    "anchorY": 215.1,
+    "fps": 14,
+    "nativeFacing": 1
+  },
+  "master": {
+    "file": "master_sheet.webp",
+    "frames": 24,
+    "cols": 6,
+    "rows": 4,
+    "cellW": 182,
+    "cellH": 220,
+    "anchorX": 92.6,
+    "anchorY": 214.6,
+    "fps": 12,
+    "nativeFacing": 1
+  },
+  "driver": {
+    "file": "driver_sheet.webp",
+    "frames": 24,
+    "cols": 6,
+    "rows": 4,
+    "cellW": 176,
+    "cellH": 220,
+    "anchorX": 74.5,
+    "anchorY": 209.4,
+    "fps": 14,
+    "nativeFacing": -1
+  },
+  "funnel_worker": {
+    "file": "funnel_worker_sheet.webp",
+    "frames": 24,
+    "cols": 6,
+    "rows": 4,
+    "cellW": 160,
+    "cellH": 220,
+    "anchorX": 45.9,
+    "anchorY": 212.3,
+    "fps": 12,
+    "nativeFacing": 1
+  },
+  "buffalo": {
+    "file": "buffalo_sheet.webp",
+    "frames": 24,
+    "cols": 6,
+    "rows": 4,
+    "cellW": 348,
+    "cellH": 180,
+    "anchorX": 184.5,
+    "anchorY": 170.2,
+    "fps": 14,
+    "nativeFacing": 1
+  }
+}
