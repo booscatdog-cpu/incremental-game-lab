@@ -290,7 +290,7 @@ export class TechTreeView {
     if (!targetNode) targetNode = NODE_BY_ID.sugar_funnel;
     const viewH = this.$scroll.clientHeight || 640;
     // Account for top padding (205px)
-    const desiredTop = Math.max(0, (targetNode.y + 205) - viewH * 0.54);
+    const desiredTop = Math.max(0, (targetNode.y + 205) - viewH * 0.62);
     this.$scroll.scrollTo({ top: desiredTop, behavior: instant ? "auto" : "smooth" });
   }
 

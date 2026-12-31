@@ -587,7 +587,7 @@ export class SugarWorld25D {
   }
 
   setTimeOfDay(mode) {
-    if (["morning", "dusk", "night"].includes(mode)) {
+    if (["morning", "noon", "dusk", "night"].includes(mode)) {
       this.timeOfDay = mode;
     }
   }
@@ -1565,15 +1565,7 @@ export class SugarWorld25D {
     const parallaxFgX = (this.cam.x - SCENE_W * 0.5) * -0.045;
     const occls = this.manifest?.occluders;
     if (occls) {
-      if (occls.boiling_eave && (this.buildingLevels.kongming_pots || 0) > 0) {
-        queue.push({
-          sortY: occls.boiling_eave.sortY,
-          draw: () => {
-            const img = this.images.occl_boiling_eave;
-            if (img) ctx.drawImage(img, occls.boiling_eave.x, occls.boiling_eave.y, occls.boiling_eave.w, occls.boiling_eave.h);
-          },
-        });
-      }
+      // boiling_eave omitted: whole seamless stage bases already contain the intact boiling house roof!
       const drawSwayingOccluder = (imgKey, meta, amp, freq, phase) => {
         const img = this.images[imgKey];
         if (!img || !meta) return;

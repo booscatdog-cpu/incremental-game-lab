@@ -1826,3 +1826,9 @@ html, body, button, input, .sheet-title, .b-name, .qm-title, .press-cta, .comic-
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 .scene-gesture-hint.hidden { opacity: 0; transform: translate(-50%, 10px); }
+/* High-contrast crisp cane-node typography */
+.cane-node .cane-title { color: #fff8e2 !important; text-shadow: 0 1px 3px rgba(0,0,0,0.65); }
+.cane-node .cane-sub   { color: #dcefc0 !important; }
+.cane-node .cane-price { color: #ffe066 !important; }
+.cane-node.silhouette .cane-title { color: rgba(240,248,225,0.75) !important; }
+.cane-node.silhouette .cane-sub   { color: rgba(215,232,190,0.62) !important; }
