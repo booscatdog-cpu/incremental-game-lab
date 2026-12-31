@@ -294,6 +294,14 @@ export class TechTreeView {
     this.$scroll.scrollTo({ top: desiredTop, behavior: instant ? "auto" : "smooth" });
   }
 
+  hydrate(snap) {
+    this.update(snap);
+  }
+
+  render(snap) {
+    this.update(snap);
+  }
+
   update(snap) {
     this.snap = snap;
     const stage = this._computeBgStage(snap);
