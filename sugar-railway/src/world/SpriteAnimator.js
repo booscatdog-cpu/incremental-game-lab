@@ -37,7 +37,7 @@ export class SpriteSheet {
    * desiredFacing: +1 = face right, -1 = face left.
    * worldHeight: desired rendered height in scene coordinates.
    */
-  draw(ctx, x, y, worldHeight, desiredFacing = 1, frameIdxOverride = null, extraDy = 0, alpha = 1) {
+  draw(ctx, x, y, worldHeight, desiredFacing = 1, frameIdxOverride = null, extraDy = 0, alpha = 1, turnScaleX = 1.0) {
     const m = this.meta;
     const img = this.image;
     if (!img || !m) return;
@@ -62,7 +62,7 @@ export class SpriteSheet {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     ctx.translate(x, y + extraDy);
-    ctx.scale(flipX * scale, scale);
+    ctx.scale(flipX * turnScaleX * scale, scale);
     ctx.drawImage(
       img,
       sx, sy, m.cellW, m.cellH,

@@ -1,25 +1,25 @@
 {
   "farmer": {
     "file": "farmer_sheet.webp",
-    "frames": 15,
+    "frames": 10,
     "cols": 6,
-    "rows": 3,
+    "rows": 2,
     "cellW": 152,
     "cellH": 220,
     "anchorX": 98.0,
-    "anchorY": 209.0,
+    "anchorY": 215.0,
     "fps": 14,
     "nativeFacing": 1
   },
   "master": {
     "file": "master_sheet.webp",
-    "frames": 20,
+    "frames": 18,
     "cols": 6,
-    "rows": 4,
+    "rows": 3,
     "cellW": 186,
     "cellH": 220,
     "anchorX": 76.3,
-    "anchorY": 208.6,
+    "anchorY": 215.0,
     "fps": 14,
     "nativeFacing": 1
   },
@@ -31,7 +31,7 @@
     "cellW": 178,
     "cellH": 220,
     "anchorX": 78.3,
-    "anchorY": 209.4,
+    "anchorY": 215.0,
     "fps": 14,
     "nativeFacing": -1
   },
@@ -43,7 +43,7 @@
     "cellW": 288,
     "cellH": 220,
     "anchorX": 91.6,
-    "anchorY": 211.1,
+    "anchorY": 215.0,
     "fps": 14,
     "nativeFacing": 1
   },
@@ -55,7 +55,7 @@
     "cellW": 316,
     "cellH": 180,
     "anchorX": 169.5,
-    "anchorY": 173.0,
+    "anchorY": 175.0,
     "fps": 14,
     "nativeFacing": 1
   }
