@@ -43,6 +43,7 @@ export class TechTreeView {
     this._holdTimer = null;
     this._holdInterval = null;
     this._holdDidRepeat = false;
+    this._lastRenderSig = "";
 
     this._buildDom();
   }
@@ -167,6 +168,20 @@ export class TechTreeView {
   _render() {
     if (!this.snap) return;
     const snap = this.snap;
+    const silverNow = (snap.resources || []).find((r) => r.id === "silver")?.amount || 0;
+    const sigParts = [];
+    for (const n of CANE_NODES) {
+      if (n.kind === "building") {
+        const b = (snap.buildings || []).find((x) => x.id === n.id);
+        sigParts.push(n.id + ":" + (b?.level || 0) + ":" + (b?.affordable || silverNow >= (b?.cost || 1e99) ? 1 : 0));
+      } else if (n.kind === "upgrade") {
+        const u = (snap.upgrades || []).find((x) => x.id === n.id);
+        sigParts.push(n.id + ":" + (u?.bought ? 2 : (u?.affordable || silverNow >= (u?.cost || 1e99) ? 1 : 0)));
+      }
+    }
+    const sig = sigParts.join("|") + "|" + Array.from(this.freshBranches).join(",");
+    if (sig === this._lastRenderSig && this.$nodes.children.length > 0) return;
+    this._lastRenderSig = sig;
     const silver = (snap.resources || []).find((r) => r.id === "silver")?.amount || 0;
 
     // Determine visible joints & leaves (progressive reveal)
