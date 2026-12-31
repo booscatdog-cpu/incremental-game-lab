@@ -24,6 +24,7 @@ async function boot() {
     },
     onBuildingTap(buildingId) {
       engine.handleBuildingTap(buildingId);
+      world.triggerWorkBoost(4.5);
       if (ui) ui.openBuildingCard(buildingId);
     },
     onBuildingLongPress(buildingId, screenPos) {
@@ -31,16 +32,27 @@ async function boot() {
     },
     onManualPress(pos) {
       const res = engine.manualPressCane();
+      world.triggerWorkBoost(4.8);
       if (ui && pos) {
         ui.spawnFloatText(pos.x, pos.y - 14, "+" + (res.silverGain ?? res.silver ?? 1.2).toFixed(1) + " 銀元");
         ui.spawnFlyingCoins(pos.x, pos.y, 2);
+        ui.update(engine.getSnapshot());
       }
     },
   });
 
   await world.init();
 
+  // Silently hydrate existing save's building levels BEFORE first UI update so old saves don't replay every reveal!
+  const initSnap = engine.getSnapshot();
+  const initLevels = {};
+  for (const b of initSnap.buildings || []) {
+    initLevels[b.id] = b.level || 0;
+  }
+  world.hydrateBuildingLevels(initLevels);
+
   ui = new BoutiqueUI(uiRoot, fxRoot, engine, world);
+  ui.hydrateInitialState(initSnap);
 
   engine.on("tick", (snap) => ui.update(snap));
   engine.on("offlineReport", (report) => ui.showOfflineModal(report));
@@ -48,15 +60,13 @@ async function boot() {
   engine.start();
   ui.update(engine.getSnapshot());
 
-  // Expose debug handle for automated QA verification
   window.__SUGAR_GAME__ = { engine, world, ui };
 
   if (loadScreen) {
     loadScreen.classList.add("hidden");
     setTimeout(() => {
       loadScreen.remove();
-      ui.triggerStartStoryIfNeeded();
-    }, 450);
+    }, 420);
   }
 }
 

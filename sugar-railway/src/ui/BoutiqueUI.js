@@ -10,6 +10,7 @@
  */
 
 import { formatNumber } from "../engine/format.js";
+import { TechTreeView } from "./TechTreeView.js";
 import { CONCISE_BUILDING_COPY, COMIC_CHAPTERS, STORY_ARC_OUTLINE, PHOTOBOOK_ENTRIES } from "../content/storyData.js";
 
 const ERA1_BUILDING_IDS = ["cane_farmer", "stone_mill", "kongming_pots", "sugar_funnel"];
@@ -25,7 +26,10 @@ export class BoutiqueUI {
 
     this.snap = null;
     this.displayedSilver = 0;
-    this.activeSheet = null; // null | "buildings" | "upgrades" | "story" | "codex" | "building_card"
+    this.activeSheet = null;
+    this.viewMode = "tree"; // "tree" | "scene"
+    this._hydrated = false;
+    this.revealedUI = new Set(); // null | "buildings" | "upgrades" | "story" | "codex" | "building_card"
     this.selectedBuildingId = null;
     this.codexFocusId = null;
     this.quickMenu = null; // { buildingId, x, y }
@@ -90,7 +94,8 @@ export class BoutiqueUI {
       '      </div>',
       '    </div>',
       '    <div class="hud-tools">',
-      '      <button class="icon-pill" id="btn-era" title="切換時代預覽">第一時代</button>',
+      '      <button class="icon-pill view-toggle-pill" id="btn-view-toggle" style="display:none" title="切換糖業發展樹與實景">🏯 實景</button>',
+      '      <button class="icon-pill" id="btn-era" style="display:none" title="切換時代預覽">第一時代</button>',
       '      <button class="icon-pill" id="btn-time" title="切換日夜光影">🌇</button>',
       '      <button class="icon-pill" id="btn-power" title="省電模式">⚡</button>',
       '    </div>',
@@ -112,12 +117,12 @@ export class BoutiqueUI {
       '      <span class="cta-gain" id="cta-gain">+1.2 銀元</span>',
       '    </button>',
       '  </div>',
-      '  <div class="nav-bar">',
-      '    <button class="nav-btn" data-tab="buildings"><span class="nav-ico">🏯</span><span>建築升級</span></button>',
-      '    <button class="nav-btn" data-tab="upgrades"><span class="nav-ico">📜</span><span>工藝改良</span></button>',
-      '    <button class="nav-btn" data-tab="story" id="nav-story"><span class="nav-ico">🎬</span><span>劇情漫畫</span><span class="badge-dot" id="story-dot" style="display:none"></span></button>',
-      '    <button class="nav-btn" data-tab="codex"><span class="nav-ico">📖</span><span>史實圖鑑</span></button>',
-      '    <button class="nav-btn" data-tab="photobook" id="nav-photo"><span class="nav-ico">📸</span><span>寫真集</span><span class="badge-dot photo-dot" id="photo-dot" style="display:none"></span></button>',
+      '  <div class="nav-bar" id="nav-bar" style="display:none">',
+      '    <button class="nav-btn" data-tab="buildings" style="display:none"><span class="nav-ico">🏯</span><span>建築升級</span></button>',
+      '    <button class="nav-btn" data-tab="upgrades" style="display:none"><span class="nav-ico">📜</span><span>工藝改良</span></button>',
+      '    <button class="nav-btn" data-tab="story" id="nav-story" style="display:none"><span class="nav-ico">🎬</span><span>劇情漫畫</span><span class="badge-dot" id="story-dot" style="display:none"></span></button>',
+      '    <button class="nav-btn" data-tab="codex" style="display:none"><span class="nav-ico">📖</span><span>史實圖鑑</span></button>',
+      '    <button class="nav-btn" data-tab="photobook" id="nav-photo" style="display:none"><span class="nav-ico">📸</span><span>寫真集</span><span class="badge-dot photo-dot" id="photo-dot" style="display:none"></span></button>',
       '  </div>',
       '</div>',
       '<div id="modal-slot"></div>',
@@ -137,6 +142,44 @@ export class BoutiqueUI {
     this.$ctaGain = this.uiRoot.querySelector("#cta-gain");
     this.$storyDot = this.uiRoot.querySelector("#story-dot");
     this.$photoDot = this.uiRoot.querySelector("#photo-dot");
+    this.$btnViewToggle = this.uiRoot.querySelector("#btn-view-toggle");
+    this.$navBar = this.uiRoot.querySelector("#nav-bar");
+
+    // Mount Cell-to-Singularity style TechTreeView right inside uiRoot (under HUD/dock)
+    this.treeView = new TechTreeView(this.uiRoot, this.engine, {
+      onTapAnywhere: (pos) => {
+        const res = this.engine.manualPressCane();
+        this.world.triggerWorkBoost(4.8);
+        if (!this.photoMeta) this.photoMeta = { manualPresses: 0, peakSilver: 0 };
+        this.photoMeta.manualPresses = (this.photoMeta.manualPresses || 0) + 1;
+        this._savePhotos();
+        this.spawnFloatText(pos.x, pos.y - 16, "+" + (res.silverGain ?? res.silver ?? 1.2).toFixed(1) + " 銀元");
+        this.spawnFlyingCoins(pos.x, pos.y, 2);
+        this.update(this.engine.getSnapshot());
+      },
+      onToast: (msg) => this.showToast(msg),
+      onPurchase: ({ kind, id, firstUnlock, snap }) => {
+        this.world.triggerWorkBoost(5.2);
+        this.update(snap);
+        if (kind === "building" && firstUnlock) {
+          const b = (snap.buildings || []).find((x) => x.id === id);
+          this.showToast("✨ 新建築解鎖：" + (b?.text?.name || id) + "！");
+          // Cell-to-Singularity flow: cut immediately to 2.5D scene & focus on newly rising building!
+          this.setViewMode("scene");
+          setTimeout(() => {
+            this.world.focusBuilding(id);
+            this._renderFloatingBanner();
+          }, 120);
+        } else if (kind === "upgrade") {
+          const u = (snap.upgrades || []).find((x) => x.id === id);
+          this.showToast("📜 習得工藝：" + (u?.text?.name || id));
+        }
+      },
+    });
+
+    this.$btnViewToggle.addEventListener("click", () => {
+      this.setViewMode(this.viewMode === "tree" ? "scene" : "tree");
+    });
 
     // Manual Press CTA with flying coins & bounce
     this.uiRoot.querySelector("#btn-press").addEventListener("click", (e) => {
@@ -148,6 +191,7 @@ export class BoutiqueUI {
       const sx = rect.left + rect.width * (0.35 + Math.random() * 0.3);
       const sy = rect.top + 8;
       this.world.cartBounce = 1.0;
+      this.world.triggerWorkBoost(4.8);
       this.spawnFloatText(sx, sy - 12, "+" + (res.silverGain ?? res.silver ?? 1.2).toFixed(1) + " 銀元");
       this.spawnFlyingCoins(sx, sy, 3);
       this.update(this.engine.getSnapshot());
@@ -235,6 +279,95 @@ export class BoutiqueUI {
     }
   }
 
+  hydrateInitialState(snap) {
+    this.snap = snap;
+    this._hydrated = true;
+    const lv = (id) => (snap.buildings || []).find((b) => b.id === id)?.level || 0;
+    const hasAnyBuilding = ERA1_BUILDING_IDS.some((id) => lv(id) > 0);
+    // Pre-mark already unlocked UI elements silently (no pop/toast flood on old saves!)
+    if (lv("cane_farmer") > 0) {
+      this.revealedUI.add("nav_bar");
+      this.revealedUI.add("view_toggle");
+      this.revealedUI.add("tab_buildings");
+      this.revealedUI.add("res_cane");
+    }
+    if (lv("stone_mill") > 0) {
+      this.revealedUI.add("tab_upgrades");
+      this.revealedUI.add("res_juice");
+    }
+    if (lv("kongming_pots") > 0) {
+      this.revealedUI.add("tab_story");
+      this.revealedUI.add("tab_codex");
+      this.revealedUI.add("res_rawSugar");
+    }
+    if (lv("sugar_funnel") > 0) {
+      this.revealedUI.add("tab_photobook");
+      this.revealedUI.add("res_whiteSugar");
+    }
+    if ((snap.era || 1) >= 2 || lv("sugar_funnel") >= 5) {
+      this.revealedUI.add("btn_era");
+    }
+    this.treeView.hydrate(snap);
+    // Fresh save starts cleanly on the Tech Tree; existing save with buildings starts in Scene (can toggle freely!)
+    this.setViewMode(hasAnyBuilding ? "scene" : "tree");
+  }
+
+  setViewMode(mode) {
+    this.viewMode = mode === "tree" ? "tree" : "scene";
+    this.treeView.setVisible(this.viewMode === "tree");
+    if (this.$btnViewToggle) {
+      this.$btnViewToggle.textContent = this.viewMode === "tree" ? "🏯 實景" : "🌳 發展樹";
+    }
+    if (this.viewMode === "tree") {
+      this.closeModal();
+      this._renderFloatingBanner();
+    } else if (this.snap) {
+      this._renderFloatingBanner();
+    }
+  }
+
+  _syncProgressiveReveal(snap) {
+    const lv = (id) => (snap.buildings || []).find((b) => b.id === id)?.level || 0;
+    const reveal = (key, el, toastMsg) => {
+      if (!el) return;
+      if (el.style.display === "none") {
+        el.style.display = "";
+        if (!this.revealedUI.has(key)) {
+          this.revealedUI.add(key);
+          el.classList.remove("ui-reveal-pop");
+          void el.offsetWidth;
+          el.classList.add("ui-reveal-pop");
+          if (toastMsg) this.showToast(toastMsg);
+        }
+      }
+    };
+
+    const hasFarmer = lv("cane_farmer") > 0;
+    const hasMill = lv("stone_mill") > 0;
+    const hasPots = lv("kongming_pots") > 0;
+    const hasFunnel = lv("sugar_funnel") > 0;
+    const hasEra2 = (snap.era || 1) >= 2 || lv("sugar_funnel") >= 5;
+
+    if (hasFarmer) {
+      reveal("view_toggle", this.$btnViewToggle, "🔓 解鎖「發展樹 ⇄ 糖廍實景」切換");
+      reveal("nav_bar", this.$navBar, null);
+      reveal("tab_buildings", this.uiRoot.querySelector('.nav-btn[data-tab="buildings"]'), null);
+    }
+    if (hasMill) {
+      reveal("tab_upgrades", this.uiRoot.querySelector('.nav-btn[data-tab="upgrades"]'), "🔓 解鎖「工藝改良」");
+    }
+    if (hasPots) {
+      reveal("tab_story", this.uiRoot.querySelector('.nav-btn[data-tab="story"]'), "🔓 解鎖「劇情漫畫」與「史實圖鑑」");
+      reveal("tab_codex", this.uiRoot.querySelector('.nav-btn[data-tab="codex"]'), null);
+    }
+    if (hasFunnel) {
+      reveal("tab_photobook", this.uiRoot.querySelector('.nav-btn[data-tab="photobook"]'), "🔓 解鎖「寫真集」");
+    }
+    if (hasEra2) {
+      reveal("btn_era", this.$btnEra, "🔓 解鎖「時代切換」");
+    }
+  }
+
   update(snap) {
     this.snap = snap;
     const silverRate = this._getRes("silver").producedRate;
@@ -253,12 +386,27 @@ export class BoutiqueUI {
       }
     }
 
-    // Compact resource chips
-    const showRes = ["cane", "juice", "rawSugar", "whiteSugar"];
-    this.$resChips.innerHTML = showRes
-      .map((rid) => {
-        const r = this._getRes(rid);
-        return '<div class="res-chip">' + (r.text?.name || rid) + '<b>' + formatNumber(r.amount) + '</b></div>';
+    // Progressive UI & tab reveal
+    this._syncProgressiveReveal(snap);
+    if (this.treeView) this.treeView.update(snap);
+
+    // Progressive resource chips — NEVER show 0-amount locked resources!
+    const lv = (id) => (snap.buildings || []).find((b) => b.id === id)?.level || 0;
+    const chipRules = [
+      { id: "cane",       unlocked: lv("cane_farmer") > 0 || this._getRes("cane").amount > 0 },
+      { id: "juice",      unlocked: lv("stone_mill") > 0 || this._getRes("juice").amount > 0 },
+      { id: "rawSugar",   unlocked: lv("kongming_pots") > 0 || this._getRes("rawSugar").amount > 0 },
+      { id: "whiteSugar", unlocked: lv("sugar_funnel") > 0 || this._getRes("whiteSugar").amount > 0 },
+    ];
+    const visibleChips = chipRules.filter((c) => c.unlocked);
+    this.$resChips.style.display = visibleChips.length ? "" : "none";
+    this.$resChips.innerHTML = visibleChips
+      .map((c) => {
+        const r = this._getRes(c.id);
+        const key = "res_" + c.id;
+        const isNew = !this.revealedUI.has(key);
+        if (isNew) this.revealedUI.add(key);
+        return '<div class="res-chip' + (isNew ? ' ui-reveal-pop' : '') + '">' + (r.text?.name || c.id) + '<b>' + formatNumber(r.amount) + '</b></div>';
       })
       .join("");
 
@@ -554,7 +702,7 @@ export class BoutiqueUI {
       bodyHtml = this._buildConciseCardHtml(b, true);
     } else if (this.activeSheet === "buildings") {
       title = "🏯 第一時代・糖廍建築（長按連升）";
-      const list = (this.snap.buildings || []).filter((b) => ERA1_BUILDING_IDS.includes(b.id));
+      const list = (this.snap.buildings || []).filter((b) => ERA1_BUILDING_IDS.includes(b.id) && b.level > 0);
       bodyHtml = list.map((b) => this._buildConciseCardHtml(b, false)).join("");
     } else if (this.activeSheet === "upgrades") {
       title = "📜 製糖工藝改良";
@@ -580,7 +728,7 @@ export class BoutiqueUI {
       }
     } else if (this.activeSheet === "story") {
       title = "🎬 主線劇情漫畫・臺灣糖業三時代";
-      const chaptersHtml = COMIC_CHAPTERS.map((ch) => {
+      const chaptersHtml = COMIC_CHAPTERS.filter((ch) => this._isChapterUnlocked(ch)).map((ch) => {
         const unlocked = this._isChapterUnlocked(ch);
         return (
           '<div class="story-card ' + (unlocked ? "" : "locked") + '">' +

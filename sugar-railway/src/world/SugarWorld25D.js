@@ -1,4 +1,4 @@
-import { SpriteSheet } from "./SpriteAnimator.js";
+import { SpriteSheet, SpriteActor } from "./SpriteAnimator.js";
 import {
   WorkerRigInstance,
   SpringValue,
@@ -113,8 +113,19 @@ export class SugarWorld25D {
     this.selectedBuilding = null;
 
     // Camera state (scene coordinates)
-    this.cam = { x: 480, y: 945, zoom: 1.34 };
-    this.camTarget = { x: 480, y: 945, zoom: 1.34 };
+    this.cam = { x: 465, y: 910, zoom: 1.15 };
+    this.camTarget = { x: 465, y: 910, zoom: 1.15 };
+    // Progressive building reveal animations (id -> { t, dur }) & tap-to-work timer
+    this.revealAnims = {};
+    this.workBoostTimer = 0;
+    this.driverPatrolTime = 0;
+    this.actors = {};
+    this.dustPuffs = [];
+    this.sparkles = [];
+    this.butterflies = [
+      { x: 240, y: 1080, phase: 0.4, speed: 22, color: "#FFE680" },
+      { x: 640, y: 820, phase: 2.1, speed: 18, color: "#FFF6D1" },
+    ];
     this.viewW = 412;
     this.viewH = 915;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -199,6 +210,10 @@ export class SugarWorld25D {
 
     const assetList = [
       ["era1_base", "art/era1_base.webp"],
+      ["era1_empty_base", "art/era1_empty_base.webp"],
+      ["empty_stone_mill", "art/empty_stone_mill.webp"],
+      ["empty_kongming_pots", "art/empty_kongming_pots.webp"],
+      ["empty_sugar_funnel", "art/empty_sugar_funnel.webp"],
       ["era2_preview", "art/era2_preview.webp"],
       ["era3_preview", "art/era3_preview.webp"],
       ["upg_stone_mill", "art/upg_stone_mill.webp"],
@@ -256,6 +271,18 @@ export class SugarWorld25D {
           this.sprites[name] = new SpriteSheet(name, sMeta, img);
         })
       );
+    }
+
+    // Wire smooth crossfade actors (work + 3 slow-life idle clips per worker)
+    for (const id of ["farmer", "master", "driver", "funnel_worker"]) {
+      if (this.sprites[id]) {
+        const idles = [
+          this.sprites[id + "_idle1"],
+          this.sprites[id + "_idle2"],
+          this.sprites[id + "_idle3"],
+        ].filter(Boolean);
+        this.actors[id] = new SpriteActor(this.sprites[id], idles);
+      }
     }
 
     this.resize();
@@ -431,14 +458,65 @@ export class SugarWorld25D {
     this.resize();
   }
 
-  updateBuildingLevel(id, level) {
-    if (this.buildingLevels[id] !== undefined) {
-      const prev = this.buildingLevels[id];
-      this.buildingLevels[id] = level;
-      const h = BUILDING_HOTSPOTS.find((b) => b.id === id);
-      if (h && prev < h.upgradeLevel && level >= h.upgradeLevel) {
-        this.pulseBuilding(id);
-        this.spawnTapRipple(h.cx, h.cy, "#FFE082");
+  hydrateBuildingLevels(levelsMap = {}) {
+    for (const [id, lv] of Object.entries(levelsMap)) {
+      this.buildingLevels[id] = lv || 0;
+      if ((lv || 0) >= 5 && this.patchAlphas[id] !== undefined) {
+        this.patchAlphas[id] = 1;
+      }
+    }
+  }
+
+  triggerWorkBoost(seconds = 4.8) {
+    this.workBoostTimer = Math.max(this.workBoostTimer, seconds);
+    // Spawn subtle oxcart wheel dust on tap
+    for (let i = 0; i < 3; i++) {
+      this.dustPuffs.push({
+        x: 355 + (Math.random() - 0.5) * 90,
+        y: 1355 + (Math.random() - 0.5) * 28,
+        vx: (Math.random() - 0.5) * 18,
+        vy: -10 - Math.random() * 14,
+        r: 7 + Math.random() * 7,
+        age: 0,
+        life: 0.75 + Math.random() * 0.35,
+      });
+    }
+  }
+
+  updateBuildingLevel(id, lv, opts = {}) {
+    const prev = this.buildingLevels[id] || 0;
+    this.buildingLevels[id] = lv;
+    if (lv > prev && !opts.silent) {
+      this.pulses[id] = { t: 0 };
+      if (id === "cane_farmer") this.cartBounce = 1.0;
+      if (prev === 0 && lv >= 1) {
+        this.revealAnims[id] = { t: 0, dur: 1.45 };
+        const h = BUILDING_HOTSPOTS.find((b) => b.id === id);
+        if (h) {
+          // Rising construction dust + golden reveal sparkles
+          for (let i = 0; i < 14; i++) {
+            const ang = (i / 14) * Math.PI * 2;
+            this.dustPuffs.push({
+              x: h.cx + Math.cos(ang) * h.rx * 0.45,
+              y: h.cy + h.ry * 0.35 + (Math.random() - 0.5) * 20,
+              vx: Math.cos(ang) * (20 + Math.random() * 24),
+              vy: -14 - Math.random() * 22,
+              r: 12 + Math.random() * 12,
+              age: 0,
+              life: 0.9 + Math.random() * 0.45,
+            });
+          }
+          for (let i = 0; i < 18; i++) {
+            this.sparkles.push({
+              x: h.cx + (Math.random() - 0.5) * h.rx * 1.1,
+              y: h.cy + (Math.random() - 0.5) * h.ry * 0.9,
+              vy: -26 - Math.random() * 34,
+              r: 2.5 + Math.random() * 3.5,
+              age: 0,
+              life: 0.95 + Math.random() * 0.55,
+            });
+          }
+        }
       }
     }
   }
@@ -463,7 +541,7 @@ export class SugarWorld25D {
   }
 
   resetCamera() {
-    this.camTarget = { x: 480, y: 945, zoom: 1.34 };
+    this.camTarget = { x: 465, y: 910, zoom: 1.15 };
   }
 
   spawnTapRipple(sx, sy, color = "#FFF2C2") {
@@ -710,8 +788,35 @@ export class SugarWorld25D {
   }
 
   _renderEra1(ctx) {
-    // 1. Base illustration
+    // 1. Base illustration with progressive empty-lot concealment & rising-from-foundation reveal!
     ctx.drawImage(this.images.era1_base, 0, 0, SCENE_W, SCENE_H);
+
+    const lotBoxes = {
+      stone_mill:    { x: 0,   y: 345, w: 650, h: 665, key: "empty_stone_mill" },
+      kongming_pots: { x: 460, y: 685, w: 440, h: 465, key: "empty_kongming_pots" },
+      sugar_funnel:  { x: 535, y: 405, w: 365, h: 365, key: "empty_sugar_funnel" },
+    };
+    for (const [bid, box] of Object.entries(lotBoxes)) {
+      const lv = this.buildingLevels[bid] || 0;
+      const empImg = this.images[box.key];
+      if (!empImg) continue;
+      if (lv <= 0) {
+        ctx.drawImage(empImg, box.x, box.y, box.w, box.h);
+      } else if (this.revealAnims[bid]) {
+        const p = Math.min(1, this.revealAnims[bid].t);
+        const ease = 1 - Math.pow(1 - p, 3);
+        ctx.drawImage(empImg, box.x, box.y, box.w, box.h);
+        const riseH = Math.max(2, box.h * ease);
+        const sy = box.y + (box.h - riseH);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(box.x, sy, box.w, riseH);
+        ctx.clip();
+        const bounceDy = Math.sin(p * Math.PI) * -10 * (1 - p);
+        ctx.drawImage(this.images.era1_base, box.x, box.y, box.w, box.h, box.x, box.y + bounceDy, box.w, box.h);
+        ctx.restore();
+      }
+    }
 
     // 2. Feathered upgraded building patches (fade in smoothly at Lv.5+)
     for (const h of BUILDING_HOTSPOTS) {
@@ -743,9 +848,12 @@ export class SugarWorld25D {
     // 7. Four Animated Late-Qing Workers (with grounded shadows & action cycles)
     this._renderWorkers(ctx);
 
-    // 8. Hearth flickering firelight, rising embers, boiling steam & exterior chimney smoke
-    this._renderHearthAndSteam(ctx);
-    this._renderSmoke(ctx);
+    // 8. Hearth flickering firelight, rising embers, boiling steam & exterior chimney smoke (only when unlocked!)
+    if ((this.buildingLevels.kongming_pots || 0) > 0) {
+      this._renderHearthAndSteam(ctx);
+      this._renderSmoke(ctx);
+    }
+    this._renderLivingFx(ctx);
 
     // 9. Building selection / tap bounce highlights & tap ripples
     this._renderBuildingFeedback(ctx);
@@ -864,19 +972,20 @@ export class SugarWorld25D {
   }
 
   _renderMillAndBuffaloes(ctx) {
-    // Grounded 2.5D elliptical path in front of the twin granite rollers & inside doorway opening
-    // Curved depth (ry=18) so the buffalo clearly orbits an arc without behind-roller clipping or size pops
+    const millLv = this.buildingLevels.stone_mill || 0;
+    if (millLv <= 0) return; // Hidden until 花崗岩石車 is unlocked!
+
     const cx = 340;
     const cy = 922;
-    const rx = 60;
-    const ry = 18;
-    const millLv = this.buildingLevels.stone_mill || 0;
+    const rx = 58;
+    const ry = 16;
     const count = millLv >= 8 ? 2 : 1;
     const dt = this._lastDt || 1 / 60;
+    const isWorking = this.workBoostTimer > 0;
 
-    // Modulate buffalo stride speed slightly with horizontal velocity so hooves match ground speed
+    // Buffalo stride matches slow-life idle (0.48x) vs energetic tap-work (1.35x)
     const leadSin = Math.abs(Math.sin(this.buffaloTheta));
-    const strideMult = 0.72 + 0.36 * leadSin;
+    const strideMult = (0.72 + 0.36 * leadSin) * (isWorking ? 1.32 : 0.48);
     if (this.sprites.buffalo) {
       this.sprites.buffalo.step(dt, strideMult);
     }
@@ -896,12 +1005,11 @@ export class SugarWorld25D {
       const tx = -rx * Math.sin(theta);
       const facing = tx >= 0 ? 1 : -1;
       const depthSin = Math.sin(theta);
-      // Smooth squash-turn near the left/right apexes (|sin(theta)| < 0.28) so direction change never snaps in 1 frame
       const absSin = Math.abs(depthSin);
       const turnZone = 0.28;
       let turnScaleX = 1.0;
       if (absSin < turnZone) {
-        const u = absSin / turnZone; // 0 at exact flip apex, 1 at straightaway
+        const u = absSin / turnZone;
         const ease = u * u * (3 - 2 * u);
         turnScaleX = 0.28 + 0.72 * ease;
       }
@@ -913,7 +1021,7 @@ export class SugarWorld25D {
           dx: Number(tx.toFixed(2)),
           y: Number(y.toFixed(1)),
           turnScaleX: Number(turnScaleX.toFixed(2)),
-          mode: "sprite16_curved_turn",
+          mode: isWorking ? "work_fast" : "idle_slow",
         };
       }
     }
@@ -939,16 +1047,16 @@ export class SugarWorld25D {
 
   _drawArticulatedBuffalo(ctx, x, y, facing, turnScaleX, depthSin, _theta, idx = 0) {
     const sp = this.sprites.buffalo;
-    // Larger, clearly visible buffalo (~84..100px tall in scene coords, ~150..178px wide) with smooth 2.5D depth
-    const worldH = 92 + depthSin * 8;
-    const scaleNorm = worldH / 92;
+    // Believable scale (~62..72px tall, ~115..130px wide) fitting naturally under the 165px thatched mill doorway!
+    const worldH = 66 + depthSin * 5;
+    const scaleNorm = worldH / 66;
 
     // Wooden sweep beam connecting granite roller top (348, 796) to buffalo yoke
-    const yokeX = x + facing * turnScaleX * 34 * scaleNorm;
-    const yokeY = y - 48 * scaleNorm;
+    const yokeX = x + facing * turnScaleX * 26 * scaleNorm;
+    const yokeY = y - 35 * scaleNorm;
     ctx.save();
     ctx.strokeStyle = "#6B4423";
-    ctx.lineWidth = 4.0;
+    ctx.lineWidth = 3.2;
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(348, 796);
@@ -956,15 +1064,15 @@ export class SugarWorld25D {
     ctx.stroke();
     ctx.restore();
 
-    // Crisp two-layer contact shadow pinned directly beneath hooves on the dirt floor
-    const bsRx = 64 * scaleNorm * (0.45 + 0.55 * turnScaleX);
-    const bsRy = 14 * scaleNorm;
+    // Two-layer contact shadow directly under hooves
+    const bsRx = 48 * scaleNorm * (0.45 + 0.55 * turnScaleX);
+    const bsRy = 11 * scaleNorm;
     ctx.save();
     ctx.translate(x, y + 1);
     ctx.scale(1, bsRy / bsRx);
     const bsg = ctx.createRadialGradient(0, 0, bsRx * 0.1, 0, 0, bsRx);
     bsg.addColorStop(0, "rgba(20, 11, 4, 0.62)");
-    bsg.addColorStop(0.55, "rgba(26, 15, 7, 0.30)");
+    bsg.addColorStop(0.55, "rgba(26, 15, 7, 0.28)");
     bsg.addColorStop(1, "rgba(26, 15, 7, 0)");
     ctx.fillStyle = bsg;
     ctx.beginPath();
@@ -980,22 +1088,20 @@ export class SugarWorld25D {
   }
 
   _perspectiveScale(y) {
-    // True 2.5D perspective scaling across Era 1 courtyard (far y=680 -> 0.36, near y=1520 -> 0.64)
     const t = Math.max(0, Math.min(1, (y - 680) / (1520 - 680)));
     return 0.40 + t * 0.30;
   }
 
   _drawGroundedShadow(ctx, x, y, scale, widthMult = 1.0) {
-    // Two-layer grounded contact shadow right under shoe soles (eliminates floating look)
-    const rx = 30 * scale * 1.75 * widthMult;
-    const ry = 8.5 * scale * 1.75;
+    const rx = 28 * scale * 1.7 * widthMult;
+    const ry = 8.0 * scale * 1.7;
     ctx.save();
     ctx.translate(x, y + 1);
     ctx.scale(1, ry / rx);
     const g = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx);
     g.addColorStop(0, "rgba(18, 10, 4, 0.62)");
-    g.addColorStop(0.45, "rgba(24, 14, 6, 0.36)");
-    g.addColorStop(0.75, "rgba(32, 18, 8, 0.14)");
+    g.addColorStop(0.45, "rgba(24, 14, 6, 0.34)");
+    g.addColorStop(0.75, "rgba(32, 18, 8, 0.12)");
     g.addColorStop(1, "rgba(32, 18, 8, 0)");
     ctx.fillStyle = g;
     ctx.beginPath();
@@ -1004,23 +1110,59 @@ export class SugarWorld25D {
     ctx.restore();
   }
 
-  _renderWorkers(ctx) {
-    const t = this.elapsed;
-    const dt = this._lastDt || 1 / 60;
+  _renderLivingFx(ctx) {
+    for (const bf of this.butterflies) {
+      const flap = Math.abs(Math.sin(bf.phase * 4.5));
+      ctx.save();
+      ctx.translate(bf.x, bf.y);
+      ctx.fillStyle = bf.color;
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      ctx.ellipse(-3.5 * flap, -1, 4.2 * flap + 0.8, 2.8, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(3.5 * flap, -1, 4.2 * flap + 0.8, 2.8, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    for (const d of this.dustPuffs) {
+      const a = Math.max(0, 1 - d.age / d.life) * 0.38;
+      ctx.save();
+      ctx.fillStyle = "rgba(218, 178, 122, " + a.toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    for (const sp of this.sparkles) {
+      const a = Math.max(0, 1 - sp.age / sp.life);
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 232, 140, " + a.toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.r * (0.4 + 0.6 * a), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
 
-    // Larger, clearly readable workers at real phone scale (~162px far -> ~204px near in scene coords)
+  _renderWorkers(ctx) {
+    const dt = this._lastDt || 1 / 60;
+    const isWorking = this.workBoostTimer > 0;
+
+    // Believable human-to-building scale (~88px far funnel shed -> ~114px near boiling house & cart)
+    // Adult woman = ~0.75 of hut eave/doorframe height and clearly smaller than the 185px oxcart cane load!
     const workerWorldH = (y, bias = 1.0) => {
       const u = Math.max(0, Math.min(1, (y - 720) / (1150 - 720)));
-      return (162 + u * 42) * bias;
+      return (88 + u * 26) * bias;
     };
 
-    const drawSpriteWorker = (spriteId, fallbackImg, x, y, desiredFacing, frameOverride = null, extraDy = 0, bias = 1.0, turnScaleX = 1.0) => {
+    const drawActorWorker = (actorId, fallbackImg, x, y, desiredFacing, extraDy = 0, bias = 1.0, turnScaleX = 1.0) => {
       const h = workerWorldH(y, bias);
-      const shadowScale = h / 215;
+      const shadowScale = h / 185;
       this._drawGroundedShadow(ctx, x, y, shadowScale, 0.45 + 0.55 * turnScaleX);
-      const sp = this.sprites[spriteId];
-      if (sp) {
-        sp.draw(ctx, x, y, h, desiredFacing, frameOverride, extraDy, 1.0, turnScaleX);
+      const actor = this.actors[actorId];
+      if (actor) {
+        actor.draw(ctx, x, y, h, desiredFacing, extraDy, 1.0, turnScaleX);
+      } else if (this.sprites[actorId]) {
+        this.sprites[actorId].draw(ctx, x, y, h, desiredFacing, null, extraDy, 1.0, turnScaleX);
       } else if (fallbackImg) {
         const s = h / (fallbackImg.height || 240);
         ctx.save();
@@ -1031,107 +1173,105 @@ export class SugarWorld25D {
       }
     };
 
-    const drawOccluder = (imgKey, meta) => {
+    const drawOccluder = (imgKey, meta, windSway = 0) => {
       const img = this.images[imgKey];
       if (!img || !meta) return;
-      ctx.drawImage(img, meta.x, meta.y, meta.w, meta.h);
+      if (Math.abs(windSway) > 0.0005) {
+        ctx.save();
+        const pivotY = meta.y + meta.h;
+        ctx.translate(meta.x + meta.w * 0.5, pivotY);
+        ctx.transform(1, 0, windSway, 1, 0, 0);
+        ctx.drawImage(img, -meta.w * 0.5, -meta.h, meta.w, meta.h);
+        ctx.restore();
+      } else {
+        ctx.drawImage(img, meta.x, meta.y, meta.w, meta.h);
+      }
     };
 
     const queue = [];
 
-    // 1. 女糖漏工人 — 站在糖漏架前平坦泥地，20幀無接縫來回抹泥循環（14fps）
-    const funnelY = 758;
-    if (this.sprites.funnel_worker) this.sprites.funnel_worker.step(dt, 1.0);
-    queue.push({
-      sortY: funnelY,
-      draw: () => drawSpriteWorker("funnel_worker", this.images.w_funnel, 684, funnelY, 1, null, 0, 1.02),
-    });
-
-    // 2. 女熬糖師傅 — 灶台前18幀無接縫往返畫圈攪拌（14fps，無多餘黑鍋）
-    const masterY = 1084;
-    if (this.sprites.master) this.sprites.master.step(dt, 1.0);
-    queue.push({
-      sortY: masterY,
-      draw: () => drawSpriteWorker("master", this.images.w_master, 576, masterY, 1, null, 0, 1.0),
-    });
-
-    // 3. 女牛車夫 — 步行巡迴 + 端點自然減速與 0.36s 轉身緩衝（避免1幀瞬翻），腳底貼齊陰影
-    const walkSec = 2.35;
-    const turnSec = 0.36;
-    const halfSec = walkSec + turnSec;
-    const loopSec = halfSec * 2;
-    const loopIdx = Math.floor(t / loopSec);
-    const pSec = t % loopSec;
-    const x0 = 394, y0 = 1020;
-    const x1 = 502, y1 = 1110;
-    let dX = x0, dY = y0, dFacing = 1, dTurnScaleX = 1.0, dExtraDy = 0, dTurning = false;
-
-    const smoothEnd = (u) => {
-      // Gentle ease near ends (first/last 10%) so she doesn't slam into a stop
-      if (u < 0.10) {
-        const k = u / 0.10;
-        return 0.10 * (0.5 * k * k + 0.5 * k);
-      }
-      if (u > 0.90) {
-        const k = (1 - u) / 0.10;
-        return 1 - 0.10 * (0.5 * k * k + 0.5 * k);
-      }
-      return u;
-    };
-
-    if (pSec < walkSec) {
-      const u = smoothEnd(pSec / walkSec);
-      dX = x0 + (x1 - x0) * u;
-      dY = y0 + (y1 - y0) * u;
-      dFacing = 1;
-      if (u > 0.94 && this._driverLastUnload !== loopIdx) {
-        this._driverLastUnload = loopIdx;
-        this.cartBounce = 0.65;
-      }
-    } else if (pSec < halfSec) {
-      // Smooth turnaround at right endpoint (x1, y1): facing +1 -> -1 through narrow squash profile
-      dTurning = true;
-      dX = x1;
-      dY = y1;
-      const tu = (pSec - walkSec) / turnSec; // 0..1
-      dFacing = tu < 0.5 ? 1 : -1;
-      const distMid = Math.abs(tu - 0.5) * 2; // 1 -> 0 -> 1
-      dTurnScaleX = 0.22 + 0.78 * (distMid * distMid * (3 - 2 * distMid));
-      dExtraDy = Math.sin(tu * Math.PI) * 2.5; // slight weight-shift dip while pivoting
-    } else if (pSec < halfSec + walkSec) {
-      const u = smoothEnd((pSec - halfSec) / walkSec);
-      dX = x1 + (x0 - x1) * u;
-      dY = y1 + (y0 - y1) * u;
-      dFacing = -1;
-    } else {
-      // Smooth turnaround at left endpoint (x0, y0): facing -1 -> +1
-      dTurning = true;
-      dX = x0;
-      dY = y0;
-      const tu = (pSec - halfSec - walkSec) / turnSec; // 0..1
-      dFacing = tu < 0.5 ? -1 : 1;
-      const distMid = Math.abs(tu - 0.5) * 2;
-      dTurnScaleX = 0.22 + 0.78 * (distMid * distMid * (3 - 2 * distMid));
-      dExtraDy = Math.sin(tu * Math.PI) * 2.5;
+    // 1. 女糖漏工人 — 僅在糖漏間解鎖後現身
+    if ((this.buildingLevels.sugar_funnel || 0) > 0) {
+      const funnelY = 746;
+      if (this.actors.funnel_worker) this.actors.funnel_worker.step(dt, isWorking, 1.0);
+      queue.push({
+        sortY: funnelY,
+        draw: () => drawActorWorker("funnel_worker", this.images.w_funnel, 682, funnelY, 1, 0, 1.0),
+      });
     }
 
-    if (this.sprites.driver) {
-      this.sprites.driver.step(dt, dTurning ? 0.35 : 1.0, false);
+    // 2. 女熬糖師傅 — 僅在五口孔明鼎解鎖後現身
+    if ((this.buildingLevels.kongming_pots || 0) > 0) {
+      const masterY = 1074;
+      if (this.actors.master) this.actors.master.step(dt, isWorking, 1.0);
+      queue.push({
+        sortY: masterY,
+        draw: () => drawActorWorker("master", this.images.w_master, 578, masterY, 1, 0, 1.0),
+      });
     }
-    queue.push({
-      sortY: dY,
-      draw: () => drawSpriteWorker("driver", this.images.w_driver, dX, dY, dFacing, null, dExtraDy, 1.0, dTurnScaleX),
-    });
 
-    // 4. 女蔗農 — 10幀無接縫往返高舉揮刀下劈循環（14fps，無漂浮綠葉殘影）
-    const farmerY = 1112;
-    if (this.sprites.farmer) {
-      this.sprites.farmer.step(dt, 1.0);
+    // 3. 女牛車夫 — 僅在花崗岩石車解鎖後現身；點擊工作時巡迴運蔗，平時慢活原地休憩
+    if ((this.buildingLevels.stone_mill || 0) > 0) {
+      if (isWorking) this.driverPatrolTime += dt;
+      const walkSec = 2.35;
+      const turnSec = 0.36;
+      const halfSec = walkSec + turnSec;
+      const loopSec = halfSec * 2;
+      const pSec = this.driverPatrolTime % loopSec;
+      const x0 = 408, y0 = 1018;
+      const x1 = 508, y1 = 1102;
+      let dX = x0, dY = y0, dFacing = 1, dTurnScaleX = 1.0, dExtraDy = 0, dTurning = false;
+
+      const smoothEnd = (u) => {
+        if (u < 0.10) { const k = u / 0.10; return 0.10 * (0.5 * k * k + 0.5 * k); }
+        if (u > 0.90) { const k = (1 - u) / 0.10; return 1 - 0.10 * (0.5 * k * k + 0.5 * k); }
+        return u;
+      };
+
+      if (pSec < walkSec) {
+        const u = smoothEnd(pSec / walkSec);
+        dX = x0 + (x1 - x0) * u;
+        dY = y0 + (y1 - y0) * u;
+        dFacing = 1;
+      } else if (pSec < halfSec) {
+        dTurning = true; dX = x1; dY = y1;
+        const tu = (pSec - walkSec) / turnSec;
+        dFacing = tu < 0.5 ? 1 : -1;
+        const dm = Math.abs(tu - 0.5) * 2;
+        dTurnScaleX = 0.22 + 0.78 * (dm * dm * (3 - 2 * dm));
+        dExtraDy = Math.sin(tu * Math.PI) * 2.0;
+      } else if (pSec < halfSec + walkSec) {
+        const u = smoothEnd((pSec - halfSec) / walkSec);
+        dX = x1 + (x0 - x1) * u;
+        dY = y1 + (y0 - y1) * u;
+        dFacing = -1;
+      } else {
+        dTurning = true; dX = x0; dY = y0;
+        const tu = (pSec - halfSec - walkSec) / turnSec;
+        dFacing = tu < 0.5 ? -1 : 1;
+        const dm = Math.abs(tu - 0.5) * 2;
+        dTurnScaleX = 0.22 + 0.78 * (dm * dm * (3 - 2 * dm));
+        dExtraDy = Math.sin(tu * Math.PI) * 2.0;
+      }
+
+      if (this.actors.driver) {
+        this.actors.driver.step(dt, isWorking, dTurning && isWorking ? 0.35 : 1.0);
+      }
+      queue.push({
+        sortY: dY,
+        draw: () => drawActorWorker("driver", this.images.w_driver, dX, dY, dFacing, isWorking ? dExtraDy : 0, 1.0, isWorking ? dTurnScaleX : 1.0),
+      });
     }
-    queue.push({
-      sortY: farmerY,
-      draw: () => drawSpriteWorker("farmer", this.images.w_farmer, 372, farmerY, 1, null, 0, 1.02),
-    });
+
+    // 4. 女蔗農 — 僅在蔗農與牛車解鎖後現身
+    if ((this.buildingLevels.cane_farmer || 0) > 0) {
+      const farmerY = 1106;
+      if (this.actors.farmer) this.actors.farmer.step(dt, isWorking, 1.0);
+      queue.push({
+        sortY: farmerY,
+        draw: () => drawActorWorker("farmer", this.images.w_farmer, 386, farmerY, 1, 0, 1.0),
+      });
+    }
 
     // 5. Foreground 2.5D occlusion layers
     const occls = this.manifest?.occluders;
