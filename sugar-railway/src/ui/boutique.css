@@ -1403,7 +1403,7 @@ html, body, button, input, .sheet-title, .b-name, .qm-title, .press-cta, .comic-
 .cane-growth-screen {
   position: fixed;
   inset: 0;
-  z-index: 22;
+  z-index: 12;
   background:
     radial-gradient(ellipse at 50% 85%, rgba(92, 134, 52, 0.28), transparent 62%),
     radial-gradient(circle at 50% 18%, rgba(236, 192, 102, 0.14), transparent 55%),
