@@ -211,9 +211,10 @@ export class BoutiqueUI {
 
     // Time of Day toggle
     const timeCycle = [
+      { key: "morning", ico: "🌅" },
+      { key: "noon", ico: "☀️" },
       { key: "dusk", ico: "🌇" },
       { key: "night", ico: "🏮" },
-      { key: "morning", ico: "🌅" },
     ];
     this.$btnTime.addEventListener("click", () => {
       const idx = timeCycle.findIndex((t) => t.key === this.world.timeOfDay);
@@ -414,10 +415,10 @@ export class BoutiqueUI {
     // Progressive resource chips — NEVER show 0-amount locked resources!
     const lv = (id) => (snap.buildings || []).find((b) => b.id === id)?.level || 0;
     const chipRules = [
-      { id: "cane",       unlocked: lv("cane_farmer") > 0 || this._getRes("cane").amount > 0 },
-      { id: "juice",      unlocked: lv("stone_mill") > 0 || this._getRes("juice").amount > 0 },
-      { id: "rawSugar",   unlocked: lv("kongming_pots") > 0 || this._getRes("rawSugar").amount > 0 },
-      { id: "whiteSugar", unlocked: lv("sugar_funnel") > 0 || this._getRes("whiteSugar").amount > 0 },
+      { id: "cane",       unlocked: this._getRes("cane").amount >= 0.05 },
+      { id: "juice",      unlocked: this._getRes("juice").amount >= 0.05 },
+      { id: "rawSugar",   unlocked: this._getRes("rawSugar").amount >= 0.05 },
+      { id: "whiteSugar", unlocked: this._getRes("whiteSugar").amount >= 0.05 },
     ];
     const visibleChips = chipRules.filter((c) => c.unlocked);
     this.$resChips.style.display = visibleChips.length ? "" : "none";

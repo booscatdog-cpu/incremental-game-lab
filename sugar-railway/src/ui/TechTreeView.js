@@ -1,436 +1,531 @@
 /**
  * 原創「蔗節成長」主畫面（TechTreeView.js）
- * - 以臺灣甘蔗「一節一節向上抽高、節間抽葉」為原創視覺與成長隱喻（完全避開既有進化樹玩法）
- * - 每個「蔗節」對應一座糖廍建築，可持續點擊或長按連買升級；購買時甘蔗莖向上抽出新節並泛出金露光環
- * - 節間左右舒展的「蔗葉」對應工藝改良，解鎖與購買時葉片向外舒展
- * - 頂端預留第二時代（改良糖廍）、第三時代（蔗莖化作五分車鐵道延伸）與世代留種轉生剪影
- * - 未解鎖未來蔗節僅以朦朧半透明輪廓與「???」呈現（隱藏名稱）
- * - 全幅適配 412px 手機寬度（不裁切左緣）、支援上下捲動、長按連買，且點擊空白處或尚買不起的節點皆可壓榨甘蔗！
+ * - 5 階段手繪暖金手遊背景（cane_bg_stage0..4.webp）隨購買進度平滑淡入交融＋微風雲影白鷺日光
+ * - 寫實手繪感甘蔗主莖（節間漸層、高光、蔗節環紋、葉鞘），節間左右舒展寫實甘蔗葉（工藝改良）
+ * - 購買時甘蔗莖抽高彈伸＋蔗葉舒展＋金露微粒，頂端預留第二／第三時代五分車鐵道延伸
+ * - 頂部與底部完整安全留白，絕不與頂部 HUD 或底部按鈕重疊；提示膠囊僅首次短暫浮現即淡出
  */
 import { formatNumber } from "../engine/format.js";
 
-const STAGE_W = 388;
-const STAGE_H = 880;
-const STALK_X = 194;
+const STAGE_W = 392;
+const STAGE_H = 1040;
+const STALK_X = 196;
 
-// Vertical sugarcane stalk layout (bottom-up growth, all nodes cleanly inside [24..364] of 388px!)
+// Generous spacing so labels & leaves NEVER collide with each other or with the HUD
 const CANE_NODES = [
-  { id: "root_land",           kind: "root",     x: STALK_X, y: 785, icon: "🌱", label: "開墾蔗園", sub: "蔗根・已萌芽", parent: null },
-  { id: "cane_farmer",         kind: "building", x: STALK_X, y: 665, icon: "🎋", parent: "root_land" },
-  { id: "upg_manual_ox_whip",   kind: "upgrade",  x: 76,      y: 625, icon: "🔪", parent: "cane_farmer", side: "left" },
-  { id: "stone_mill",          kind: "building", x: STALK_X, y: 535, icon: "🐃", parent: "cane_farmer" },
-  { id: "upg_three_oxen_shift", kind: "upgrade",  x: 312,     y: 495, icon: "⚙️", parent: "stone_mill", side: "right" },
-  { id: "kongming_pots",       kind: "building", x: STALK_X, y: 405, icon: "🔥", parent: "stone_mill" },
-  { id: "upg_fourth_pot_lime",   kind: "upgrade",  x: 76,      y: 365, icon: "🪵", parent: "kongming_pots", side: "left" },
-  { id: "sugar_funnel",        kind: "building", x: STALK_X, y: 275, icon: "🏺", parent: "kongming_pots" },
-  { id: "upg_wet_clay_bleach",    kind: "upgrade",  x: 312,     y: 235, icon: "🧱", parent: "sugar_funnel", side: "right" },
-  { id: "upg_sugar_guild_contract",  kind: "upgrade",  x: 76,      y: 235, icon: "📜", parent: "sugar_funnel", side: "left" },
-  // Reserved future stalk growth (Era 2, Era 3 transforming into 5-fen railway tracks, and Prestige seed-saving)
-  { id: "era2_stub",           kind: "future",   x: STALK_X, y: 155, icon: "🏭", parent: "sugar_funnel", reqBuilding: "sugar_funnel", reqLv: 3, hint: "第二時代・改良糖廍" },
-  { id: "era3_stub",           kind: "future",   x: STALK_X, y: 68,  icon: "🚂", parent: "era2_stub",    reqBuilding: "sugar_funnel", reqLv: 8, hint: "第三時代・五分車鐵道" },
-  { id: "prestige_stub",       kind: "future",   x: 312,     y: 112, icon: "🌾", parent: "era2_stub",    reqBuilding: "sugar_funnel", reqLv: 5, hint: "世代留種・傳承" },
+  { id: "root_land",                kind: "root",     x: STALK_X, y: 925, icon: "🌱", label: "開墾蔗園", sub: "蔗根・已萌芽", parent: null },
+  { id: "cane_farmer",              kind: "building", x: STALK_X, y: 790, icon: "🎋", parent: "root_land" },
+  { id: "upg_manual_ox_whip",       kind: "upgrade",  x: 78,      y: 745, icon: "🔪", parent: "cane_farmer", side: "left" },
+  { id: "stone_mill",               kind: "building", x: STALK_X, y: 635, icon: "🐃", parent: "cane_farmer" },
+  { id: "upg_three_oxen_shift",     kind: "upgrade",  x: 314,     y: 590, icon: "⚙️", parent: "stone_mill", side: "right" },
+  { id: "kongming_pots",            kind: "building", x: STALK_X, y: 480, icon: "🔥", parent: "stone_mill" },
+  { id: "upg_fourth_pot_lime",      kind: "upgrade",  x: 78,      y: 435, icon: "🪵", parent: "kongming_pots", side: "left" },
+  { id: "sugar_funnel",             kind: "building", x: STALK_X, y: 325, icon: "🏺", parent: "kongming_pots" },
+  { id: "upg_wet_clay_bleach",      kind: "upgrade",  x: 314,     y: 280, icon: "🧱", parent: "sugar_funnel", side: "right" },
+  { id: "upg_sugar_guild_contract", kind: "upgrade",  x: 78,      y: 280, icon: "📜", parent: "sugar_funnel", side: "left" },
+  // Future stalk growth -> Era 2 & Era 3 五分車鐵道
+  { id: "era2_stub",                kind: "future",   x: STALK_X, y: 175, icon: "🏭", parent: "sugar_funnel" },
+  { id: "era3_stub",                kind: "future",   x: STALK_X, y: 70,  icon: "🚂", parent: "era2_stub" },
 ];
 
+const NODE_BY_ID = Object.fromEntries(CANE_NODES.map((n) => [n.id, n]));
+const ERA1_IDS = ["cane_farmer", "stone_mill", "kongming_pots", "sugar_funnel"];
+const ERA1_UPG_IDS = ["upg_manual_ox_whip", "upg_three_oxen_shift", "upg_fourth_pot_lime", "upg_wet_clay_bleach", "upg_sugar_guild_contract"];
+
 export class TechTreeView {
-  constructor(container, engine, callbacks = {}) {
-    this.container = container;
+  constructor(hostEl, engine, callbacks = {}) {
+    this.hostEl = hostEl;
     this.engine = engine;
     this.cb = callbacks;
-    this.visible = false;
+    this.baseUrl = import.meta.env.BASE_URL || "./";
     this.snap = null;
-    this.seenUnlocked = new Set(["root_land"]);
-    this.freshBranches = new Set();
-    this._holdTimer = null;
-    this._holdInterval = null;
-    this._holdDidRepeat = false;
+    this.visible = true;
+    this.justUnlockedId = null;
+    this.justUnlockedAt = 0;
     this._lastRenderSig = "";
+    this._currentBgStage = -1;
+    this._hintDismissed = false;
+    this._didInitialScroll = false;
 
-    this._buildDom();
+    this._holdTimer = null;
+    this._holdNodeId = null;
+    this._holdCount = 0;
+
+    this._build();
   }
 
-  _buildDom() {
-    this.root = document.createElement("div");
-    this.root.className = "cane-growth-screen";
-    this.root.style.display = "none";
-    this.root.innerHTML =
-      '<div class="cane-scroll-wrap" id="cane-scroll-wrap">' +
-      '  <div class="cane-hint-pill">點擊空白處壓榨甘蔗・購買蔗節往上抽高、抽芽展葉</div>' +
-      '  <div class="cane-stage" id="cane-stage" style="width:' + STAGE_W + 'px;height:' + STAGE_H + 'px">' +
-      '    <svg class="cane-svg" id="cane-svg" viewBox="0 0 ' + STAGE_W + ' ' + STAGE_H + '" width="' + STAGE_W + '" height="' + STAGE_H + '"></svg>' +
-      '    <div class="cane-nodes" id="cane-nodes"></div>' +
-      '  </div>' +
-      '</div>';
-    this.container.appendChild(this.root);
+  _build() {
+    this.el = document.createElement("div");
+    this.el.className = "cane-growth-screen";
+    this.el.id = "cane-growth-screen";
 
-    this.$scrollWrap = this.root.querySelector("#cane-scroll-wrap");
-    this.$stage = this.root.querySelector("#cane-stage");
-    this.$svg = this.root.querySelector("#cane-svg");
-    this.$nodes = this.root.querySelector("#cane-nodes");
+    const bgLayersHtml = [0, 1, 2, 3, 4]
+      .map((i) => `<div class="cane-bg-layer${i === 0 ? " active" : ""}" data-stage="${i}" style="background-image:url(${this.baseUrl}art/cane_bg_stage${i}.webp)"></div>`)
+      .join("");
 
-    // Tap anywhere on empty background presses cane!
-    let pStart = null;
-    this.$scrollWrap.addEventListener("pointerdown", (e) => {
+    this.el.innerHTML = [
+      '<div class="cane-bg-stack" id="cane-bg-stack">' + bgLayersHtml + "</div>",
+      '<div class="cane-ambient-fx">',
+      '  <div class="cane-sunray"></div>',
+      '  <div class="cane-cloud c1"></div>',
+      '  <div class="cane-cloud c2"></div>',
+      '  <div class="cane-egret e1">🕊️</div>',
+      '  <div class="cane-egret e2">🦋</div>',
+      "</div>",
+      '<div class="cane-bg-scrim"></div>',
+      '<div class="cane-hint-pill" id="cane-hint-pill">點擊空白處壓榨甘蔗・長按蔗節可連續抽高</div>',
+      '<div class="cane-scroll-wrap" id="cane-scroll-wrap">',
+      '  <div class="cane-stage" id="cane-stage" style="width:' + STAGE_W + "px;height:" + STAGE_H + 'px;">',
+      '    <svg class="cane-svg" id="cane-svg" viewBox="0 0 ' + STAGE_W + " " + STAGE_H + '" width="' + STAGE_W + '" height="' + STAGE_H + '"></svg>',
+      '    <div class="cane-nodes" id="cane-nodes"></div>',
+      '    <div class="cane-fx-layer" id="cane-fx-layer"></div>',
+      "  </div>",
+      "</div>",
+    ].join("");
+    this.hostEl.appendChild(this.el);
+
+    this.$bgLayers = Array.from(this.el.querySelectorAll(".cane-bg-layer"));
+    this.$hint = this.el.querySelector("#cane-hint-pill");
+    this.$scroll = this.el.querySelector("#cane-scroll-wrap");
+    this.$stage = this.el.querySelector("#cane-stage");
+    this.$svg = this.el.querySelector("#cane-svg");
+    this.$nodes = this.el.querySelector("#cane-nodes");
+    this.$fx = this.el.querySelector("#cane-fx-layer");
+
+    // Auto-fade hint pill after 4.2s so it NEVER clutters or covers nodes
+    setTimeout(() => {
+      if (this.$hint && !this._hintDismissed) {
+        this._hintDismissed = true;
+        this.$hint.classList.add("faded");
+      }
+    }, 4200);
+
+    // Tap anywhere on empty space -> press cane + golden ripple
+    let downX = 0, downY = 0;
+    this.$scroll.addEventListener("pointerdown", (e) => {
+      downX = e.clientX;
+      downY = e.clientY;
+    });
+    this.$scroll.addEventListener("click", (e) => {
       if (e.target.closest(".cane-node")) return;
-      pStart = { x: e.clientX, y: e.clientY };
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 14) return;
+      this._spawnRipple(e.clientX, e.clientY);
+      if (this.cb.onTapAnywhere) this.cb.onTapAnywhere({ x: e.clientX, y: e.clientY });
     });
-    this.$scrollWrap.addEventListener("pointerup", (e) => {
-      if (!pStart) return;
-      const moved = Math.hypot(e.clientX - pStart.x, e.clientY - pStart.y);
-      pStart = null;
-      if (moved < 12 && !e.target.closest(".cane-node")) {
-        this._spawnTapSpark(e.clientX, e.clientY);
-        if (this.cb.onTapAnywhere) this.cb.onTapAnywhere({ x: e.clientX, y: e.clientY });
+
+    // Delegate node click + long-press repeat buy
+    const stopHold = () => {
+      if (this._holdTimer) {
+        clearTimeout(this._holdTimer);
+        this._holdTimer = null;
       }
+      this._holdNodeId = null;
+      this._holdCount = 0;
+    };
+    window.addEventListener("pointerup", stopHold, true);
+    window.addEventListener("pointercancel", stopHold, true);
+    window.addEventListener("blur", stopHold);
+
+    this.$nodes.addEventListener("pointerdown", (e) => {
+      const btn = e.target.closest(".cane-node");
+      if (!btn || btn.classList.contains("silhouette")) return;
+      if (btn.dataset.kind !== "building") return;
+      const id = btn.dataset.id;
+      this._holdNodeId = id;
+      this._holdCount = 0;
+      const schedule = (delay) => {
+        this._holdTimer = setTimeout(() => {
+          if (this._holdNodeId !== id || !this.visible) return;
+          const ok = this._tryBuyBuilding(id, false);
+          if (!ok) { stopHold(); return; }
+          this._holdCount++;
+          const nextDelay = this._holdCount > 6 ? 80 : this._holdCount > 2 ? 150 : 240;
+          schedule(nextDelay);
+        }, delay);
+      };
+      schedule(380);
     });
-  }
 
-  _stopHold() {
-    if (this._holdTimer) { clearTimeout(this._holdTimer); this._holdTimer = null; }
-    if (this._holdInterval) { clearInterval(this._holdInterval); this._holdInterval = null; }
-  }
-
-  _spawnTapSpark(cx, cy) {
-    const sp = document.createElement("div");
-    sp.className = "cane-tap-ripple";
-    sp.style.left = cx + "px";
-    sp.style.top = cy + "px";
-    this.root.appendChild(sp);
-    setTimeout(() => sp.remove(), 460);
-  }
-
-  setVisible(flag) {
-    this.visible = Boolean(flag);
-    this.root.style.display = this.visible ? "block" : "none";
-    if (!this.visible) {
-      this._stopHold();
-    } else if (this.snap) {
-      this._render();
-      requestAnimationFrame(() => this._scrollToFrontier());
-    }
-  }
-
-  hydrate(snap) {
-    this.snap = snap;
-    for (const n of CANE_NODES) {
-      if (this._isNodeOwned(n, snap)) this.seenUnlocked.add(n.id);
-    }
-  }
-
-  _scrollToFrontier() {
-    if (!this.$scrollWrap || !this.snap) return;
-    let targetY = 720;
-    for (const n of CANE_NODES) {
-      if (n.kind === "building" && !this._isNodeOwned(n, this.snap) && this._isParentOwned(n, this.snap)) {
-        targetY = n.y;
-        break;
+    this.$nodes.addEventListener("click", (e) => {
+      const btn = e.target.closest(".cane-node");
+      if (!btn) return;
+      e.stopPropagation();
+      if (this._holdCount > 0) {
+        this._holdCount = 0;
+        return;
       }
-      if (n.kind === "building" && this._isNodeOwned(n, this.snap)) {
-        targetY = Math.min(targetY, n.y);
-      }
-    }
-    const wrapH = this.$scrollWrap.clientHeight || 620;
-    const desired = Math.max(0, targetY - wrapH * 0.52);
-    this.$scrollWrap.scrollTo({ top: desired, behavior: "smooth" });
-  }
-
-  _isNodeOwned(node, snap) {
-    if (!snap) return false;
-    if (node.kind === "root") return true;
-    if (node.kind === "building") {
-      const b = (snap.buildings || []).find((x) => x.id === node.id);
-      return (b?.level || 0) > 0;
-    }
-    if (node.kind === "upgrade") {
-      const u = (snap.upgrades || []).find((x) => x.id === node.id);
-      return Boolean(u?.bought);
-    }
-    return false;
-  }
-
-  _isParentOwned(node, snap) {
-    if (!node.parent) return true;
-    const parent = CANE_NODES.find((x) => x.id === node.parent);
-    return parent ? this._isNodeOwned(parent, snap) : false;
-  }
-
-  _isNodeReqMet(node, snap) {
-    if (!node.reqBuilding) return true;
-    const b = (snap?.buildings || []).find((x) => x.id === node.reqBuilding);
-    return (b?.level || 0) >= (node.reqLv || 1);
-  }
-
-  update(snap) {
-    this.snap = snap;
-    if (!this.visible) return;
-    this._render();
-  }
-
-  _render() {
-    if (!this.snap) return;
-    const snap = this.snap;
-    const silverNow = (snap.resources || []).find((r) => r.id === "silver")?.amount || 0;
-    const sigParts = [];
-    for (const n of CANE_NODES) {
-      if (n.kind === "building") {
-        const b = (snap.buildings || []).find((x) => x.id === n.id);
-        sigParts.push(n.id + ":" + (b?.level || 0) + ":" + (b?.affordable || silverNow >= (b?.cost || 1e99) ? 1 : 0));
-      } else if (n.kind === "upgrade") {
-        const u = (snap.upgrades || []).find((x) => x.id === n.id);
-        sigParts.push(n.id + ":" + (u?.bought ? 2 : (u?.affordable || silverNow >= (u?.cost || 1e99) ? 1 : 0)));
-      }
-    }
-    const sig = sigParts.join("|") + "|" + Array.from(this.freshBranches).join(",");
-    if (sig === this._lastRenderSig && this.$nodes.children.length > 0) return;
-    this._lastRenderSig = sig;
-    const silver = (snap.resources || []).find((r) => r.id === "silver")?.amount || 0;
-
-    // Determine visible joints & leaves (progressive reveal)
-    const visibleMap = new Map();
-    for (const n of CANE_NODES) {
-      const owned = this._isNodeOwned(n, snap);
-      const parentOwned = this._isParentOwned(n, snap);
-      if (owned) {
-        visibleMap.set(n.id, "owned");
-      } else if (parentOwned) {
-        if (n.kind === "future") {
-          if (this._isNodeReqMet(n, snap)) visibleMap.set(n.id, "silhouette");
-        } else if (n.kind === "upgrade") {
-          const uSnap = (snap.upgrades || []).find((x) => x.id === n.id);
-          visibleMap.set(n.id, uSnap ? "available" : "silhouette");
-        } else {
-          visibleMap.set(n.id, "available");
-        }
-      } else if (n.parent && visibleMap.get(n.parent) === "available" && n.kind === "building") {
-        // One hazy silhouette joint ahead on the stalk (name hidden as ???)
-        visibleMap.set(n.id, "silhouette");
-      }
-    }
-
-    // Draw SVG sugarcane stalk segments, horizontal cane rings, railway-track top stub, and curved leaf stems!
-    let svgHtml =
-      '<defs>' +
-      '  <linearGradient id="caneStalkGrad" x1="0%" y1="0%" x2="100%" y2="0%">' +
-      '    <stop offset="0%" stop-color="#3E6B2E" />' +
-      '    <stop offset="45%" stop-color="#87B855" />' +
-      '    <stop offset="100%" stop-color="#4A7A34" />' +
-      '  </linearGradient>' +
-      '  <linearGradient id="caneAvailGrad" x1="0%" y1="0%" x2="100%" y2="0%">' +
-      '    <stop offset="0%" stop-color="#8B6E35" />' +
-      '    <stop offset="50%" stop-color="#E7C268" />' +
-      '    <stop offset="100%" stop-color="#8B6E35" />' +
-      '  </linearGradient>' +
-      '</defs>';
-
-    for (const n of CANE_NODES) {
-      const vis = visibleMap.get(n.id);
-      if (!vis || !n.parent) continue;
-      const p = CANE_NODES.find((x) => x.id === n.parent);
-      if (!p || !visibleMap.has(p.id)) continue;
-
-      const isFresh = this.freshBranches.has(n.id);
-      if (n.kind === "upgrade") {
-        // Curved sugarcane leaf blade sprouting from the parent joint!
-        const dir = n.side === "left" ? -1 : 1;
-        const cpx = p.x + dir * 48;
-        const cpy = p.y - 44;
-        const cls =
-          vis === "owned"
-            ? "cane-leaf-stem owned" + (isFresh ? " cane-unfurl" : "")
-            : "cane-leaf-stem available" + (isFresh ? " cane-unfurl" : "");
-        svgHtml +=
-          '<path class="' + cls + '" d="M ' + p.x + ' ' + (p.y - 6) +
-          ' Q ' + cpx + ' ' + cpy + ' ' + n.x + ' ' + n.y + '" fill="none" />';
-      } else if (n.id === "era3_stub") {
-        // Top of stalk turning into a 5-fen railway line preview!
-        svgHtml +=
-          '<line class="cane-rail-stub" x1="' + (p.x - 7) + '" y1="' + p.y + '" x2="' + (n.x - 7) + '" y2="' + n.y + '" />' +
-          '<line class="cane-rail-stub" x1="' + (p.x + 7) + '" y1="' + p.y + '" x2="' + (n.x + 7) + '" y2="' + n.y + '" />';
-        for (let ty = n.y + 14; ty < p.y - 10; ty += 16) {
-          svgHtml += '<line class="cane-rail-tie" x1="' + (p.x - 13) + '" y1="' + ty + '" x2="' + (p.x + 13) + '" y2="' + ty + '" />';
-        }
-      } else {
-        // Vertical sugarcane internode segment with node wax rings!
-        const segCls =
-          vis === "owned"
-            ? "cane-seg owned" + (isFresh ? " cane-grow-up" : "")
-            : vis === "available"
-            ? "cane-seg available" + (isFresh ? " cane-grow-up" : "")
-            : "cane-seg silhouette";
-        const stroke = vis === "owned" ? "url(#caneStalkGrad)" : vis === "available" ? "url(#caneAvailGrad)" : "rgba(180,210,150,0.22)";
-        svgHtml +=
-          '<line class="' + segCls + '" x1="' + p.x + '" y1="' + p.y + '" x2="' + n.x + '" y2="' + n.y +
-          '" stroke="' + stroke + '" />';
-        // Sugarcane joint ring halfway up the internode
-        if (vis !== "silhouette") {
-          const midY = (p.y + n.y) * 0.5;
-          svgHtml += '<line class="cane-joint-ring" x1="' + (p.x - 11) + '" y1="' + midY + '" x2="' + (p.x + 11) + '" y2="' + midY + '" />';
-        }
-      }
-    }
-    this.$svg.innerHTML = svgHtml;
-
-    // Render interactive cane joint & leaf nodes
-    let nodesHtml = "";
-    for (const n of CANE_NODES) {
-      const vis = visibleMap.get(n.id);
-      if (!vis) continue;
-
-      let title = n.label || "???";
-      let sub = n.sub || "";
-      let badge = "";
-      let affordable = false;
-      let extraCls = vis;
-      if (n.kind === "upgrade") extraCls += " is-leaf";
-      if (n.kind === "building") extraCls += " is-joint";
-
-      if (vis === "silhouette") {
-        title = "???";
-        sub = n.kind === "future" ? "未來的糖業章節" : "繼續抽高蔗節解鎖";
-      } else if (n.kind === "building") {
-        const b = (snap.buildings || []).find((x) => x.id === n.id);
-        title = b?.text?.name || n.id;
-        const lv = b?.level || 0;
-        const cost = b?.cost || 0;
-        affordable = Boolean(b?.affordable) || (silver >= cost && cost > 0);
-        if (lv > 0) {
-          badge = "Lv." + lv;
-          sub = "長按連升 " + formatNumber(cost) + " 銀";
-        } else {
-          sub = "抽節 " + formatNumber(cost) + " 銀";
-        }
-        if (affordable) extraCls += " affordable";
-      } else if (n.kind === "upgrade") {
-        const u = (snap.upgrades || []).find((x) => x.id === n.id);
-        title = u?.text?.name || n.id;
-        const cost = u?.cost || 0;
-        if (u?.bought) {
-          badge = "已展葉";
-          sub = "工藝生效";
-        } else {
-          affordable = Boolean(u?.affordable) || (silver >= cost && cost > 0);
-          sub = formatNumber(cost) + " 銀元";
-          if (affordable) extraCls += " affordable";
-        }
-      }
-
-      if (this.freshBranches.has(n.id)) extraCls += " fresh-pop";
-
-      nodesHtml +=
-        '<button class="cane-node ' + extraCls + '" data-nid="' + n.id + '" data-kind="' + n.kind + '"' +
-        ' style="left:' + n.x + 'px;top:' + n.y + 'px">' +
-        '  <div class="cane-node-orb">' +
-        '    <span class="cane-node-ico">' + (vis === "silhouette" ? "？" : n.icon) + '</span>' +
-        (badge ? '<span class="cane-node-badge">' + badge + '</span>' : '') +
-        '  </div>' +
-        '  <div class="cane-node-lbl">' + title + '</div>' +
-        (sub ? '<div class="cane-node-sub">' + sub + '</div>' : '') +
-        '</button>';
-    }
-    this.$nodes.innerHTML = nodesHtml;
-
-    // Bind tap + long-press repeat buy on nodes!
-    this.$nodes.querySelectorAll(".cane-node").forEach((btn) => {
-      const id = btn.dataset.nid;
-      const kind = btn.dataset.kind;
-
-      btn.addEventListener("pointerdown", (e) => {
-        this._stopHold();
-        this._holdDidRepeat = false;
-        if (kind === "building") {
-          const b = (this.snap?.buildings || []).find((x) => x.id === id);
-          if (b && b.level > 0) {
-            this._holdTimer = setTimeout(() => {
-              this._holdDidRepeat = true;
-              this._tryBuyBuilding(id, false);
-              this._holdInterval = setInterval(() => {
-                if (!this._tryBuyBuilding(id, false)) {
-                  this._stopHold();
-                }
-              }, 130);
-            }, 320);
-          }
-        }
-      });
-
-      const endHold = () => this._stopHold();
-      btn.addEventListener("pointerup", endHold);
-      btn.addEventListener("pointercancel", endHold);
-      btn.addEventListener("pointerleave", endHold);
-
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (this._holdDidRepeat) {
-          this._holdDidRepeat = false;
-          return;
-        }
-        this._handleNodeTap(id, kind, btn, { x: e.clientX, y: e.clientY });
-      });
+      this._handleNodeTap(btn, e);
     });
   }
 
-  _tryBuyBuilding(id, allowFirstUnlockCut = true) {
-    const prevLv = ((this.snap?.buildings || []).find((x) => x.id === id)?.level) || 0;
+  _dismissHint() {
+    if (!this._hintDismissed && this.$hint) {
+      this._hintDismissed = true;
+      this.$hint.classList.add("faded");
+    }
+  }
+
+  _computeBgStage(snap) {
+    const lv = (id) => (snap.buildings || []).find((b) => b.id === id)?.level || 0;
+    const builtCount = ERA1_IDS.filter((id) => lv(id) > 0).length;
+    const boughtUpg = ERA1_UPG_IDS.filter((id) => (snap.upgrades || []).find((u) => u.id === id && u.bought)).length;
+    if (builtCount >= 4) return 4;
+    if (builtCount >= 3 || (builtCount >= 2 && boughtUpg >= 2)) return 3;
+    if (builtCount >= 2) return 2;
+    if (builtCount >= 1 || boughtUpg >= 1) return 1;
+    return 0;
+  }
+
+  _updateBackgroundStage(stage) {
+    if (stage === this._currentBgStage) return;
+    const prev = this._currentBgStage;
+    this._currentBgStage = stage;
+    this.$bgLayers.forEach((layer, idx) => {
+      const active = idx === stage;
+      layer.classList.toggle("active", active);
+      if (active && prev >= 0 && stage > prev) {
+        layer.classList.remove("growing-in");
+        void layer.offsetWidth;
+        layer.classList.add("growing-in");
+      }
+    });
+  }
+
+  _spawnRipple(clientX, clientY) {
+    const rect = this.$stage.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    const r = document.createElement("div");
+    r.className = "cane-ripple";
+    r.style.left = x + "px";
+    r.style.top = y + "px";
+    this.$fx.appendChild(r);
+    setTimeout(() => r.remove(), 520);
+  }
+
+  _spawnGrowthSparkles(nodeId) {
+    const n = NODE_BY_ID[nodeId];
+    if (!n) return;
+    for (let i = 0; i < 10; i++) {
+      const p = document.createElement("div");
+      p.className = "cane-spark";
+      const ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.3;
+      const dist = 34 + Math.random() * 38;
+      p.style.left = n.x + "px";
+      p.style.top = n.y + "px";
+      p.style.setProperty("--dx", Math.round(Math.cos(ang) * dist) + "px");
+      p.style.setProperty("--dy", Math.round(Math.sin(ang) * dist - 14) + "px");
+      this.$fx.appendChild(p);
+      setTimeout(() => p.remove(), 680);
+    }
+  }
+
+  _tryBuyBuilding(id, allowCutToScene) {
+    const b = (this.snap?.buildings || []).find((x) => x.id === id);
+    if (!b || !b.affordable) return false;
+    const wasLocked = b.level === 0;
     const res = this.engine.buyBuilding(id);
-    const ok = typeof res === "boolean" ? res : Boolean(res && res.ok);
-    if (!ok) return false;
-    const nextSnap = this.engine.getSnapshot();
-    const isFirst = prevLv === 0;
-    if (isFirst) this._markNewlyRevealedChildren(id);
-    this.update(nextSnap);
-    if (this.cb.onPurchase) {
-      this.cb.onPurchase({ kind: "building", id, firstUnlock: allowFirstUnlockCut && isFirst, snap: nextSnap });
+    if (!res.ok) return false;
+    this._dismissHint();
+    this.justUnlockedId = id;
+    this.justUnlockedAt = performance.now();
+    this._spawnGrowthSparkles(id);
+    if (this.cb.onBuildingBought) {
+      this.cb.onBuildingBought(id, { firstUnlock: wasLocked && allowCutToScene, newLevel: res.level });
     }
     return true;
   }
 
-  _handleNodeTap(id, kind, btn, pos) {
+  _handleNodeTap(btn, e) {
+    const id = btn.dataset.id;
+    const kind = btn.dataset.kind;
     if (btn.classList.contains("silhouette") || kind === "future" || kind === "root") {
-      // Tapping non-buyable / root / future nodes still presses cane!
-      this._spawnTapSpark(pos.x, pos.y);
-      if (this.cb.onTapAnywhere) this.cb.onTapAnywhere(pos);
+      this._spawnRipple(e.clientX, e.clientY);
+      if (this.cb.onTapAnywhere) this.cb.onTapAnywhere({ x: e.clientX, y: e.clientY });
       return;
     }
 
     if (kind === "building") {
       if (!this._tryBuyBuilding(id, true)) {
-        // Not enough silver -> still press cane instead of blocking with a dead-end toast!
-        this._spawnTapSpark(pos.x, pos.y);
-        if (this.cb.onTapAnywhere) this.cb.onTapAnywhere(pos);
+        this._spawnRipple(e.clientX, e.clientY);
+        if (this.cb.onTapAnywhere) this.cb.onTapAnywhere({ x: e.clientX, y: e.clientY });
       }
       return;
     }
 
     if (kind === "upgrade") {
       const u = (this.snap?.upgrades || []).find((x) => x.id === id);
-      if (u?.bought) {
-        this._spawnTapSpark(pos.x, pos.y);
-        if (this.cb.onTapAnywhere) this.cb.onTapAnywhere(pos);
+      if (!u || u.bought || !u.affordable) {
+        this._spawnRipple(e.clientX, e.clientY);
+        if (this.cb.onTapAnywhere) this.cb.onTapAnywhere({ x: e.clientX, y: e.clientY });
         return;
       }
       const res = this.engine.buyUpgrade(id);
-      const ok = typeof res === "boolean" ? res : Boolean(res && res.ok);
-      if (ok) {
-        const nextSnap = this.engine.getSnapshot();
-        this.freshBranches.add(id);
-        setTimeout(() => this.freshBranches.delete(id), 900);
-        this.update(nextSnap);
-        if (this.cb.onPurchase) {
-          this.cb.onPurchase({ kind: "upgrade", id, firstUnlock: true, snap: nextSnap });
-        }
-      } else {
-        // Unaffordable -> still press cane!
-        this._spawnTapSpark(pos.x, pos.y);
-        if (this.cb.onTapAnywhere) this.cb.onTapAnywhere(pos);
+      if (res.ok) {
+        this._dismissHint();
+        this.justUnlockedId = id;
+        this.justUnlockedAt = performance.now();
+        this._spawnGrowthSparkles(id);
+        if (this.cb.onUpgradeBought) this.cb.onUpgradeBought(id);
       }
     }
   }
 
-  _markNewlyRevealedChildren(parentId) {
+  setVisible(v) {
+    this.visible = Boolean(v);
+    this.el.classList.toggle("hidden", !this.visible);
+    if (this.visible) {
+      requestAnimationFrame(() => this.centerOnActiveNode(true));
+    }
+  }
+
+  centerOnActiveNode(instant = false) {
+    if (!this.$scroll || !this.snap) return;
+    const bMap = new Map((this.snap.buildings || []).map((b) => [b.id, b]));
+    // Scroll to the next affordable or next-to-unlock building node so it sits cleanly in the middle safe band!
+    let targetNode = CANE_NODES.find((n) => n.kind === "building" && bMap.get(n.id)?.affordable);
+    if (!targetNode) {
+      targetNode = CANE_NODES.find((n) => n.kind === "building" && (bMap.get(n.id)?.level || 0) === 0);
+    }
+    if (!targetNode) targetNode = NODE_BY_ID.sugar_funnel;
+    const viewH = this.$scroll.clientHeight || 640;
+    // Account for top padding (205px)
+    const desiredTop = Math.max(0, (targetNode.y + 205) - viewH * 0.54);
+    this.$scroll.scrollTo({ top: desiredTop, behavior: instant ? "auto" : "smooth" });
+  }
+
+  update(snap) {
+    this.snap = snap;
+    const stage = this._computeBgStage(snap);
+    this._updateBackgroundStage(stage);
+    this._render(snap);
+    if (!this._didInitialScroll && this.visible) {
+      this._didInitialScroll = true;
+      requestAnimationFrame(() => this.centerOnActiveNode(true));
+    }
+  }
+
+  _render(snap) {
+    const bMap = new Map((snap.buildings || []).map((b) => [b.id, b]));
+    const uMap = new Map((snap.upgrades || []).map((u) => [u.id, u]));
+
+    const visibleMap = new Map();
+    const isNodeOwned = (id) => {
+      if (id === "root_land") return true;
+      const b = bMap.get(id);
+      if (b) return b.level > 0;
+      const u = uMap.get(id);
+      if (u) return Boolean(u.bought);
+      return false;
+    };
+
     for (const n of CANE_NODES) {
-      if (n.parent === parentId) {
-        this.freshBranches.add(n.id);
-        setTimeout(() => this.freshBranches.delete(n.id), 1200);
+      if (n.kind === "root") {
+        visibleMap.set(n.id, "owned");
+      } else if (n.kind === "future") {
+        const parentOwned = isNodeOwned(n.parent);
+        visibleMap.set(n.id, parentOwned ? "silhouette" : "hidden");
+      } else if (isNodeOwned(n.id)) {
+        visibleMap.set(n.id, "owned");
+      } else if (n.parent && isNodeOwned(n.parent)) {
+        if (n.kind === "upgrade") {
+          visibleMap.set(n.id, uMap.get(n.id) ? "available" : "silhouette");
+        } else {
+          visibleMap.set(n.id, "available");
+        }
+      } else {
+        const parentNode = NODE_BY_ID[n.parent];
+        if (parentNode && parentNode.parent && isNodeOwned(parentNode.parent) && n.kind === "building") {
+          visibleMap.set(n.id, "silhouette");
+        } else {
+          visibleMap.set(n.id, "hidden");
+        }
       }
     }
+
+    const sigParts = [this.justUnlockedId && performance.now() - this.justUnlockedAt < 900 ? this.justUnlockedId : ""];
+    for (const n of CANE_NODES) {
+      const st = visibleMap.get(n.id) || "hidden";
+      const b = bMap.get(n.id);
+      const u = uMap.get(n.id);
+      sigParts.push(
+        n.id + ":" + st + ":" +
+        (b ? b.level + ":" + Math.round(b.cost) + ":" + (b.affordable ? 1 : 0) : "") +
+        (u ? (u.bought ? 1 : 0) + ":" + Math.round(u.cost) + ":" + (u.affordable ? 1 : 0) : "")
+      );
+    }
+    const sig = sigParts.join("|");
+    if (sig === this._lastRenderSig && this.$nodes.children.length > 0) return;
+    this._lastRenderSig = sig;
+
+    // 1. Paint REAL botanical sugarcane stalk & curved cane leaves in SVG
+    const svgParts = [
+      "<defs>",
+      '  <linearGradient id="stalkLive" x1="0%" y1="0%" x2="100%" y2="0%">',
+      '    <stop offset="0%" stop-color="#3c6e26"/>',
+      '    <stop offset="28%" stop-color="#7ec449"/>',
+      '    <stop offset="52%" stop-color="#c9ee7c"/>',
+      '    <stop offset="78%" stop-color="#5da337"/>',
+      '    <stop offset="100%" stop-color="#2c531b"/>',
+      "  </linearGradient>",
+      '  <linearGradient id="stalkBud" x1="0%" y1="0%" x2="100%" y2="0%">',
+      '    <stop offset="0%" stop-color="#6b8032"/>',
+      '    <stop offset="45%" stop-color="#d4e67b"/>',
+      '    <stop offset="100%" stop-color="#526a26"/>',
+      "  </linearGradient>",
+      '  <linearGradient id="stalkHazy" x1="0%" y1="0%" x2="100%" y2="0%">',
+      '    <stop offset="0%" stop-color="rgba(165,205,125,0.22)"/>',
+      '    <stop offset="50%" stop-color="rgba(225,248,185,0.34)"/>',
+      '    <stop offset="100%" stop-color="rgba(130,175,95,0.20)"/>',
+      "  </linearGradient>",
+      '  <linearGradient id="leafLiveL" x1="100%" y1="50%" x2="0%" y2="20%">',
+      '    <stop offset="0%" stop-color="#4e8a2e"/>',
+      '    <stop offset="55%" stop-color="#8fd14f"/>',
+      '    <stop offset="100%" stop-color="#cde97b"/>',
+      "  </linearGradient>",
+      '  <linearGradient id="leafLiveR" x1="0%" y1="50%" x2="100%" y2="20%">',
+      '    <stop offset="0%" stop-color="#4e8a2e"/>',
+      '    <stop offset="55%" stop-color="#8fd14f"/>',
+      '    <stop offset="100%" stop-color="#cde97b"/>',
+      "  </linearGradient>",
+      '  <filter id="stalkShadow" x="-25%" y="-10%" width="150%" height="120%">',
+      '    <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="rgba(20,30,12,0.52)"/>',
+      "  </filter>",
+      "</defs>",
+    ];
+
+    for (const n of CANE_NODES) {
+      if (!n.parent) continue;
+      const st = visibleMap.get(n.id);
+      if (st === "hidden") continue;
+      const p = NODE_BY_ID[n.parent];
+      const isFresh = this.justUnlockedId === n.id && performance.now() - this.justUnlockedAt < 1000;
+
+      if (n.kind === "upgrade") {
+        // Painted curved sugarcane leaf blade unfurling from parent joint!
+        const dir = n.side === "left" ? -1 : 1;
+        const sx = p.x + dir * 20;
+        const sy = p.y - 6;
+        const ex = n.x - dir * 18;
+        const ey = n.y + 6;
+        const c1x = sx + dir * 40;
+        const c1y = sy - 34;
+        const c2x = sx + dir * 48;
+        const c2y = sy + 6;
+        const fill = st === "owned" ? (dir < 0 ? "url(#leafLiveL)" : "url(#leafLiveR)") : st === "available" ? "rgba(182,226,112,0.72)" : "rgba(195,222,158,0.25)";
+        const stroke = st === "owned" ? "#2e5c1a" : "rgba(255,244,195,0.55)";
+        svgParts.push(
+          '<g class="cane-leaf-group' + (isFresh ? " cane-leaf-unfurl" : "") + '" filter="url(#stalkShadow)">' +
+          '<path d="M ' + sx + " " + sy + " Q " + c1x + " " + c1y + " " + ex + " " + ey + " Q " + c2x + " " + c2y + " " + sx + " " + (sy + 11) + ' Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.5"/>' +
+          '<path d="M ' + sx + " " + (sy + 4) + " Q " + (sx + dir * 42) + " " + (sy - 14) + " " + ex + " " + ey + '" fill="none" stroke="rgba(245,255,212,0.68)" stroke-width="1.4" stroke-linecap="round"/>' +
+          "</g>"
+        );
+      } else if (n.kind === "future" && n.id === "era3_stub") {
+        // Future Era-3 五分車 narrow-gauge railway stub sprouting from top of cane!
+        svgParts.push('<line x1="' + (STALK_X - 10) + '" y1="' + p.y + '" x2="' + (STALK_X - 10) + '" y2="' + n.y + '" class="cane-rail-stub" />');
+        svgParts.push('<line x1="' + (STALK_X + 10) + '" y1="' + p.y + '" x2="' + (STALK_X + 10) + '" y2="' + n.y + '" class="cane-rail-stub" />');
+        for (let ty = n.y + 18; ty < p.y - 12; ty += 16) {
+          svgParts.push('<line x1="' + (STALK_X - 15) + '" y1="' + ty + '" x2="' + (STALK_X + 15) + '" y2="' + ty + '" class="cane-rail-tie" />');
+        }
+      } else {
+        // REAL painted sugarcane internode cylinder with specular highlight & fibrous joint rings!
+        const topY = n.y;
+        const botY = p.y;
+        const segH = Math.max(20, botY - topY);
+        const w = st === "owned" ? 26 : st === "available" ? 22 : 18;
+        const fill = st === "owned" ? "url(#stalkLive)" : st === "available" ? "url(#stalkBud)" : "url(#stalkHazy)";
+        const stroke = st === "owned" ? "#294a17" : st === "available" ? "rgba(255,235,148,0.72)" : "rgba(218,242,188,0.32)";
+        const midY = (topY + botY) * 0.5;
+        svgParts.push(
+          '<g class="cane-internode' + (isFresh ? " cane-seg-grow" : "") + '" filter="url(#stalkShadow)">' +
+          '<rect x="' + (STALK_X - w * 0.5) + '" y="' + topY + '" width="' + w + '" height="' + segH + '" rx="8" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.6"/>' +
+          (st !== "silhouette"
+            ? '<line x1="' + (STALK_X - w * 0.14) + '" y1="' + (topY + 14) + '" x2="' + (STALK_X - w * 0.14) + '" y2="' + (botY - 14) + '" stroke="rgba(255,255,228,0.52)" stroke-width="3.2" stroke-linecap="round"/>'
+            : "") +
+          // Fibrous sugarcane node rings
+          '<ellipse cx="' + STALK_X + '" cy="' + midY + '" rx="' + (w * 0.58) + '" ry="4.5" fill="' + (st === "owned" ? "#d9ec9b" : "rgba(232,246,192,0.55)") + '" stroke="' + stroke + '" stroke-width="1.2"/>' +
+          '<ellipse cx="' + STALK_X + '" cy="' + (botY - 26) + '" rx="' + (w * 0.56) + '" ry="4" fill="' + (st === "owned" ? "#c9df84" : "rgba(220,238,180,0.45)") + '" stroke="' + stroke + '" stroke-width="1"/>' +
+          "</g>"
+        );
+      }
+    }
+    this.$svg.innerHTML = svgParts.join("");
+
+    // 2. Render joint badges & painted leaf cards
+    const htmlParts = [];
+    for (const n of CANE_NODES) {
+      const st = visibleMap.get(n.id);
+      if (st === "hidden") continue;
+
+      let title = "???";
+      let sub = "繼續抽高蔗節解鎖";
+      let priceTxt = "";
+      let affordable = false;
+      let owned = st === "owned";
+      let levelBadge = "";
+
+      if (n.kind === "root") {
+        title = n.label;
+        sub = n.sub;
+        owned = true;
+      } else if (n.kind === "future") {
+        title = "???";
+        sub = n.id === "era2_stub" ? "第二時代・未解鎖" : "五分車鐵道・未解鎖";
+      } else if (n.kind === "building") {
+        const b = bMap.get(n.id);
+        if (st === "silhouette") {
+          title = "???";
+          sub = "上一蔗節成熟後現形";
+        } else if (b) {
+          title = b.text?.name || n.id;
+          affordable = b.affordable;
+          priceTxt = formatNumber(b.cost) + " 銀";
+          if (b.level > 0) {
+            levelBadge = "Lv." + b.level;
+            sub = "+" + formatNumber(b.prodPerSec) + "/秒";
+          } else {
+            sub = "抽高新蔗節";
+          }
+        }
+      } else if (n.kind === "upgrade") {
+        const u = uMap.get(n.id);
+        if (st === "silhouette") {
+          title = "???";
+          sub = "新芽醞釀中";
+        } else if (u) {
+          title = u.text?.name || n.id;
+          affordable = u.affordable && !u.bought;
+          owned = Boolean(u.bought);
+          priceTxt = owned ? "已展葉" : formatNumber(u.cost) + " 銀";
+          sub = owned ? "葉脈生效" : "工藝蔗葉";
+        }
+      }
+
+      const isFresh = this.justUnlockedId === n.id && performance.now() - this.justUnlockedAt < 900;
+      const cls = [
+        "cane-node",
+        "kind-" + n.kind,
+        n.side ? "side-" + n.side : "",
+        st,
+        owned ? "owned" : "",
+        affordable ? "affordable" : "",
+        isFresh ? "fresh-pop" : "",
+      ].filter(Boolean).join(" ");
+
+      htmlParts.push(
+        '<button type="button" class="' + cls + '" data-id="' + n.id + '" data-kind="' + n.kind + '" style="left:' + n.x + "px;top:" + n.y + 'px;">' +
+          '<div class="cane-orb">' +
+            '<span class="cane-icon">' + (st === "silhouette" ? "？" : n.icon) + "</span>" +
+            (levelBadge ? '<span class="cane-lv">' + levelBadge + "</span>" : "") +
+          "</div>" +
+          '<div class="cane-label">' +
+            '<div class="cane-title">' + title + "</div>" +
+            '<div class="cane-sub">' + sub + "</div>" +
+            (priceTxt ? '<div class="cane-price">' + priceTxt + "</div>" : "") +
+          "</div>" +
+        "</button>"
+      );
+    }
+    this.$nodes.innerHTML = htmlParts.join("");
   }
 }

@@ -218,5 +218,45 @@
     "anchorY": 215,
     "nativeFacing": 1,
     "contentRatio": 0.89
+  },
+  "farmer_walk_life": {
+    "file": "sprites/farmer_walk_life.webp",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "cellW": 220,
+    "cellH": 220,
+    "fps": 6,
+    "contentRatio": 0.897
+  },
+  "master_walk_lantern": {
+    "file": "sprites/master_walk_lantern.webp",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "cellW": 220,
+    "cellH": 220,
+    "fps": 6,
+    "contentRatio": 0.9
+  },
+  "farmer_sweeping": {
+    "file": "sprites/farmer_sweeping.webp",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "cellW": 220,
+    "cellH": 220,
+    "fps": 6,
+    "contentRatio": 0.857
+  },
+  "master_tea_rest": {
+    "file": "sprites/master_tea_rest.webp",
+    "cols": 4,
+    "rows": 4,
+    "frames": 16,
+    "cellW": 220,
+    "cellH": 220,
+    "fps": 5,
+    "contentRatio": 0.9
   }
 }

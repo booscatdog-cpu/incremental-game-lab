@@ -211,6 +211,8 @@ export class SugarWorld25D {
     const assetList = [
       ["era1_base", "art/era1_base.webp"],
       ["era1_empty_base", "art/era1_empty_base.webp"],
+      ["era1_stage1_mill", "art/era1_stage1_mill.webp"],
+      ["era1_stage2_mill_pots", "art/era1_stage2_mill_pots.webp"],
       ["empty_stone_mill", "art/empty_stone_mill.webp"],
       ["empty_kongming_pots", "art/empty_kongming_pots.webp"],
       ["empty_sugar_funnel", "art/empty_sugar_funnel.webp"],
@@ -286,6 +288,22 @@ export class SugarWorld25D {
     }
 
     this._swayCache = {};
+    this._activePointers = new Map();
+    this._pinchState = null;
+    this._panVelX = 0;
+    this._panVelY = 0;
+    this._lastTapTs = 0;
+    this._lastTapX = 0;
+    this._lastTapY = 0;
+    this._prevStageKey = null;
+    this._stageFade = 1;
+    this._dailyWorkers = {
+      farmer:        { x: 386, y: 1106, facing: 1, alpha: 1, wpIdx: 0, wait: 0, actTimer: 0, mode: "idle" },
+      driver:        { x: 430, y: 1035, facing: 1, alpha: 1, wpIdx: 0, wait: 0, actTimer: 0, mode: "idle" },
+      master:        { x: 578, y: 1074, facing: -1, alpha: 1, wpIdx: 0, wait: 0, actTimer: 0, mode: "idle" },
+      funnel_worker: { x: 682, y: 746, facing: 1, alpha: 1, wpIdx: 0, wait: 0, actTimer: 0, mode: "idle" },
+    };
+    this._lanternPos = { x: 578, y: 1074, active: false };
     this.resize();
     this._bindEvents();
     this.ready = true;
@@ -337,9 +355,29 @@ export class SugarWorld25D {
     return null;
   }
 
+  _clampCam(x, y, zoom) {
+    const z = Math.max(1.0, Math.min(2.35, zoom));
+    const baseS = this._getBaseScale();
+    const halfVisW = (this.viewW / (baseS * z)) * 0.5;
+    const halfVisH = (this.viewH / (baseS * z)) * 0.5;
+    const minX = Math.min(SCENE_W * 0.5, Math.max(0, halfVisW));
+    const maxX = Math.max(SCENE_W * 0.5, Math.min(SCENE_W, SCENE_W - halfVisW));
+    const minY = Math.min(SCENE_H * 0.5, Math.max(0, halfVisH));
+    const maxY = Math.max(SCENE_H * 0.5, Math.min(SCENE_H, SCENE_H - halfVisH));
+    return {
+      x: Math.max(minX, Math.min(maxX, x)),
+      y: Math.max(minY, Math.min(maxY, y)),
+      zoom: z,
+    };
+  }
+
   _bindEvents() {
     window.addEventListener("resize", () => this.resize());
-    const cancelAll = () => this.cancelPointerHold();
+    const cancelAll = () => {
+      this.cancelPointerHold();
+      this._activePointers.clear();
+      this._pinchState = null;
+    };
     window.addEventListener("blur", cancelAll);
     document.addEventListener("visibilitychange", () => { if (document.hidden) cancelAll(); });
 
@@ -351,9 +389,39 @@ export class SugarWorld25D {
       this.pointer.holdProgress = 0;
     };
 
+    const startPinchIfReady = () => {
+      if (this._activePointers.size === 2) {
+        clearHold();
+        this.pointer.active = false;
+        this.pointer.moved = true;
+        const pts = Array.from(this._activePointers.values());
+        const dist = Math.max(20, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+        const midX = (pts[0].x + pts[1].x) * 0.5;
+        const midY = (pts[0].y + pts[1].y) * 0.5;
+        const sceneMid = this.screenToScene(midX, midY);
+        this._pinchState = {
+          startDist: dist,
+          startZoom: this.camTarget.zoom,
+          sceneMidX: sceneMid.x,
+          sceneMidY: sceneMid.y,
+        };
+        this._panVelX = 0;
+        this._panVelY = 0;
+      }
+    };
+
     this.canvas.addEventListener("pointerdown", (e) => {
       if (e.button !== undefined && e.button !== 0) return;
-      this.canvas.setPointerCapture(e.pointerId);
+      try { this.canvas.setPointerCapture(e.pointerId); } catch {}
+      this._activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      this._panVelX = 0;
+      this._panVelY = 0;
+
+      if (this._activePointers.size >= 2) {
+        startPinchIfReady();
+        return;
+      }
+
       const pt = this.screenToScene(e.clientX, e.clientY);
       const hit = this._hitTestBuilding(pt.x, pt.y);
 
@@ -371,7 +439,7 @@ export class SugarWorld25D {
 
       if (hit) {
         this.pointer.timer = setTimeout(() => {
-          if (this.pointer.active && !this.pointer.moved && this.pointer.hitBuilding) {
+          if (this.pointer.active && !this.pointer.moved && this.pointer.hitBuilding && this._activePointers.size === 1) {
             this.pointer.longPressTriggered = true;
             this.pointer.holdProgress = 0;
             this.pulseBuilding(hit.id);
@@ -379,30 +447,61 @@ export class SugarWorld25D {
               this.cb.onBuildingLongPress(hit.id, { x: this.pointer.lastX, y: this.pointer.lastY });
             }
           }
-        }, 380);
+        }, 400);
       }
     });
 
     this.canvas.addEventListener("pointermove", (e) => {
+      if (this._activePointers.has(e.pointerId)) {
+        this._activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+
+      // Two-finger pinch zoom anchored on pinch midpoint!
+      if (this._activePointers.size >= 2 && this._pinchState) {
+        const pts = Array.from(this._activePointers.values());
+        const dist = Math.max(20, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+        const midX = (pts[0].x + pts[1].x) * 0.5;
+        const midY = (pts[0].y + pts[1].y) * 0.5;
+        const nextZoom = Math.max(1.0, Math.min(2.35, this._pinchState.startZoom * (dist / this._pinchState.startDist)));
+        const rect = this.canvas.getBoundingClientRect();
+        const sx = midX - rect.left;
+        const sy = midY - rect.top;
+        const s = this._getBaseScale() * nextZoom;
+        const targetX = this._pinchState.sceneMidX - (sx - this.viewW * 0.5) / s;
+        const targetY = this._pinchState.sceneMidY - (sy - this.viewH * 0.5) / s;
+        const clamped = this._clampCam(targetX, targetY, nextZoom);
+        this.camTarget.zoom = clamped.zoom;
+        this.camTarget.x = clamped.x;
+        this.camTarget.y = clamped.y;
+        return;
+      }
+
       if (!this.pointer.active || e.pointerId !== this.pointer.id) return;
       const dx = e.clientX - this.pointer.startX;
       const dy = e.clientY - this.pointer.startY;
-      if (Math.hypot(dx, dy) > 12) {
+      if (Math.hypot(dx, dy) > 10) {
         this.pointer.moved = true;
         clearHold();
       }
-      if (this.pointer.moved && this.camTarget.zoom > 1.02) {
+      if (this.pointer.moved) {
         const s = this._getBaseScale() * this.cam.zoom;
         const stepX = (e.clientX - this.pointer.lastX) / s;
         const stepY = (e.clientY - this.pointer.lastY) / s;
-        this.camTarget.x = Math.max(160, Math.min(SCENE_W - 160, this.camTarget.x - stepX));
-        this.camTarget.y = Math.max(220, Math.min(SCENE_H - 220, this.camTarget.y - stepY));
+        const clamped = this._clampCam(this.camTarget.x - stepX, this.camTarget.y - stepY, this.camTarget.zoom);
+        this.camTarget.x = clamped.x;
+        this.camTarget.y = clamped.y;
+        this._panVelX = -stepX * 0.72;
+        this._panVelY = -stepY * 0.72;
       }
       this.pointer.lastX = e.clientX;
       this.pointer.lastY = e.clientY;
     });
 
     const onEnd = (e) => {
+      this._activePointers.delete(e.pointerId);
+      if (this._activePointers.size < 2) {
+        this._pinchState = null;
+      }
       if (!this.pointer.active || e.pointerId !== this.pointer.id) return;
       clearHold();
       const wasMoved = this.pointer.moved;
@@ -413,6 +512,25 @@ export class SugarWorld25D {
 
       if (wasMoved || wasLong) return;
 
+      // Double-tap to zoom in (1.75x) or reset (1.0x)!
+      const now = performance.now();
+      if (now - this._lastTapTs < 300 && Math.hypot(e.clientX - this._lastTapX, e.clientY - this._lastTapY) < 34) {
+        this._lastTapTs = 0;
+        if (this.camTarget.zoom > 1.18) {
+          this.resetCamera();
+        } else {
+          const pt = this.screenToScene(e.clientX, e.clientY);
+          const clamped = this._clampCam(pt.x, pt.y, 1.75);
+          this.camTarget.x = clamped.x;
+          this.camTarget.y = clamped.y;
+          this.camTarget.zoom = clamped.zoom;
+        }
+        return;
+      }
+      this._lastTapTs = now;
+      this._lastTapX = e.clientX;
+      this._lastTapY = e.clientY;
+
       const pt = this.screenToScene(e.clientX, e.clientY);
       if (hit && this.currentEra === 1) {
         this.pulseBuilding(hit.id);
@@ -420,17 +538,36 @@ export class SugarWorld25D {
         if (this.cb.onBuildingTap) {
           this.cb.onBuildingTap(hit.id, { x: e.clientX, y: e.clientY });
         }
-      } else if (this.currentEra === 1) {
-        this.spawnTapRipple(pt.x, pt.y);
-        this.cartBounce = 1.0;
+      } else {
+        this.selectedBuilding = null;
+        this.spawnTapRipple(pt.x, pt.y, "#FFE082");
+        this.triggerWorkBoost(4.5);
         if (this.cb.onManualPress) {
-          this.cb.onManualPress({ x: e.clientX, y: e.clientY });
+          this.cb.onManualPress({ x: e.clientX, y: e.clientY, sceneX: pt.x, sceneY: pt.y });
         }
       }
     };
 
     this.canvas.addEventListener("pointerup", onEnd);
     this.canvas.addEventListener("pointercancel", onEnd);
+
+    // Desktop mouse wheel zoom centered on cursor
+    this.canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+      const nextZoom = Math.max(1.0, Math.min(2.35, this.camTarget.zoom * factor));
+      const scenePt = this.screenToScene(e.clientX, e.clientY);
+      const rect = this.canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      const s = this._getBaseScale() * nextZoom;
+      const targetX = scenePt.x - (sx - this.viewW * 0.5) / s;
+      const targetY = scenePt.y - (sy - this.viewH * 0.5) / s;
+      const clamped = this._clampCam(targetX, targetY, nextZoom);
+      this.camTarget.zoom = clamped.zoom;
+      this.camTarget.x = clamped.x;
+      this.camTarget.y = clamped.y;
+    }, { passive: false });
   }
 
   cancelPointerHold() {
@@ -827,35 +964,38 @@ export class SugarWorld25D {
   }
 
   _renderEra1(ctx) {
-    // 1. Base illustration with progressive empty-lot concealment & rising-from-foundation reveal!
-    ctx.drawImage(this.images.era1_base, 0, 0, SCENE_W, SCENE_H);
+    // 1. WHOLE seamless full-scene base art per unlock stage (ZERO mask cuts, ZERO clipped roofs/chimneys!)
+    const hasMill = (this.buildingLevels.stone_mill || 0) > 0;
+    const hasPots = (this.buildingLevels.kongming_pots || 0) > 0;
+    const hasFunnel = (this.buildingLevels.sugar_funnel || 0) > 0;
+    let stageKey = "era1_empty_base";
+    if (hasMill && hasPots && hasFunnel) stageKey = "era1_base";
+    else if (hasMill && hasPots) stageKey = "era1_stage2_mill_pots";
+    else if (hasMill) stageKey = "era1_stage1_mill";
 
-    const lotBoxes = {
-      stone_mill:    { x: 0,   y: 345, w: 650, h: 665, key: "empty_stone_mill" },
-      kongming_pots: { x: 430, y: 665, w: 470, h: 495, key: "empty_kongming_pots" },
-      sugar_funnel:  { x: 535, y: 405, w: 365, h: 365, key: "empty_sugar_funnel" },
-    };
-    for (const [bid, box] of Object.entries(lotBoxes)) {
-      const lv = this.buildingLevels[bid] || 0;
-      const empImg = this.images[box.key];
-      if (!empImg) continue;
-      if (lv <= 0) {
-        ctx.drawImage(empImg, box.x, box.y, box.w, box.h);
-      } else if (this.revealAnims[bid]) {
-        const p = Math.min(1, this.revealAnims[bid].t);
-        const ease = 1 - Math.pow(1 - p, 3);
-        ctx.drawImage(empImg, box.x, box.y, box.w, box.h);
-        const riseH = Math.max(2, box.h * ease);
-        const sy = box.y + (box.h - riseH);
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(box.x, sy, box.w, riseH);
-        ctx.clip();
-        const bounceDy = Math.sin(p * Math.PI) * -10 * (1 - p);
-        ctx.drawImage(this.images.era1_base, box.x, box.y, box.w, box.h, box.x, box.y + bounceDy, box.w, box.h);
-        ctx.restore();
-      }
+    if (this._prevStageKey && this._prevStageKey !== stageKey) {
+      this._fadeFromKey = this._prevStageKey;
+      this._stageFade = 0;
     }
+    this._prevStageKey = stageKey;
+
+    const curBase = this.images[stageKey] || this.images.era1_base;
+    if (this._stageFade < 1 && this._fadeFromKey && this.images[this._fadeFromKey]) {
+      ctx.drawImage(this.images[this._fadeFromKey], 0, 0, SCENE_W, SCENE_H);
+      ctx.save();
+      ctx.globalAlpha = this._stageFade;
+      ctx.drawImage(curBase, 0, 0, SCENE_W, SCENE_H);
+      ctx.restore();
+    } else {
+      ctx.drawImage(curBase, 0, 0, SCENE_W, SCENE_H);
+    }
+
+    // Subtle atmospheric perspective haze on distant horizon/mountains for rich spatial depth
+    const hazeGrad = ctx.createLinearGradient(0, 120, 0, 440);
+    hazeGrad.addColorStop(0, this.timeOfDay === "night" ? "rgba(28, 40, 78, 0.24)" : "rgba(255, 240, 205, 0.16)");
+    hazeGrad.addColorStop(1, "rgba(255, 240, 205, 0)");
+    ctx.fillStyle = hazeGrad;
+    ctx.fillRect(0, 120, SCENE_W, 320);
 
     // 2. Feathered upgraded building patches (fade in smoothly at Lv.5+)
     for (const h of BUILDING_HOTSPOTS) {
@@ -1049,33 +1189,27 @@ export class SugarWorld25D {
 
   _renderMillAndBuffaloes(ctx) {
     const millLv = this.buildingLevels.stone_mill || 0;
-    if (millLv <= 0) return; // Hidden until 花崗岩石車 is unlocked!
+    if (millLv <= 0) return;
 
-    const cx = 340;
-    const cy = 922;
-    const rx = 58;
-    const ry = 16;
+    // Grounded sunlit courtyard mill-front apron (100% whole, unclipped, opaque!)
+    const cx = 345;
+    const cy = 964;
+    const rx = 64;
+    const ry = 18;
     const count = millLv >= 8 ? 2 : 1;
     const dt = this._lastDt || 1 / 60;
     const isWorking = this.workBoostTimer > 0;
+    const isNight = this.timeOfDay === "night" && !isWorking;
 
-    // Buffalo stride matches slow-life idle (0.48x) vs energetic tap-work (1.35x)
     const leadSin = Math.abs(Math.sin(this.buffaloTheta));
-    const strideMult = (0.72 + 0.36 * leadSin) * (isWorking ? 1.32 : 0.48);
+    const strideMult = isNight ? 0.12 : (0.72 + 0.36 * leadSin) * (isWorking ? 1.32 : 0.45);
     if (this.sprites.buffalo) {
       this.sprites.buffalo.step(dt, strideMult);
     }
 
-    // 1. Twin granite rollers foreground cutout first (behind buffalo)
-    const rf = this.manifest.rollersFg;
-    if (rf && this.images.mill_rollers_fg) {
-      ctx.drawImage(this.images.mill_rollers_fg, rf.x, rf.y, rf.w, rf.h);
-    }
-
-    // 2. Grounded walking water buffalo(s) on dirt floor in front of rollers
     const list = [];
     for (let i = 0; i < count; i++) {
-      const theta = (this.buffaloTheta + i * Math.PI) % (Math.PI * 2);
+      const theta = isNight ? 0.6 : (this.buffaloTheta + i * Math.PI) % (Math.PI * 2);
       const x = cx + Math.cos(theta) * rx;
       const y = cy + Math.sin(theta) * ry;
       const tx = -rx * Math.sin(theta);
@@ -1087,7 +1221,7 @@ export class SugarWorld25D {
       if (absSin < turnZone) {
         const u = absSin / turnZone;
         const ease = u * u * (3 - 2 * u);
-        turnScaleX = 0.72 + 0.28 * ease;
+        turnScaleX = 0.74 + 0.26 * ease;
       }
       list.push({ theta, x, y, dx: tx, facing, depthSin, turnScaleX, index: i });
       if (i === 0) {
@@ -1097,27 +1231,13 @@ export class SugarWorld25D {
           dx: Number(tx.toFixed(2)),
           y: Number(y.toFixed(1)),
           turnScaleX: Number(turnScaleX.toFixed(2)),
-          mode: isWorking ? "work_fast" : "idle_slow",
+          mode: isNight ? "night_rest" : isWorking ? "work_fast" : "idle_slow",
         };
       }
     }
     list.sort((a, b) => a.y - b.y);
     for (const b of list) {
       this._drawArticulatedBuffalo(ctx, b.x, b.y, b.facing, b.turnScaleX, b.depthSin, b.theta, b.index);
-    }
-
-    // 3. Doorway thatched roof & jamb occlusion overlay
-    const dm = this.manifest.doorMask;
-    if (dm && this.images.mill_door_mask) {
-      ctx.drawImage(this.images.mill_door_mask, dm.x, dm.y, dm.w, dm.h);
-    }
-
-    if (this.patchAlphas.stone_mill > 0.01) {
-      const pm = this.manifest.patches.upg_stone_mill;
-      ctx.save();
-      ctx.globalAlpha = this.patchAlphas.stone_mill;
-      ctx.drawImage(this.images.upg_stone_mill, pm.x, pm.y, pm.w, pm.h);
-      ctx.restore();
     }
   }
 
@@ -1219,149 +1339,246 @@ export class SugarWorld25D {
     }
   }
 
+  _getDailySchedule(id, period) {
+    // Grounded waypoints (x, y) & authentic late-Qing Taiwanese sugar-mill daily activities per period!
+    const S = {
+      morning: {
+        farmer: [
+          { x: 425, y: 1095, dwell: 5.5, clip: "farmer_sweeping", facing: 1, act: "sweep_yard" },
+          { x: 315, y: 1020, dwell: 3.5, clip: "farmer_idle1", facing: -1, act: "canal_morning" },
+          { x: 465, y: 1070, dwell: 4.5, clip: "farmer_sweeping", facing: -1, act: "sweep_yard" },
+        ],
+        driver: [
+          { x: 350, y: 1000, dwell: 3.5, clip: "driver_idle1", facing: -1, act: "feed_buffalo" },
+          { x: 475, y: 1045, dwell: 3.0, clip: "driver_idle2", facing: 1, act: "carry_water" },
+        ],
+        master: [
+          { x: 590, y: 1068, dwell: 4.5, clip: "master_idle1", facing: 1, act: "light_stove" },
+          { x: 530, y: 1085, dwell: 5.0, clip: "master_tea_rest", facing: -1, act: "breakfast_porridge" },
+        ],
+        funnel_worker: [
+          { x: 660, y: 748, dwell: 4.0, clip: "funnel_worker_idle1", facing: 1, act: "tidy_pots" },
+          { x: 718, y: 760, dwell: 4.0, clip: "funnel_worker_idle2", facing: -1, act: "check_clay" },
+        ],
+      },
+      noon: {
+        farmer: [
+          { x: 468, y: 952, dwell: 6.5, clip: "farmer_idle2", facing: 1, act: "banyan_shade_rest" },
+          { x: 440, y: 975, dwell: 5.0, clip: "farmer_idle3", facing: 1, act: "fan_with_hat" },
+        ],
+        driver: [
+          { x: 408, y: 985, dwell: 6.0, clip: "driver_idle2", facing: 1, act: "shade_fanning" },
+          { x: 452, y: 1005, dwell: 4.5, clip: "driver_idle3", facing: -1, act: "lunch_break" },
+        ],
+        master: [
+          { x: 525, y: 960, dwell: 7.0, clip: "master_tea_rest", facing: -1, act: "drink_tea_shade" },
+          { x: 558, y: 992, dwell: 4.5, clip: "master_idle2", facing: -1, act: "noon_nap_rest" },
+        ],
+        funnel_worker: [
+          { x: 638, y: 762, dwell: 5.5, clip: "funnel_worker_idle2", facing: -1, act: "shade_rest" },
+          { x: 678, y: 752, dwell: 5.0, clip: "funnel_worker_idle3", facing: 1, act: "sip_tea" },
+        ],
+      },
+      dusk: {
+        farmer: [
+          { x: 418, y: 1062, dwell: 5.5, clip: "farmer_idle1", facing: 1, act: "chat_in_pairs" },
+          { x: 325, y: 1018, dwell: 4.0, clip: "farmer_idle3", facing: -1, act: "wash_at_canal" },
+        ],
+        driver: [
+          { x: 468, y: 1064, dwell: 5.5, clip: "driver_idle1", facing: -1, act: "chat_in_pairs" },
+          { x: 382, y: 992, dwell: 4.0, clip: "driver_idle3", facing: -1, act: "return_buffalo" },
+        ],
+        master: [
+          { x: 595, y: 1065, dwell: 2.5, clip: "master_walk_lantern", facing: -1, act: "light_lanterns" },
+          { x: 495, y: 1015, dwell: 2.5, clip: "master_walk_lantern", facing: -1, act: "light_lanterns" },
+          { x: 392, y: 998, dwell: 2.8, clip: "master_walk_lantern", facing: 1, act: "light_lanterns" },
+        ],
+        funnel_worker: [
+          { x: 682, y: 752, dwell: 3.5, clip: "funnel_worker_idle1", facing: -1, act: "pack_tools" },
+          { x: 618, y: 805, dwell: 4.0, clip: "funnel_worker_idle3", facing: -1, act: "walk_home" },
+        ],
+      },
+      night: {
+        farmer: [
+          { x: 348, y: 938, dwell: 99, clip: "farmer_idle1", facing: -1, act: "indoors", indoors: true },
+        ],
+        driver: [
+          { x: 362, y: 942, dwell: 99, clip: "driver_idle1", facing: -1, act: "indoors", indoors: true },
+        ],
+        master: [
+          { x: 372, y: 1010, dwell: 2.2, clip: "master_walk_lantern", facing: 1, act: "night_watch_lantern" },
+          { x: 505, y: 1045, dwell: 1.8, clip: "master_walk_lantern", facing: 1, act: "night_watch_lantern" },
+          { x: 602, y: 1068, dwell: 2.2, clip: "master_walk_lantern", facing: -1, act: "night_watch_lantern" },
+          { x: 485, y: 1030, dwell: 1.8, clip: "master_walk_lantern", facing: -1, act: "night_watch_lantern" },
+        ],
+        funnel_worker: [
+          { x: 706, y: 734, dwell: 99, clip: "funnel_worker_idle1", facing: 1, act: "indoors", indoors: true },
+        ],
+      },
+    };
+    return (S[period] || S.dusk)[id] || [];
+  }
+
   _renderWorkers(ctx) {
     const dt = this._lastDt || 1 / 60;
     const isWorking = this.workBoostTimer > 0;
+    const period = this.timeOfDay || "dusk";
 
-    // Consistent adult worker true visual height (122px far funnel -> 144px near cart; cart wheel = ~88px = 0.60x person!)
+    // Consistent adult worker true visual height with smooth perspective depth (118px far -> 146px near)
     const workerWorldH = (y, bias = 1.0) => {
       const u = Math.max(0, Math.min(1, (y - 720) / (1150 - 720)));
-      return (122 + u * 22) * bias;
+      return (118 + u * 28) * bias;
     };
 
-    const drawActorWorker = (actorId, fallbackImg, x, y, desiredFacing, extraDy = 0, bias = 1.0, turnScaleX = 1.0) => {
-      const h = workerWorldH(y, bias);
-      const shadowScale = h / 185;
-      this._drawGroundedShadow(ctx, x, y, shadowScale, 0.45 + 0.55 * turnScaleX);
-      const actor = this.actors[actorId];
-      if (actor) {
-        actor.draw(ctx, x, y, h, desiredFacing, extraDy, 1.0, turnScaleX);
-      } else if (this.sprites[actorId]) {
-        this.sprites[actorId].draw(ctx, x, y, h, desiredFacing, null, extraDy, 1.0, turnScaleX);
-      } else if (fallbackImg) {
-        const s = h / (fallbackImg.height || 240);
-        ctx.save();
-        ctx.translate(x, y + extraDy);
-        ctx.scale(desiredFacing * turnScaleX * s, s);
-        ctx.drawImage(fallbackImg, -fallbackImg.width * 0.5, -fallbackImg.height + 4);
-        ctx.restore();
-      }
+    const workHomes = {
+      farmer:        { x: 386, y: 1106, facing: 1 },
+      driver:        { x: 448, y: 1052, facing: 1 },
+      master:        { x: 578, y: 1074, facing: 1 },
+      funnel_worker: { x: 682, y: 746, facing: 1 },
     };
 
-    const drawOccluder = (imgKey, meta, windSway = 0) => {
-      const img = this.images[imgKey];
-      if (!img || !meta) return;
-      if (Math.abs(windSway) > 0.0005) {
-        ctx.save();
-        const pivotY = meta.y + meta.h;
-        ctx.translate(meta.x + meta.w * 0.5, pivotY);
-        ctx.transform(1, 0, windSway, 1, 0, 0);
-        ctx.drawImage(img, -meta.w * 0.5, -meta.h, meta.w, meta.h);
-        ctx.restore();
-      } else {
-        ctx.drawImage(img, meta.x, meta.y, meta.w, meta.h);
+    const walkClipFor = (id, periodNow) => {
+      if (id === "master" && (periodNow === "dusk" || periodNow === "night")) return "master_walk_lantern";
+      if (id === "driver") return "driver";
+      if (id === "farmer") return "farmer_walk_life";
+      return id + "_idle1";
+    };
+
+    const drawCustomSheet = (sheetName, fallbackId, x, y, facing, alpha, extraDy = 0) => {
+      if (alpha <= 0.02) return;
+      const h = workerWorldH(y, 1.0);
+      const shadowScale = (h / 185) * alpha;
+      this._drawGroundedShadow(ctx, x, y, shadowScale, 0.85 * alpha);
+      const sh = this.sprites[sheetName] || this.sprites[fallbackId];
+      if (sh) {
+        sh.step(dt, 1.0);
+        sh.draw(ctx, x, y, h, facing, null, extraDy, alpha, 1.0);
       }
     };
 
     const queue = [];
+    this._lanternPos.active = false;
 
-    // 1. 女糖漏工人 — 僅在糖漏間解鎖後現身
-    if ((this.buildingLevels.sugar_funnel || 0) > 0) {
-      const funnelY = 746;
-      if (this.actors.funnel_worker) this.actors.funnel_worker.step(dt, isWorking, 1.0);
-      queue.push({
-        sortY: funnelY,
-        draw: () => drawActorWorker("funnel_worker", this.images.w_funnel, 682, funnelY, 1, 0, 1.0),
-      });
-    }
+    const specs = [
+      { id: "funnel_worker", unlocked: (this.buildingLevels.sugar_funnel || 0) > 0 },
+      { id: "master",        unlocked: (this.buildingLevels.kongming_pots || 0) > 0 },
+      { id: "driver",        unlocked: (this.buildingLevels.stone_mill || 0) > 0 },
+      { id: "farmer",        unlocked: (this.buildingLevels.cane_farmer || 0) > 0 },
+    ];
 
-    // 2. 女熬糖師傅 — 僅在五口孔明鼎解鎖後現身
-    if ((this.buildingLevels.kongming_pots || 0) > 0) {
-      const masterY = 1074;
-      if (this.actors.master) this.actors.master.step(dt, isWorking, 1.0);
-      queue.push({
-        sortY: masterY,
-        draw: () => drawActorWorker("master", this.images.w_master, 578, masterY, 1, 0, 1.0),
-      });
-    }
+    this.workerScheduleDebug = {};
 
-    // 3. 女牛車夫 — 僅在花崗岩石車解鎖後現身；點擊工作時巡迴運蔗，平時慢活原地休憩
-    if ((this.buildingLevels.stone_mill || 0) > 0) {
-      if (isWorking) this.driverPatrolTime += dt;
-      const walkSec = 2.35;
-      const turnSec = 0.36;
-      const halfSec = walkSec + turnSec;
-      const loopSec = halfSec * 2;
-      const pSec = this.driverPatrolTime % loopSec;
-      const x0 = 408, y0 = 1018;
-      const x1 = 508, y1 = 1102;
-      let dX = x0, dY = y0, dFacing = 1, dTurnScaleX = 1.0, dExtraDy = 0, dTurning = false;
+    for (const sp of specs) {
+      if (!sp.unlocked) continue;
+      const st = this._dailyWorkers[sp.id];
+      if (!st) continue;
 
-      const smoothEnd = (u) => {
-        if (u < 0.10) { const k = u / 0.10; return 0.10 * (0.5 * k * k + 0.5 * k); }
-        if (u > 0.90) { const k = (1 - u) / 0.10; return 1 - 0.10 * (0.5 * k * k + 0.5 * k); }
-        return u;
+      let chosenSheet = sp.id;
+      let bobY = 0;
+
+      if (isWorking) {
+        // Smoothly walk/return to work station & play energetic work loop!
+        const home = workHomes[sp.id];
+        const dx = home.x - st.x;
+        const dy = home.y - st.y;
+        const dist = Math.hypot(dx, dy);
+        st.alpha = Math.min(1, st.alpha + dt * 2.4);
+        if (dist > 8) {
+          const spd = 92;
+          const step = Math.min(dist, spd * dt);
+          st.x += (dx / dist) * step;
+          st.y += (dy / dist) * step;
+          st.facing = dx >= 0 ? 1 : -1;
+          chosenSheet = walkClipFor(sp.id, period);
+          bobY = Math.abs(Math.sin(this.elapsed * 9.5)) * -3.0;
+          st.mode = "walking_to_work";
+        } else {
+          st.facing = home.facing;
+          chosenSheet = sp.id;
+          st.mode = "working";
+        }
+      } else {
+        // Authentic Time-of-Day Daily Routine along grounded waypoints!
+        const wps = this._getDailySchedule(sp.id, period);
+        if (wps.length > 0) {
+          const wp = wps[st.wpIdx % wps.length];
+          const dx = wp.x - st.x;
+          const dy = wp.y - st.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 6) {
+            const spd = period === "night" ? 34 : 44;
+            const step = Math.min(dist, spd * dt);
+            st.x += (dx / dist) * step;
+            st.y += (dy / dist) * step;
+            if (Math.abs(dx) > 1.5) st.facing = dx >= 0 ? 1 : -1;
+            st.alpha = Math.min(1, st.alpha + dt * 1.4);
+            chosenSheet = walkClipFor(sp.id, period);
+            bobY = Math.abs(Math.sin(this.elapsed * 6.8)) * -2.6;
+            st.mode = "walking:" + wp.act;
+          } else {
+            st.facing = wp.facing || st.facing;
+            if (wp.indoors) {
+              // Smoothly fade indoors into doorway at night!
+              st.alpha = Math.max(0, st.alpha - dt * 1.1);
+              chosenSheet = wp.clip;
+              st.mode = "indoors";
+            } else {
+              st.alpha = Math.min(1, st.alpha + dt * 1.6);
+              chosenSheet = wp.clip;
+              st.wait += dt;
+              st.mode = wp.act;
+              if (st.wait >= (wp.dwell || 4.0) && wps.length > 1) {
+                st.wait = 0;
+                st.wpIdx = (st.wpIdx + 1) % wps.length;
+              }
+            }
+          }
+        }
+      }
+
+      if (sp.id === "master" && (period === "night" || period === "dusk") && !isWorking) {
+        this._lanternPos = { x: st.x + st.facing * 18, y: st.y - 44, active: true };
+      }
+
+      this.workerScheduleDebug[sp.id] = {
+        period,
+        mode: st.mode,
+        clip: chosenSheet,
+        x: Math.round(st.x),
+        y: Math.round(st.y),
+        alpha: Number(st.alpha.toFixed(2)),
       };
 
-      if (pSec < walkSec) {
-        const u = smoothEnd(pSec / walkSec);
-        dX = x0 + (x1 - x0) * u;
-        dY = y0 + (y1 - y0) * u;
-        dFacing = 1;
-      } else if (pSec < halfSec) {
-        dTurning = true; dX = x1; dY = y1;
-        const tu = (pSec - walkSec) / turnSec;
-        dFacing = tu < 0.5 ? 1 : -1;
-        const dm = Math.abs(tu - 0.5) * 2;
-        dTurnScaleX = 0.22 + 0.78 * (dm * dm * (3 - 2 * dm));
-        dExtraDy = Math.sin(tu * Math.PI) * 2.0;
-      } else if (pSec < halfSec + walkSec) {
-        const u = smoothEnd((pSec - halfSec) / walkSec);
-        dX = x1 + (x0 - x1) * u;
-        dY = y1 + (y0 - y1) * u;
-        dFacing = -1;
-      } else {
-        dTurning = true; dX = x0; dY = y0;
-        const tu = (pSec - halfSec - walkSec) / turnSec;
-        dFacing = tu < 0.5 ? -1 : 1;
-        const dm = Math.abs(tu - 0.5) * 2;
-        dTurnScaleX = 0.22 + 0.78 * (dm * dm * (3 - 2 * dm));
-        dExtraDy = Math.sin(tu * Math.PI) * 2.0;
-      }
-
-      if (this.actors.driver) {
-        this.actors.driver.step(dt, isWorking, dTurning && isWorking ? 0.35 : 1.0);
-      }
+      const drawX = st.x;
+      const drawY = st.y;
+      const drawF = st.facing;
+      const drawA = st.alpha;
+      const drawSh = chosenSheet;
+      const drawBob = bobY;
       queue.push({
-        sortY: dY,
-        draw: () => drawActorWorker("driver", this.images.w_driver, dX, dY, dFacing, isWorking ? dExtraDy : 0, 1.0, isWorking ? dTurnScaleX : 1.0),
+        sortY: drawY,
+        draw: () => drawCustomSheet(drawSh, sp.id, drawX, drawY, drawF, drawA, drawBob),
       });
     }
 
-    // 4. 女蔗農 — 僅在蔗農與牛車解鎖後現身
-    if ((this.buildingLevels.cane_farmer || 0) > 0) {
-      const farmerY = 1106;
-      if (this.actors.farmer) this.actors.farmer.step(dt, isWorking, 1.0);
-      queue.push({
-        sortY: farmerY,
-        draw: () => drawActorWorker("farmer", this.images.w_farmer, 386, farmerY, 1, 0, 1.0),
-      });
-    }
-
-    // 5. Foreground 2.5D occlusion layers
+    // 5. Foreground 2.5D occlusion layers with subtle pan parallax & feathered bottom-anchored wind sway
+    const parallaxFgX = (this.cam.x - SCENE_W * 0.5) * -0.045;
     const occls = this.manifest?.occluders;
     if (occls) {
       if (occls.boiling_eave && (this.buildingLevels.kongming_pots || 0) > 0) {
         queue.push({
           sortY: occls.boiling_eave.sortY,
-          draw: () => drawOccluder("occl_boiling_eave", occls.boiling_eave),
+          draw: () => {
+            const img = this.images.occl_boiling_eave;
+            if (img) ctx.drawImage(img, occls.boiling_eave.x, occls.boiling_eave.y, occls.boiling_eave.w, occls.boiling_eave.h);
+          },
         });
       }
       const drawSwayingOccluder = (imgKey, meta, amp, freq, phase) => {
         const img = this.images[imgKey];
         if (!img || !meta) return;
         if (this.powerSave) {
-          ctx.drawImage(img, meta.x, meta.y, meta.w, meta.h);
+          ctx.drawImage(img, meta.x + parallaxFgX, meta.y, meta.w, meta.h);
           return;
         }
         const strips = 8;
@@ -1370,27 +1587,25 @@ export class SugarWorld25D {
         for (let i = 0; i < strips; i++) {
           const ratio = 1 - i / strips;
           const dx = Math.sin(this.elapsed * freq + phase + i * 0.25) * amp * ratio * ratio;
-          ctx.drawImage(img, 0, i * sh, img.width, sh + 1, meta.x + dx, meta.y + i * dh, meta.w, dh + 1);
+          ctx.drawImage(img, 0, i * sh, img.width, sh + 1, meta.x + parallaxFgX + dx, meta.y + i * dh, meta.w, dh + 1);
         }
       };
       if (occls.cane_left_fg) {
         queue.push({
           sortY: occls.cane_left_fg.sortY,
-          draw: () => drawSwayingOccluder("occl_cane_left_fg", occls.cane_left_fg, 4.4, 2.05, 0.2),
+          draw: () => drawSwayingOccluder("occl_cane_left_fg", occls.cane_left_fg, 3.8, 1.85, 0.2),
         });
       }
       if (occls.cane_right_fg) {
         queue.push({
           sortY: occls.cane_right_fg.sortY,
-          draw: () => drawSwayingOccluder("occl_cane_right_fg", occls.cane_right_fg, 4.8, 1.95, 1.7),
+          draw: () => drawSwayingOccluder("occl_cane_right_fg", occls.cane_right_fg, 3.4, 1.65, 1.9),
         });
       }
     }
 
     queue.sort((a, b) => a.sortY - b.sortY);
-    for (const item of queue) {
-      item.draw();
-    }
+    for (const item of queue) item.draw();
   }
 
   _renderHearthAndSteam(ctx) {
@@ -1527,26 +1742,33 @@ export class SugarWorld25D {
   }
 
   _renderTimeGrading(ctx) {
-    if (this.timeOfDay === "dusk") return; // Base art is already golden-hour dusk!
+    if (this.timeOfDay === "dusk") return;
     ctx.save();
     if (this.timeOfDay === "morning") {
       ctx.globalCompositeOperation = "soft-light";
-      ctx.fillStyle = "rgba(215, 242, 255, 0.34)";
+      ctx.fillStyle = "rgba(210, 240, 255, 0.32)";
+      ctx.fillRect(0, 0, SCENE_W, SCENE_H);
+    } else if (this.timeOfDay === "noon") {
+      ctx.globalCompositeOperation = "screen";
+      ctx.fillStyle = "rgba(255, 250, 224, 0.14)";
       ctx.fillRect(0, 0, SCENE_W, SCENE_H);
     } else if (this.timeOfDay === "night") {
       ctx.globalCompositeOperation = "multiply";
-      ctx.fillStyle = "rgba(38, 48, 86, 0.72)";
+      ctx.fillStyle = "rgba(32, 42, 78, 0.74)";
       ctx.fillRect(0, 0, SCENE_W, SCENE_H);
 
-      // Warm glowing lantern & hearth light pools at night
+      // Warm glowing red lanterns, hearth & moving night-watch patrol lantern!
       ctx.globalCompositeOperation = "screen";
       const lights = [
-        { x: 636, y: 986, r: 190, c: "rgba(255, 155, 55, 0.65)" },
-        { x: 348, y: 845, r: 175, c: "rgba(255, 180, 85, 0.45)" },
-        { x: 745, y: 585, r: 120, c: "rgba(255, 195, 105, 0.32)" },
+        { x: 636, y: 986, r: 195, c: "rgba(255, 150, 50, 0.68)" },
+        { x: 348, y: 845, r: 175, c: "rgba(255, 178, 82, 0.48)" },
+        { x: 745, y: 585, r: 125, c: "rgba(255, 192, 102, 0.36)" },
       ];
+      if (this._lanternPos && this._lanternPos.active) {
+        lights.push({ x: this._lanternPos.x, y: this._lanternPos.y, r: 145, c: "rgba(255, 132, 46, 0.78)" });
+      }
       for (const l of lights) {
-        const g = ctx.createRadialGradient(l.x, l.y, 10, l.x, l.y, l.r);
+        const g = ctx.createRadialGradient(l.x, l.y, 8, l.x, l.y, l.r);
         g.addColorStop(0, l.c);
         g.addColorStop(1, "rgba(255, 140, 40, 0)");
         ctx.fillStyle = g;
