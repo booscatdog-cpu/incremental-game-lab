@@ -1,3 +1,12 @@
+import {
+  WorkerRigInstance,
+  SpringValue,
+  evaluateFarmer,
+  evaluateMaster,
+  evaluateDriver,
+  evaluateFunnelWorker,
+} from "./SkeletalRig.js";
+
 /**
  * 《蔗煙五分車：臺灣糖業紀事》2.5D 精緻手繪動態世界引擎（SugarWorld25D）
  * 60fps HTML5 Canvas：
@@ -112,7 +121,12 @@ export class SugarWorld25D {
     // Animation clocks & particles
     this.elapsed = 0;
     this.buffaloTheta = 0.35;
-    this.buffaloDebug = { theta: 0.35, facing: 1, dx: 1 };
+    this.buffaloDebug = { theta: 0.35, facing: 1, dx: 1, bodyPitchDeg: 0 };
+    this.buffaloFacingSprings = [new SpringValue(1, 52, 13), new SpringValue(-1, 52, 13)];
+    this.buffaloPitchSprings = [new SpringValue(0, 70, 14), new SpringValue(0, 70, 14)];
+    this.rigs = {};
+    this._lastDt = 1 / 60;
+    if (typeof window !== "undefined") window.__SUGAR_WORLD = this;
     this.smoke = [];
     this.embers = [];
     this.steam = [];
@@ -170,8 +184,12 @@ export class SugarWorld25D {
       if (this.cb.onLoadProgress) this.cb.onLoadProgress(pct, label);
     };
     report(0.08, "讀取場景清單");
-    const mRes = await fetch(this.baseUrl + "art/manifest.json");
+    const [mRes, rRes] = await Promise.all([
+      fetch(this.baseUrl + "art/manifest.json"),
+      fetch(this.baseUrl + "art/rigs/rigs.json"),
+    ]);
     this.manifest = await mRes.json();
+    this.rigManifest = rRes.ok ? await rRes.json() : null;
 
     const assetList = [
       ["era1_base", "art/era1_base.webp"],
@@ -208,6 +226,21 @@ export class SugarWorld25D {
         report(0.12 + 0.85 * (loaded / assetList.length), "繪製嘉南平原與人物分件");
       })
     );
+
+    // Load Spine-style cut-out skeletal rig parts for all 4 workers
+    if (this.rigManifest) {
+      await Promise.all(
+        Object.entries(this.rigManifest).map(async ([workerId, rMeta]) => {
+          const partImgs = {};
+          await Promise.all(
+            Object.keys(rMeta.parts || {}).map(async (partName) => {
+              partImgs[partName] = await loadImage(this.baseUrl + "art/rigs/" + workerId + "/" + partName + ".webp");
+            })
+          );
+          this.rigs[workerId] = new WorkerRigInstance(workerId, rMeta, partImgs);
+        })
+      );
+    }
 
     this.resize();
     this._bindEvents();
@@ -444,9 +477,9 @@ export class SugarWorld25D {
     const tick = (now) => {
       this._raf = requestAnimationFrame(tick);
       const rawDt = (now - this._lastTs) / 1000;
-      if (this.powerSave && rawDt < 1 / 32) return;
       this._lastTs = now;
-      const dt = Math.min(rawDt, 0.05);
+      const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
+      this._lastDt = dt;
 
       if (rawDt > 0) {
         this._fpsSamples.push(1 / rawDt);
@@ -455,6 +488,11 @@ export class SugarWorld25D {
       }
 
       this._update(dt, now);
+      if (this.powerSave) {
+        this._psAccum = (this._psAccum || 0) + dt;
+        if (this._psAccum < 1 / 30) return;
+        this._psAccum = 0;
+      }
       this._render();
     };
     this._raf = requestAnimationFrame(tick);
@@ -493,7 +531,7 @@ export class SugarWorld25D {
 
     // Buffalo orbit speed scales with stone_mill level
     const millLv = this.buildingLevels.stone_mill || 0;
-    const orbitSpeed = 0.58 + Math.min(0.75, millLv * 0.045);
+    const orbitSpeed = 0.42 + Math.min(0.45, millLv * 0.025);
     this.buffaloTheta = (this.buffaloTheta + dt * orbitSpeed) % (Math.PI * 2);
 
     // Clouds & birds
@@ -810,35 +848,50 @@ export class SugarWorld25D {
   }
 
   _renderMillAndBuffaloes(ctx) {
-    const cx = 342;
-    const cy = 878;
-    const rx = 52;
-    const ry = 20;
+    // Grounded dirt floor ellipse inside the thatched cane mill doorway (feet strictly touch dirt floor!)
+    const cx = 344;
+    const cy = 918;
+    const rx = 56;
+    const ry = 13;
     const millLv = this.buildingLevels.stone_mill || 0;
     const count = millLv >= 8 ? 2 : 1;
+    const dt = this._lastDt || 1 / 60;
 
     const list = [];
     for (let i = 0; i < count; i++) {
       const theta = (this.buffaloTheta + i * Math.PI) % (Math.PI * 2);
       const x = cx + Math.cos(theta) * rx;
       const y = cy + Math.sin(theta) * ry;
-      // Tangent velocity: dx/dtheta = -rx * sin(theta)
-      const dx = -rx * Math.sin(theta);
-      const facing = dx >= 0 ? 1 : -1;
+      // Tangent velocity along ellipse: dx/dtheta = -rx * sin(theta), dy/dtheta = ry * cos(theta)
+      const tx = -rx * Math.sin(theta);
+      const ty = ry * Math.cos(theta);
+      const targetFacing = tx >= 0 ? 1 : -1;
+      // Smooth spring turn (no instant horizontal flip snap!)
+      let smoothFacing = this.buffaloFacingSprings[i].step(targetFacing, dt);
+      if (Math.abs(smoothFacing) < 0.24) {
+        smoothFacing = smoothFacing >= 0 ? 0.24 : -0.24;
+      }
+      // Subtle tangent-aligned body pitch strictly clamped to <= +/-3 deg (+/-0.052 rad)
+      const rawPitch = Math.atan2(ty, Math.abs(tx) + 48) * 0.16 * Math.sign(smoothFacing);
+      const clampedPitch = Math.max(-0.052, Math.min(0.052, rawPitch));
+      const smoothPitch = this.buffaloPitchSprings[i].step(clampedPitch, dt);
+
       const depthSin = Math.sin(theta);
-      list.push({ theta, x, y, dx, facing, depthSin, index: i });
+      list.push({ theta, x, y, dx: tx, facing: smoothFacing, pitch: smoothPitch, depthSin, index: i });
       if (i === 0) {
         this.buffaloDebug = {
           theta: Number(theta.toFixed(2)),
-          facing,
-          dx: Number(dx.toFixed(2)),
+          facing: Number(smoothFacing.toFixed(2)),
+          dx: Number(tx.toFixed(2)),
+          y: Number(y.toFixed(1)),
+          bodyPitchDeg: Number(((smoothPitch * 180) / Math.PI).toFixed(2)),
         };
       }
     }
 
     // 1. Far-arc buffaloes (behind granite rollers)
     for (const b of list.filter((item) => item.depthSin < 0)) {
-      this._drawArticulatedBuffalo(ctx, b.x, b.y, b.facing, b.depthSin, b.theta);
+      this._drawArticulatedBuffalo(ctx, b.x, b.y, b.facing, b.pitch, b.depthSin, b.theta);
     }
 
     // 2. Twin granite rollers foreground cutout (so far-arc buffalo passes BEHIND them!)
@@ -849,16 +902,15 @@ export class SugarWorld25D {
 
     // 3. Near-arc buffaloes (in front of granite rollers)
     for (const b of list.filter((item) => item.depthSin >= 0)) {
-      this._drawArticulatedBuffalo(ctx, b.x, b.y, b.facing, b.depthSin, b.theta);
+      this._drawArticulatedBuffalo(ctx, b.x, b.y, b.facing, b.pitch, b.depthSin, b.theta);
     }
 
-    // 4. Doorway thatched roof & jamb occlusion overlay (so buffalo cleanly enters/exits behind thatch!)
+    // 4. Doorway thatched roof & jamb occlusion overlay
     const dm = this.manifest.doorMask;
     if (dm && this.images.mill_door_mask) {
       ctx.drawImage(this.images.mill_door_mask, dm.x, dm.y, dm.w, dm.h);
     }
 
-    // Re-overlay upgraded lanterns & cane stacks on top of doorMask if stone_mill >= Lv.5
     if (this.patchAlphas.stone_mill > 0.01) {
       const pm = this.manifest.patches.upg_stone_mill;
       ctx.save();
@@ -868,26 +920,35 @@ export class SugarWorld25D {
     }
   }
 
-  _drawArticulatedBuffalo(ctx, x, y, facing, depthSin, theta) {
+  _drawArticulatedBuffalo(ctx, x, y, smoothFacing, bodyPitch, depthSin, theta) {
     const bm = this.manifest.buffalo;
     // Perspective scale: slightly smaller on far arc, fuller on near arc
-    const scale = 0.175 + depthSin * 0.02;
-    const gait = theta * 8.0; // smooth 4-beat stride synced to orbital distance!
-    const bob = Math.abs(Math.sin(gait)) * 4.5;
-    const swingA = Math.sin(gait) * 0.24;
-    const swingB = -Math.sin(gait) * 0.24;
-    const headNod = Math.sin(gait * 2) * 0.05;
-    const tailSwish = Math.sin(gait * 1.3 + 0.8) * 0.22;
+    const scale = 0.172 + depthSin * 0.018;
+    const gait = theta * 8.5; // continuous 4-beat stride synced to orbital arc
 
-    // Draw wooden sweep beam connecting roller top (368, 795) to buffalo yoke
-    const yokeX = x + facing * 36 * scale * 2.4;
-    const yokeY = y - 42 * scale * 2.4;
+    // True grounded diagonal gait: (FL + BR) vs (FR + BL)
+    // During stance phase (sin <= 0), hoof stays pinned to ground (lift = 0)!
+    const sA = Math.sin(gait);
+    const sB = Math.sin(gait + Math.PI);
+    const swingA = sA * 0.22;
+    const swingB = sB * 0.22;
+    const liftA = Math.max(0, Math.cos(gait)) * 9.0;       // lifts slightly ONLY during forward swing
+    const liftB = Math.max(0, Math.cos(gait + Math.PI)) * 9.0;
+
+    // Gentle grounded body rise at mid-stance (hooves remain on floor!)
+    const bodyBob = Math.abs(Math.sin(gait)) * 3.2;
+    const headNod = Math.sin(gait * 2 - 0.35) * 0.048;      // subtle stride-synced nod
+    const tailSwish = Math.sin(gait * 1.15 - 0.9) * 0.24;   // half-beat overlapping swish
+
+    // Wooden sweep beam connecting granite roller top (366, 796) to buffalo yoke
+    const yokeX = x + smoothFacing * 34 * scale * 2.3;
+    const yokeY = y - 42 * scale * 2.3 - bodyBob * scale;
     ctx.save();
     ctx.strokeStyle = "#6B4423";
-    ctx.lineWidth = 4.2;
+    ctx.lineWidth = 4.0;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(368, 796);
+    ctx.moveTo(366, 796);
     ctx.lineTo(yokeX, yokeY);
     ctx.stroke();
     ctx.restore();
@@ -895,24 +956,24 @@ export class SugarWorld25D {
     ctx.save();
     ctx.translate(x, y);
 
-    // Soft radial grounded contact shadow
-    const bsRx = 60 * scale * 2.2;
-    const bsRy = 15 * scale * 2.2;
+    // Grounded contact shadow pinned strictly to dirt floor at (x, y)
+    const bsRx = 58 * scale * 2.2;
+    const bsRy = 14 * scale * 2.2;
     ctx.save();
     ctx.scale(1, bsRy / bsRx);
-    const bsg = ctx.createRadialGradient(0, 2, bsRx * 0.12, 0, 2, bsRx);
-    bsg.addColorStop(0, "rgba(28, 16, 8, 0.44)");
-    bsg.addColorStop(0.55, "rgba(28, 16, 8, 0.20)");
-    bsg.addColorStop(1, "rgba(28, 16, 8, 0)");
+    const bsg = ctx.createRadialGradient(0, 1, bsRx * 0.12, 0, 1, bsRx);
+    bsg.addColorStop(0, "rgba(26, 15, 7, 0.48)");
+    bsg.addColorStop(0.55, "rgba(26, 15, 7, 0.22)");
+    bsg.addColorStop(1, "rgba(26, 15, 7, 0)");
     ctx.fillStyle = bsg;
     ctx.beginPath();
-    ctx.arc(0, 2, bsRx, 0, Math.PI * 2);
+    ctx.arc(0, 1, bsRx, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    // Flip horizontally to match walking direction (facing = +1 right, -1 left)
-    ctx.scale(facing * scale, scale);
-    // Anchor bottom-center of buffalo at (0, 0)
+    // Smooth tangent-aligned facing & clamped body pitch (never spins or flips wildly!)
+    ctx.rotate(bodyPitch);
+    ctx.scale(smoothFacing * scale, scale);
     const ox = -bm.w * 0.5;
     const oy = -bm.h;
 
@@ -929,23 +990,20 @@ export class SugarWorld25D {
       ctx.restore();
     };
 
-    // Slight shade darkening when on the shaded back arc inside the dome
-    if (depthSin < -0.15) {
-      ctx.globalAlpha = 0.92;
-    }
+    if (depthSin < -0.15) ctx.globalAlpha = 0.92;
 
-    // Back-layer limbs
-    drawPart("buf_leg_bl", "leg_bl", 0.5, 0.12, swingB, -bob * 0.3);
-    drawPart("buf_leg_fl", "leg_fl", 0.5, 0.12, swingA, -bob * 0.3);
-    // Tail
-    drawPart("buf_tail", "tail", 0.85, 0.14, tailSwish, -bob);
-    // Torso
-    drawPart("buf_body", "body", 0.5, 0.5, Math.sin(gait) * 0.025, -bob);
-    // Front-layer limbs
-    drawPart("buf_leg_br", "leg_br", 0.5, 0.12, swingA, -bob * 0.3);
-    drawPart("buf_leg_fr", "leg_fr", 0.45, 0.12, swingB, -bob * 0.3);
+    // Back-layer diagonal pair: BL (pair B) & FL (pair A)
+    drawPart("buf_leg_bl", "leg_bl", 0.5, 0.10, swingB, -liftB);
+    drawPart("buf_leg_fl", "leg_fl", 0.5, 0.10, swingA, -liftA);
+    // Tail (lags half a beat)
+    drawPart("buf_tail", "tail", 0.85, 0.14, tailSwish, -bodyBob);
+    // Torso (strictly <= 1.2 deg subtle stride breath)
+    drawPart("buf_body", "body", 0.5, 0.5, Math.sin(gait) * 0.018, -bodyBob);
+    // Front-layer diagonal pair: BR (pair A) & FR (pair B)
+    drawPart("buf_leg_br", "leg_br", 0.5, 0.10, swingA, -liftA);
+    drawPart("buf_leg_fr", "leg_fr", 0.45, 0.10, swingB, -liftB);
     // Head + horns + wooden yoke
-    drawPart("buf_head", "head", 0.18, 0.58, headNod, -bob * 1.1);
+    drawPart("buf_head", "head", 0.18, 0.58, headNod, -bodyBob * 1.05);
 
     ctx.restore();
   }
@@ -975,20 +1033,32 @@ export class SugarWorld25D {
 
   _renderWorkers(ctx) {
     const t = this.elapsed;
+    const dt = this._lastDt || 1 / 60;
 
-    const drawWorker = (img, x, y, facing, leanAngle, bobY, scaleBias = 1.0) => {
+    const drawLegacyWorker = (img, x, y, facing, leanAngle, bobY, scaleBias = 1.0) => {
       if (!img) return;
       const scale = this._perspectiveScale(y) * scaleBias;
-      // Soft grounded contact shadow stays pinned to walkable dirt at (x, y)
       this._drawGroundedShadow(ctx, x, y, scale);
-
       ctx.save();
       ctx.translate(x, y + bobY);
       ctx.rotate(leanAngle);
       ctx.scale(facing * scale, scale);
-      // Anchor feet baseline at (0, 0)
       ctx.drawImage(img, -img.width * 0.5, -img.height + 4);
       ctx.restore();
+    };
+
+    const drawRiggedWorker = (rigId, fallbackImg, x, y, facingScale, pose, scaleBias = 1.0) => {
+      const rig = this.rigs[rigId];
+      const pScale = this._perspectiveScale(y) * scaleBias;
+      // Soft grounded contact shadow stays pinned to walkable dirt at (x, y)
+      this._drawGroundedShadow(ctx, x, y, pScale);
+      if (rig) {
+        // Normalize 480px high-res rig parts to exact 240px world height for crisp Retina subpixel detail!
+        const normScale = pScale * (240 / (rig.meta.h || 480));
+        rig.draw(ctx, x, y, normScale, facingScale, pose);
+      } else {
+        drawLegacyWorker(fallbackImg, x, y, facingScale >= 0 ? 1 : -1, 0, 0, scaleBias);
+      }
     };
 
     const drawOccluder = (imgKey, meta) => {
@@ -997,49 +1067,76 @@ export class SugarWorld25D {
       ctx.drawImage(img, meta.x, meta.y, meta.w, meta.h);
     };
 
-    // Build unified 2.5D depth-sorted render queue (sorted strictly by foot/base sortY!)
     const queue = [];
 
-    // 1. 女糖漏工人 — firmly on sunlit dirt courtyard in front of sugar-funnel shed
-    const tend = Math.sin(t * 2.0 + 1.2);
+    // 1. 女糖漏工人 — 彎腰抹泥、起身擦汗
     const funnelY = 738;
+    const funnelPose = this.rigs.funnel_worker
+      ? evaluateFunnelWorker(this.rigs.funnel_worker, t, dt)
+      : {};
     queue.push({
       sortY: funnelY,
-      draw: () => drawWorker(this.images.w_funnel, 612, funnelY, 1, tend * 0.065, Math.abs(tend) * -1.3),
+      draw: () => drawRiggedWorker("funnel_worker", this.images.w_funnel, 612, funnelY, 1, funnelPose),
     });
 
-    // 2. 女熬糖師傅 — firmly on cobblestone/dirt courtyard in front of boiling house doorway
-    const stir = Math.sin(t * 2.9);
+    // 2. 女熬糖師傅 — 雙手握長勺畫圈攪拌、偶爾舀起看糖漿
     const masterY = 1084;
+    const masterPose = this.rigs.master
+      ? evaluateMaster(this.rigs.master, t, dt)
+      : {};
     queue.push({
       sortY: masterY,
-      draw: () => drawWorker(this.images.w_master, 576, masterY, 1, stir * 0.08, Math.abs(stir) * -1.6),
+      draw: () => drawRiggedWorker("master", this.images.w_master, 576, masterY, 1, masterPose),
     });
 
-    // 3. 女牛車夫 — patrols strictly along open dirt road from mill courtyard (378, 1028) toward behind ox-cart (490, 1118)
-    // Never climbs onto ox-cart! When reaching y~1118, occl_oxcart (sortY=1435) cleanly occludes her lower legs.
-    const walkPhase = t * 0.58;
-    const walkRatio = (Math.sin(walkPhase) + 1) * 0.5; // 0..1
-    const driverX = 378 + walkRatio * (490 - 378);
-    const driverY = 1028 + walkRatio * (1118 - 1028);
-    const driverDir = Math.cos(walkPhase) >= 0 ? 1 : -1;
-    const stepBob = Math.abs(Math.sin(t * 5.0)) * -3.0;
+    // 3. 女牛車夫 — 扛蔗捆步行、腳交替踏地、到牛車卸蔗、頭先帶動轉身回程
+    const driverState = this.rigs.driver
+      ? evaluateDriver(this.rigs.driver, t, dt, {
+          onUnloadCane: () => {
+            this.cartBounce = 0.65;
+          },
+        })
+      : { x: 430, y: 1070, facingScale: 1, pose: {} };
     queue.push({
-      sortY: driverY,
-      draw: () => drawWorker(this.images.w_driver, driverX, driverY, driverDir, Math.sin(t * 5.0) * 0.03, stepBob),
+      sortY: driverState.y,
+      draw: () =>
+        drawRiggedWorker(
+          "driver",
+          this.images.w_driver,
+          driverState.x,
+          driverState.y,
+          driverState.facingScale,
+          driverState.pose
+        ),
     });
 
-    // 4. 女蔗農 — grounded on dirt furrow (308, 1125) behind front-row left sugarcane (sortY=1220)
-    // Front sugarcane leaves & stalks naturally occlude her lower legs/hem for true 2.5D depth!
-    const chopCycle = Math.sin(t * 3.5);
-    const chopLean = chopCycle > 0.3 ? (chopCycle - 0.3) * 0.2 : chopCycle * 0.05;
+    // 4. 女蔗農 — 彎腰抓蔗、揮刀砍下、蔗葉飄落、收勢放蔗（2.15 秒連續循環）
     const farmerY = 1118;
+    const farmerPose = this.rigs.farmer
+      ? evaluateFarmer(this.rigs.farmer, t, dt, {
+          onSlashImpact: () => {
+            // Burst of 3 fluttering green cane leaves lagging half a beat after slash!
+            for (let k = 0; k < 3; k++) {
+              this.leaves.push({
+                x: 318 + (Math.random() - 0.5) * 24,
+                y: 1068 + (Math.random() - 0.5) * 18,
+                vx: -26 - Math.random() * 22,
+                vy: -28 - Math.random() * 18,
+                rot: Math.random() * Math.PI,
+                vrot: (Math.random() - 0.5) * 7,
+                age: 0,
+                life: 1.35 + Math.random() * 0.5,
+              });
+            }
+          },
+        })
+      : {};
     queue.push({
       sortY: farmerY,
-      draw: () => drawWorker(this.images.w_farmer, 344, farmerY, -1, -chopLean, Math.abs(chopCycle) * -2.0),
+      draw: () => drawRiggedWorker("farmer", this.images.w_farmer, 344, farmerY, -1, farmerPose),
     });
 
-    // 5. Foreground 2.5D occlusion layers (cut from era1_base.webp)
+    // 5. Foreground 2.5D occlusion layers
     const occls = this.manifest?.occluders;
     if (occls) {
       if (occls.boiling_eave) {
