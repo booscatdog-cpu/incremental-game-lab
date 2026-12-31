@@ -317,7 +317,8 @@ export class TechTreeView {
 
     if (kind === "building") {
       const prevLv = (snap.buildings || []).find((x) => x.id === id)?.level || 0;
-      const ok = this.engine.buyBuilding(id, 1);
+      const res = this.engine.buyBuilding(id, 1);
+      const ok = typeof res === "boolean" ? res : Boolean(res && res.ok);
       if (ok) {
         const nextSnap = this.engine.getSnapshot();
         this._markNewlyRevealedChildren(id);
@@ -328,7 +329,8 @@ export class TechTreeView {
     } else if (kind === "upgrade") {
       const u = (snap.upgrades || []).find((x) => x.id === id);
       if (u?.bought) return;
-      const ok = this.engine.buyUpgrade(id);
+      const res = this.engine.buyUpgrade(id);
+      const ok = typeof res === "boolean" ? res : Boolean(res && res.ok);
       if (ok) {
         const nextSnap = this.engine.getSnapshot();
         this._markNewlyRevealedChildren(id);

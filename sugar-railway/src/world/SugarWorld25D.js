@@ -793,7 +793,7 @@ export class SugarWorld25D {
 
     const lotBoxes = {
       stone_mill:    { x: 0,   y: 345, w: 650, h: 665, key: "empty_stone_mill" },
-      kongming_pots: { x: 460, y: 685, w: 440, h: 465, key: "empty_kongming_pots" },
+      kongming_pots: { x: 430, y: 665, w: 470, h: 495, key: "empty_kongming_pots" },
       sugar_funnel:  { x: 535, y: 405, w: 365, h: 365, key: "empty_sugar_funnel" },
     };
     for (const [bid, box] of Object.entries(lotBoxes)) {
