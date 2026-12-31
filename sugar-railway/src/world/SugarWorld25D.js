@@ -864,12 +864,12 @@ export class SugarWorld25D {
   }
 
   _renderMillAndBuffaloes(ctx) {
-    // Grounded orbit INSIDE the visible doorway opening (x: 264..412 inside doorway 248..428)
-    // so door jambs NEVER hide the buffalo's body!
+    // Grounded loop strictly in front of the twin granite rollers & inside doorway opening (274..402 inside 248..428)
+    // Eliminates behind-roller clipping, sudden 2x size pop, and door-jamb occlusion!
     const cx = 338;
-    const cy = 910;
-    const rx = 74;
-    const ry = 18;
+    const cy = 924;
+    const rx = 64;
+    const ry = 8;
     const millLv = this.buildingLevels.stone_mill || 0;
     const count = millLv >= 8 ? 2 : 1;
     const dt = this._lastDt || 1 / 60;
@@ -878,13 +878,19 @@ export class SugarWorld25D {
       this.sprites.buffalo.step(dt, 1.0);
     }
 
+    // 1. Twin granite rollers foreground cutout first (behind buffalo)
+    const rf = this.manifest.rollersFg;
+    if (rf && this.images.mill_rollers_fg) {
+      ctx.drawImage(this.images.mill_rollers_fg, rf.x, rf.y, rf.w, rf.h);
+    }
+
+    // 2. Grounded walking water buffalo(s) clearly visible on dirt floor in front of rollers
     const list = [];
     for (let i = 0; i < count; i++) {
       const theta = (this.buffaloTheta + i * Math.PI) % (Math.PI * 2);
       const x = cx + Math.cos(theta) * rx;
       const y = cy + Math.sin(theta) * ry;
       const tx = -rx * Math.sin(theta);
-      // Clean forward facing (+1 right, -1 left) with zero horizontal squish!
       const facing = tx >= 0 ? 1 : -1;
       const depthSin = Math.sin(theta);
       list.push({ theta, x, y, dx: tx, facing, depthSin, index: i });
@@ -894,28 +900,16 @@ export class SugarWorld25D {
           facing,
           dx: Number(tx.toFixed(2)),
           y: Number(y.toFixed(1)),
-          mode: this.sprites.buffalo ? "sprite24" : "legacy",
+          mode: "sprite16_front",
         };
       }
     }
-
-    // 1. Far-arc buffaloes (behind granite rollers)
-    for (const b of list.filter((item) => item.depthSin < 0)) {
+    list.sort((a, b) => a.y - b.y);
+    for (const b of list) {
       this._drawArticulatedBuffalo(ctx, b.x, b.y, b.facing, 0, b.depthSin, b.theta, b.index);
     }
 
-    // 2. Twin granite rollers foreground cutout
-    const rf = this.manifest.rollersFg;
-    if (rf && this.images.mill_rollers_fg) {
-      ctx.drawImage(this.images.mill_rollers_fg, rf.x, rf.y, rf.w, rf.h);
-    }
-
-    // 3. Near-arc buffaloes (in front of granite rollers)
-    for (const b of list.filter((item) => item.depthSin >= 0)) {
-      this._drawArticulatedBuffalo(ctx, b.x, b.y, b.facing, 0, b.depthSin, b.theta, b.index);
-    }
-
-    // 4. Doorway thatched roof & jamb occlusion overlay
+    // 3. Doorway thatched roof & jamb occlusion overlay
     const dm = this.manifest.doorMask;
     if (dm && this.images.mill_door_mask) {
       ctx.drawImage(this.images.mill_door_mask, dm.x, dm.y, dm.w, dm.h);
@@ -932,16 +926,16 @@ export class SugarWorld25D {
 
   _drawArticulatedBuffalo(ctx, x, y, facing, _pitch, depthSin, _theta, idx = 0) {
     const sp = this.sprites.buffalo;
-    // Clear, prominent size inside mill doorway (~145px wide on near arc, ~122px on far arc)
-    const worldH = 74 + depthSin * 8;
+    // Steady, consistent size (~70..78px tall, ~130px wide) — never jumps or doubles!
+    const worldH = 74 + depthSin * 4;
     const scaleNorm = worldH / 74;
 
     // Wooden sweep beam connecting granite roller top (348, 796) to buffalo yoke
-    const yokeX = x + facing * 34 * scaleNorm;
-    const yokeY = y - 42 * scaleNorm;
+    const yokeX = x + facing * 30 * scaleNorm;
+    const yokeY = y - 40 * scaleNorm;
     ctx.save();
     ctx.strokeStyle = "#6B4423";
-    ctx.lineWidth = 3.8;
+    ctx.lineWidth = 3.6;
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(348, 796);
@@ -950,8 +944,8 @@ export class SugarWorld25D {
     ctx.restore();
 
     // Grounded contact shadow pinned strictly to dirt floor at (x, y)
-    const bsRx = 56 * scaleNorm;
-    const bsRy = 13 * scaleNorm;
+    const bsRx = 54 * scaleNorm;
+    const bsRy = 12 * scaleNorm;
     ctx.save();
     ctx.translate(x, y + 1);
     ctx.scale(1, bsRy / bsRx);
@@ -966,10 +960,9 @@ export class SugarWorld25D {
     ctx.restore();
 
     if (sp) {
-      const frameOffset = idx * 12;
+      const frameOffset = idx * 8;
       const curFrame = (Math.floor(sp.frameFloat) + frameOffset) % sp.meta.frames;
-      const alpha = depthSin < -0.15 ? 0.94 : 1.0;
-      sp.draw(ctx, x, y, worldH, facing, curFrame, 0, alpha);
+      sp.draw(ctx, x, y, worldH, facing, curFrame, 0, 1.0);
     }
   }
 
@@ -1031,96 +1024,63 @@ export class SugarWorld25D {
 
     const queue = [];
 
-    // 1. 女糖漏工人 — 站在糖漏架前平坦泥地，24幀彎腰抹泥＋起身擦汗循環
+    // 1. 女糖漏工人 — 站在糖漏架前平坦泥地，20幀不間斷來回抹泥循環（14fps）
     const funnelY = 758;
-    if (this.sprites.funnel_worker) this.sprites.funnel_worker.step(dt, 0.92);
+    if (this.sprites.funnel_worker) this.sprites.funnel_worker.step(dt, 1.0);
     queue.push({
       sortY: funnelY,
-      draw: () => drawSpriteWorker("funnel_worker", this.images.w_funnel, 684, funnelY, 1, null, 0, 1.02),
+      draw: () => drawSpriteWorker("funnel_worker", this.images.w_funnel, 684, funnelY, 1, null, 0, 1.04),
     });
 
-    // 2. 女熬糖師傅 — 灶台前24幀大幅攪拌＋舉勺檢視糖漿循環
+    // 2. 女熬糖師傅 — 灶台前20幀不間斷大幅畫圈攪拌（14fps，無多餘黑鍋）
     const masterY = 1084;
-    if (this.sprites.master) this.sprites.master.step(dt, 0.92);
+    if (this.sprites.master) this.sprites.master.step(dt, 1.0);
     queue.push({
       sortY: masterY,
-      draw: () => drawSpriteWorker("master", this.images.w_master, 576, masterY, 1, null, 0, 1.00),
+      draw: () => drawSpriteWorker("master", this.images.w_master, 576, masterY, 1, null, 0, 1.02),
     });
 
-    // 3. 女牛車夫 — 步速與步伐1:1同步（絕不滑步），往右走朝右(+1)、往左走朝左(-1)絕不倒退！
-    const loopSec = 6.4;
+    // 3. 女牛車夫 — 全程不間斷步行循環（14fps，無靜止停頓），步速與步伐同步，往右朝右(+1)、往左朝左(-1)
+    const halfSec = 2.45;
+    const loopSec = halfSec * 2;
     const loopIdx = Math.floor(t / loopSec);
     const pSec = t % loopSec;
-    const x0 = 396, y0 = 1020;
-    const x1 = 496, y1 = 1106;
-    let dX = x0, dY = y0, dFacing = 1, dWalking = false, dExtraDy = 0;
+    const x0 = 392, y0 = 1018;
+    const x1 = 500, y1 = 1110;
+    let dX = x0, dY = y0, dFacing = 1;
 
-    if (pSec < 2.35) {
-      // Walking RIGHT (from mill toward ox-cart) -> faces RIGHT (+1)
-      const u = pSec / 2.35;
+    if (pSec < halfSec) {
+      const u = pSec / halfSec;
       dX = x0 + (x1 - x0) * u;
       dY = y0 + (y1 - y0) * u;
-      dFacing = 1;
-      dWalking = true;
-    } else if (pSec < 3.20) {
-      // Unloading pause at ox-cart
-      const u = (pSec - 2.35) / 0.85;
-      dX = x1; dY = y1;
-      dFacing = u < 0.72 ? 1 : -1;
-      dWalking = false;
-      dExtraDy = Math.sin(u * Math.PI) * 5.0;
-      if (u >= 0.35 && this._driverLastUnload !== loopIdx) {
+      dFacing = 1; // Moving RIGHT -> faces RIGHT
+      if (u > 0.94 && this._driverLastUnload !== loopIdx) {
         this._driverLastUnload = loopIdx;
-        this.cartBounce = 0.70;
+        this.cartBounce = 0.65;
       }
-    } else if (pSec < 5.55) {
-      // Walking LEFT (from ox-cart back to mill) -> faces LEFT (-1)
-      const u = (pSec - 3.20) / 2.35;
+    } else {
+      const u = (pSec - halfSec) / halfSec;
       dX = x1 + (x0 - x1) * u;
       dY = y1 + (y0 - y1) * u;
-      dFacing = -1;
-      dWalking = true;
-    } else {
-      // Brief pickup pause at mill entrance
-      const u = (pSec - 5.55) / 0.85;
-      dX = x0; dY = y0;
-      dFacing = u < 0.72 ? -1 : 1;
-      dWalking = false;
-      dExtraDy = Math.sin(u * Math.PI) * 4.0;
+      dFacing = -1; // Moving LEFT -> faces LEFT
     }
 
     if (this.sprites.driver) {
-      this.sprites.driver.step(dt, 0.88, !dWalking);
+      this.sprites.driver.step(dt, 1.0, false);
     }
     queue.push({
       sortY: dY,
-      draw: () => drawSpriteWorker("driver", this.images.w_driver, dX, dY, dFacing, dWalking ? null : 0, dExtraDy, 1.00),
+      draw: () => drawSpriteWorker("driver", this.images.w_driver, dX, dY, dFacing, null, 0, 1.02),
     });
 
-    // 4. 女蔗農 — 站在甘蔗田旁平坦泥路（x=376 完全避開左側甘蔗遮擋），24幀高舉揮刀砍蔗循環！
+    // 4. 女蔗農 — 15幀不間斷高舉揮刀下劈循環（14fps，無漂浮綠葉殘影）
     const farmerY = 1112;
     if (this.sprites.farmer) {
-      const fStep = this.sprites.farmer.step(dt, 0.92);
-      // Spawn fluttering green cane leaves right on downward slash frame (15-16)!
-      if ((fStep.frameIdx === 15 || fStep.frameIdx === 16) && this._farmerLastSlash !== fStep.cycleIdx) {
-        this._farmerLastSlash = fStep.cycleIdx;
-        for (let k = 0; k < 4; k++) {
-          this.leaves.push({
-            x: 344 + (Math.random() - 0.5) * 24,
-            y: 1054 + (Math.random() - 0.5) * 18,
-            vx: -28 - Math.random() * 24,
-            vy: -30 - Math.random() * 20,
-            rot: Math.random() * Math.PI,
-            vrot: (Math.random() - 0.5) * 8,
-            age: 0,
-            life: 1.35 + Math.random() * 0.5,
-          });
-        }
-      }
+      this.sprites.farmer.step(dt, 1.0);
     }
     queue.push({
       sortY: farmerY,
-      draw: () => drawSpriteWorker("farmer", this.images.w_farmer, 376, farmerY, 1, null, 0, 1.02),
+      draw: () => drawSpriteWorker("farmer", this.images.w_farmer, 376, farmerY, 1, null, 0, 1.04),
     });
 
     // 5. Foreground 2.5D occlusion layers
