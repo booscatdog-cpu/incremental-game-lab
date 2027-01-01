@@ -53,8 +53,6 @@ export function buildMergedGameData() {
     buildingsPatch[engineId] = {
       name: card.name,
       effectDesc: card.oneLineEffect,
-      strategyTip: card.strategicPurpose,
-      buyTiming: card.recommendedTiming,
       historyFact: card.historicalTrivia,
       source: formatSources(card.sources),
     };
@@ -66,8 +64,6 @@ export function buildMergedGameData() {
     upgradesPatch[engineId] = {
       name: card.name,
       effectDesc: card.oneLineEffect,
-      strategyTip: card.strategicPurpose,
-      buyTiming: card.recommendedTiming,
       historyFact: card.historicalTrivia,
       source: formatSources(card.sources),
     };

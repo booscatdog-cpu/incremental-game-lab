@@ -789,7 +789,6 @@ export class BoutiqueUI {
             '<div class="codex-block"' + highlight + '>' +
             '  <h4>' + (CONCISE_BUILDING_COPY[b.id]?.icon || "🏯") + ' ' + (b.text?.name || b.id) + '（Lv.' + b.level + '）</h4>' +
             '  <div><b>歷史考據：</b>' + (b.text?.historyFact || (b.text?.shortDesc || "")) + '</div>' +
-            '  <div style="margin-top:4px"><b>經營建議：</b>' + (b.text?.strategyTip || "") + ' ' + (b.text?.buyTiming || "") + '</div>' +
             (b.text?.source ? '<div class="codex-src">參考來源：' + b.text?.source + '</div>' : "") +
             '</div>'
           );
