@@ -258,7 +258,7 @@ export const PHOTOBOOK_ENTRIES = [
     conditionText: "建造「五口孔明鼎」達 Lv.1",
     silhouette: "art/photos/sil_chen.webp",
     refImage: "art/photos/ref_chen.webp",
-    photoImage: null,
+    photoImage: "art/photos/photo_chen_1.webp",
     check: (snap) => ((snap.buildings || []).find((b) => b.id === "kongming_pots")?.level || 0) >= 1,
   },
   {
