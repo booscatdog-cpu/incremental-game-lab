@@ -1411,16 +1411,23 @@ html, body, button, input, .sheet-title, .b-name, .qm-title, .press-cta, .comic-
   pointer-events: auto;
   overflow: hidden;
 }
-.cane-scroll-wrap {
+.cane-viewport {
   position: absolute;
   inset: 0;
+  z-index: 4;
+  overflow: hidden;
+}
+.cane-scroll-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
   padding: 132px 0 265px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  box-sizing: border-box;
+  display: block;
 }
 .cane-hint-pill {
   position: sticky;
@@ -1741,18 +1748,17 @@ html, body, button, input, .sheet-title, .b-name, .qm-title, .press-cta, .comic-
 .cane-hint-pill.faded { opacity: 0; transform: translate(-50%, -8px); }
 .cane-scroll-wrap {
   position: relative;
-  z-index: 4;
   width: 100%;
   height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  padding: 205px 0 270px;
+  overscroll-behavior-y: contain;
+  padding: 168px 0 210px;
   box-sizing: border-box;
-  display: flex;
-  justify-content: center;
+  display: block;
 }
-.cane-stage { position: relative; flex: 0 0 auto; }
+.cane-stage { position: relative; margin: 0 auto; }
 .cane-svg { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
 .cane-internode.cane-seg-grow { transform-origin: center bottom; animation: caneSegGrow 0.62s cubic-bezier(0.22, 1.35, 0.36, 1); }
 @keyframes caneSegGrow {

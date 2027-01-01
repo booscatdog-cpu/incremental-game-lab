@@ -7,22 +7,22 @@
  */
 import { formatNumber } from "../engine/format.js";
 
-const STAGE_W = 392;
+const STAGE_W = 360;
 const STAGE_H = 1040;
-const STALK_X = 196;
+const STALK_X = 180;
 
 // Generous spacing so labels & leaves NEVER collide with each other or with the HUD
 const CANE_NODES = [
   { id: "root_land",                kind: "root",     x: STALK_X, y: 925, icon: "🌱", label: "開墾蔗園", sub: "蔗根・已萌芽", parent: null },
   { id: "cane_farmer",              kind: "building", x: STALK_X, y: 790, icon: "🎋", parent: "root_land" },
-  { id: "upg_manual_ox_whip",       kind: "upgrade",  x: 78,      y: 745, icon: "🔪", parent: "cane_farmer", side: "left" },
+  { id: "upg_manual_ox_whip",       kind: "upgrade",  x: 68,      y: 745, icon: "🔪", parent: "cane_farmer", side: "left" },
   { id: "stone_mill",               kind: "building", x: STALK_X, y: 635, icon: "🐃", parent: "cane_farmer" },
-  { id: "upg_three_oxen_shift",     kind: "upgrade",  x: 314,     y: 590, icon: "⚙️", parent: "stone_mill", side: "right" },
+  { id: "upg_three_oxen_shift",     kind: "upgrade",  x: 292,     y: 590, icon: "⚙️", parent: "stone_mill", side: "right" },
   { id: "kongming_pots",            kind: "building", x: STALK_X, y: 480, icon: "🔥", parent: "stone_mill" },
-  { id: "upg_fourth_pot_lime",      kind: "upgrade",  x: 78,      y: 435, icon: "🪵", parent: "kongming_pots", side: "left" },
+  { id: "upg_fourth_pot_lime",      kind: "upgrade",  x: 68,      y: 435, icon: "🪵", parent: "kongming_pots", side: "left" },
   { id: "sugar_funnel",             kind: "building", x: STALK_X, y: 325, icon: "🏺", parent: "kongming_pots" },
-  { id: "upg_wet_clay_bleach",      kind: "upgrade",  x: 314,     y: 280, icon: "🧱", parent: "sugar_funnel", side: "right" },
-  { id: "upg_sugar_guild_contract", kind: "upgrade",  x: 78,      y: 280, icon: "📜", parent: "sugar_funnel", side: "left" },
+  { id: "upg_wet_clay_bleach",      kind: "upgrade",  x: 292,     y: 280, icon: "🧱", parent: "sugar_funnel", side: "right" },
+  { id: "upg_sugar_guild_contract", kind: "upgrade",  x: 68,      y: 280, icon: "📜", parent: "sugar_funnel", side: "left" },
   // Future stalk growth -> Era 2 & Era 3 五分車鐵道
   { id: "era2_stub",                kind: "future",   x: STALK_X, y: 175, icon: "🏭", parent: "sugar_funnel" },
   { id: "era3_stub",                kind: "future",   x: STALK_X, y: 70,  icon: "🚂", parent: "era2_stub" },
@@ -71,22 +71,25 @@ export class TechTreeView {
     const pressTop = press && press.offsetParent !== null ? Math.floor(press.getBoundingClientRect().top) : window.innerHeight - 130;
     const botBlock = Math.max(150, window.innerHeight - pressTop + 28);
 
-    this._safeTop = topBlock + 76;
-    this._safeBot = botBlock + 68;
+    this._safeTop = topBlock + 36;
+    this._safeBot = botBlock + 36;
     this.$scroll.style.paddingTop = this._safeTop + "px";
     this.$scroll.style.paddingBottom = this._safeBot + "px";
     if (this.$hint) {
       this.$hint.style.top = (topBlock + 8) + "px";
     }
-    // Crisp viewport mask: 100% transparent BEFORE goal bar & #btn-press so NO node is ever clipped under HUD!
+    // Apply viewport fade mask to the NON-SCROLLING wrapper (never on the overflow-y:auto scroll container,
+    // which breaks scrolling/clipping on mobile Chrome!) so top & bottom nodes stay 100% reachable & visible.
     const vh = window.innerHeight || 915;
-    const t0 = Math.max(0, topBlock + 16);
-    const t1 = Math.min(vh, topBlock + 56);
-    const b0 = Math.max(t1 + 40, pressTop - 44);
-    const b1 = Math.max(b0 + 4, pressTop - 8);
+    const t0 = Math.max(0, topBlock + 4);
+    const t1 = Math.min(vh, topBlock + 28);
+    const b0 = Math.max(t1 + 40, pressTop - 28);
+    const b1 = Math.max(b0 + 4, pressTop - 4);
     const mask = `linear-gradient(to bottom, transparent 0px, transparent ${t0}px, black ${t1}px, black ${b0}px, transparent ${b1}px, transparent 100%)`;
-    this.$scroll.style.webkitMaskImage = mask;
-    this.$scroll.style.maskImage = mask;
+    if (this.$viewport) {
+      this.$viewport.style.webkitMaskImage = mask;
+      this.$viewport.style.maskImage = mask;
+    }
   }
 
   _build() {
@@ -109,11 +112,13 @@ export class TechTreeView {
       "</div>",
       '<div class="cane-bg-scrim"></div>',
       '<div class="cane-hint-pill" id="cane-hint-pill">點擊空白處壓榨甘蔗・長按蔗節可連續抽高</div>',
-      '<div class="cane-scroll-wrap" id="cane-scroll-wrap">',
-      '  <div class="cane-stage" id="cane-stage" style="width:' + STAGE_W + "px;height:" + STAGE_H + 'px;">',
-      '    <svg class="cane-svg" id="cane-svg" viewBox="0 0 ' + STAGE_W + " " + STAGE_H + '" width="' + STAGE_W + '" height="' + STAGE_H + '"></svg>',
-      '    <div class="cane-nodes" id="cane-nodes"></div>',
-      '    <div class="cane-fx-layer" id="cane-fx-layer"></div>',
+      '<div class="cane-viewport" id="cane-viewport">',
+      '  <div class="cane-scroll-wrap" id="cane-scroll-wrap">',
+      '    <div class="cane-stage" id="cane-stage" style="width:' + STAGE_W + "px;height:" + STAGE_H + 'px;">',
+      '      <svg class="cane-svg" id="cane-svg" viewBox="0 0 ' + STAGE_W + " " + STAGE_H + '" width="' + STAGE_W + '" height="' + STAGE_H + '"></svg>',
+      '      <div class="cane-nodes" id="cane-nodes"></div>',
+      '      <div class="cane-fx-layer" id="cane-fx-layer"></div>',
+      "    </div>",
       "  </div>",
       "</div>",
     ].join("");
@@ -121,6 +126,7 @@ export class TechTreeView {
 
     this.$bgLayers = Array.from(this.el.querySelectorAll(".cane-bg-layer"));
     this.$hint = this.el.querySelector("#cane-hint-pill");
+    this.$viewport = this.el.querySelector("#cane-viewport");
     this.$scroll = this.el.querySelector("#cane-scroll-wrap");
     this.$stage = this.el.querySelector("#cane-stage");
     this.$svg = this.el.querySelector("#cane-svg");
